@@ -110,6 +110,7 @@ interface ClassShieldCrestProps {
   classNumber: number | null;
   classLabel?: string;
   size?: 'sm' | 'md' | 'lg';
+  className?: string;
 }
 
 /* Key uploaded Class 1-10 shield artwork framed inside a crisp matte navy specimen plate */
@@ -117,6 +118,7 @@ export const ClassShieldCrest: React.FC<ClassShieldCrestProps> = ({
   classNumber,
   classLabel,
   size = 'md',
+  className,
 }) => {
   const [imgFailed, setImgFailed] = useState(false);
   const imageUrl = getClassBadgeImageUrl(classNumber);
@@ -133,7 +135,7 @@ export const ClassShieldCrest: React.FC<ClassShieldCrestProps> = ({
   if (imageUrl && !imgFailed) {
     return (
       <div
-        className={`plate-zoom relative inline-flex shrink-0 items-center justify-center overflow-hidden border border-[#0D2347] bg-[#071A36] select-none ${dims}`}
+        className={`plate-zoom relative inline-flex shrink-0 items-center justify-center overflow-hidden border border-[#0D2347] bg-[#071A36] select-none ${dims} ${className || ''}`}
         title={label}
       >
         <img
@@ -152,7 +154,7 @@ export const ClassShieldCrest: React.FC<ClassShieldCrestProps> = ({
 
   return (
     <div
-      className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden border border-[#0D2347] bg-[#071A36] select-none ${dims}`}
+      className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden border border-[#0D2347] bg-[#071A36] select-none ${dims} ${className || ''}`}
       title={label}
       aria-label={label}
     >

@@ -17,6 +17,18 @@
       "name": "Class 12 Science & JEE",
       "grade": 12,
       "createdAt": "2026-08-30T18:10:38.984Z"
+    },
+    {
+      "id": "cls-2",
+      "name": "Class 2",
+      "grade": 2,
+      "createdAt": "2026-11-01T00:00:00.000Z"
+    },
+    {
+      "id": "cls-7",
+      "name": "Class 7th",
+      "grade": 7,
+      "createdAt": "2026-09-01T00:00:00.000Z"
     }
   ],
   "subjects": [
@@ -49,6 +61,26 @@
       "id": "sub-12-chem",
       "name": "Chemistry",
       "classId": "cls-12"
+    },
+    {
+      "id": "sub-2-math",
+      "name": "Maths",
+      "classId": "cls-2"
+    },
+    {
+      "id": "sub-7-math",
+      "name": "Maths",
+      "classId": "cls-7"
+    },
+    {
+      "id": "sub-7-phy",
+      "name": "Physics",
+      "classId": "cls-7"
+    },
+    {
+      "id": "sub-7-chem",
+      "name": "Chemistry",
+      "classId": "cls-7"
     }
   ],
   "users": [
@@ -126,6 +158,36 @@
       "monthlyFee": 6200,
       "approved": true,
       "createdAt": "2026-10-09T18:31:12.848Z"
+    },
+    {
+      "id": "stu-arjun-mayank",
+      "email": "DSMG7@12",
+      "passwordHash": "a5d2afc4f3c1f990f102675193559cb6:4e64ae25640d52a3f18203c6b60b2cbdb91611ac312d8c58359becd2e38110f68d755b50709995d202bca9d099c6bca94e8529bd0d61209fc2ff1fabc0760f32",
+      "fullName": "Arjun Mayank",
+      "role": "student",
+      "classId": "cls-7",
+      "rollNumber": "DSMG7@12",
+      "phone": "",
+      "guardianName": "",
+      "guardianPhone": "",
+      "monthlyFee": 3500,
+      "approved": true,
+      "createdAt": "2026-09-30T00:00:00.000Z"
+    },
+    {
+      "id": "stu-aryansh-mayank",
+      "email": "DSMG2@01",
+      "passwordHash": "d919d6f2d8dcde205decd40c02ef3f8e:d6f7c104fd6b501b9c883b376098381f9ac6008280df11b406e03fd1d0e91d266e0d6b407b3c9c80fb9aa8157b30c435d52374fe294da3b21de63b263a7c6461",
+      "fullName": "Aryansh Mayank",
+      "role": "student",
+      "classId": "cls-2",
+      "rollNumber": "DSMG2@01",
+      "phone": "",
+      "guardianName": "",
+      "guardianPhone": "",
+      "monthlyFee": 2500,
+      "approved": true,
+      "createdAt": "2026-11-10T00:00:00.000Z"
     }
   ],
   "materials": [
@@ -210,6 +272,62 @@
       "downloadEnabled": false,
       "uploadedVia": "web",
       "createdAt": "2026-11-25T18:10:38.984Z"
+    },
+    {
+      "id": "mat-7-math",
+      "title": "Integers, Fractions & Simple Equations — Chapter Notes",
+      "description": "Core Class 7th Maths concepts with distributive law and equation practice problems.",
+      "subjectId": "sub-7-math",
+      "classId": "cls-7",
+      "studentId": null,
+      "fileType": "pdf",
+      "fileName": "class7-maths-integers-simple-equations.pdf",
+      "filePath": "class7-maths-integers-simple-equations.pdf",
+      "downloadEnabled": true,
+      "uploadedVia": "web",
+      "createdAt": "2026-11-26T21:26:57.969Z"
+    },
+    {
+      "id": "mat-7-phy",
+      "title": "Motion, Time & Heat Transfer — Foundation Handbook",
+      "description": "Class 7th Physics notes on speed-time graphs, simple pendulums, and modes of heat transfer.",
+      "subjectId": "sub-7-phy",
+      "classId": "cls-7",
+      "studentId": null,
+      "fileType": "pdf",
+      "fileName": "class7-physics-motion-time-heat.pdf",
+      "filePath": "class7-physics-motion-time-heat.pdf",
+      "downloadEnabled": true,
+      "uploadedVia": "web",
+      "createdAt": "2026-11-26T21:26:57.969Z"
+    },
+    {
+      "id": "mat-7-chem",
+      "title": "Acids, Bases, Salts & Chemical Changes — Revision Sheet",
+      "description": "Class 7th Chemistry summary covering litmus tests, neutralisation, and rusting prevention.",
+      "subjectId": "sub-7-chem",
+      "classId": "cls-7",
+      "studentId": null,
+      "fileType": "pdf",
+      "fileName": "class7-chemistry-acids-bases-physical-changes.pdf",
+      "filePath": "class7-chemistry-acids-bases-physical-changes.pdf",
+      "downloadEnabled": true,
+      "uploadedVia": "web",
+      "createdAt": "2026-11-27T21:26:57.969Z"
+    },
+    {
+      "id": "mat-2-math",
+      "title": "Place Value, Addition, Subtraction & Tables — Practice Notes",
+      "description": "Class 2 Maths workbook with carry-over addition, borrowing subtraction, and tables 2–10.",
+      "subjectId": "sub-2-math",
+      "classId": "cls-2",
+      "studentId": null,
+      "fileType": "pdf",
+      "fileName": "class2-maths-addition-subtraction-tables.pdf",
+      "filePath": "class2-maths-addition-subtraction-tables.pdf",
+      "downloadEnabled": true,
+      "uploadedVia": "web",
+      "createdAt": "2026-11-27T21:26:58.104Z"
     }
   ],
   "documentViews": [
@@ -289,6 +407,26 @@
       "priority": "normal",
       "pinned": true,
       "createdAt": "2026-11-28T07:10:38.984Z"
+    },
+    {
+      "id": "ann-7-welcome",
+      "title": "Class 7th Maths, Physics & Chemistry Notes Uploaded",
+      "body": "Chapter handbooks for Integers & Simple Equations (Maths), Motion & Heat (Physics), and Acids, Bases & Salts (Chemistry) are now available in your Library.",
+      "classId": "cls-7",
+      "studentId": null,
+      "priority": "normal",
+      "pinned": true,
+      "createdAt": "2026-11-28T15:26:57.969Z"
+    },
+    {
+      "id": "ann-2-welcome",
+      "title": "Class 2 Maths Practice Workbook & Quiz Ready",
+      "body": "Place Value, Addition, Subtraction, and Multiplication Tables practice notes are now available in your Maths Library.",
+      "classId": "cls-2",
+      "studentId": null,
+      "priority": "normal",
+      "pinned": true,
+      "createdAt": "2026-11-28T16:26:58.104Z"
     }
   ],
   "announcementReads": {},
@@ -519,6 +657,138 @@
           "correctIndex": 2,
           "marks": 4,
           "topic": "Electric Dipole Fields"
+        }
+      ]
+    },
+    {
+      "id": "tst-7-math",
+      "title": "Class 7th Maths — Integers & Simple Equations Checkpoint",
+      "description": "Timed 15-minute Class 7th Maths objective quiz covering integer operations and linear equations.",
+      "classId": "cls-7",
+      "subjectId": "sub-7-math",
+      "durationMinutes": 15,
+      "passingPercent": 50,
+      "maxViolations": 3,
+      "isPublished": true,
+      "createdAt": "2026-11-27T21:26:57.969Z",
+      "questions": [
+        {
+          "id": "q-7-1",
+          "prompt": "What is the value of (-12) × 4 + (-12) × 6?",
+          "options": [
+            "-120",
+            "120",
+            "-24",
+            "-72"
+          ],
+          "correctIndex": 0,
+          "marks": 2,
+          "topic": "Integer Properties"
+        },
+        {
+          "id": "q-7-2",
+          "prompt": "If 3x + 7 = 22, what is the value of x?",
+          "options": [
+            "3",
+            "4",
+            "5",
+            "6"
+          ],
+          "correctIndex": 2,
+          "marks": 2,
+          "topic": "Simple Equations"
+        },
+        {
+          "id": "q-7-3",
+          "prompt": "Which fraction is equivalent to 3/4 × 8/9?",
+          "options": [
+            "1/2",
+            "2/3",
+            "3/8",
+            "4/9"
+          ],
+          "correctIndex": 1,
+          "marks": 2,
+          "topic": "Fractions & Decimals"
+        },
+        {
+          "id": "q-7-4",
+          "prompt": "A car covers 120 km in 2 hours at uniform speed. What is its speed?",
+          "options": [
+            "40 km/h",
+            "50 km/h",
+            "60 km/h",
+            "80 km/h"
+          ],
+          "correctIndex": 2,
+          "marks": 2,
+          "topic": "Speed & Proportion"
+        }
+      ]
+    },
+    {
+      "id": "tst-2-math",
+      "title": "Class 2 Maths — Numbers, Addition & Tables Checkpoint",
+      "description": "Fun 10-minute Class 2 Maths quiz covering place value, addition, subtraction, and tables.",
+      "classId": "cls-2",
+      "subjectId": "sub-2-math",
+      "durationMinutes": 10,
+      "passingPercent": 50,
+      "maxViolations": 3,
+      "isPublished": true,
+      "createdAt": "2026-11-27T21:26:58.104Z",
+      "questions": [
+        {
+          "id": "q-2-1",
+          "prompt": "What is 47 + 36?",
+          "options": [
+            "73",
+            "83",
+            "84",
+            "93"
+          ],
+          "correctIndex": 1,
+          "marks": 2,
+          "topic": "Addition with Carry-Over"
+        },
+        {
+          "id": "q-2-2",
+          "prompt": "What is 64 − 29?",
+          "options": [
+            "35",
+            "36",
+            "45",
+            "25"
+          ],
+          "correctIndex": 0,
+          "marks": 2,
+          "topic": "Subtraction with Borrowing"
+        },
+        {
+          "id": "q-2-3",
+          "prompt": "What is the place value of 4 in the number 345?",
+          "options": [
+            "4",
+            "40",
+            "400",
+            "45"
+          ],
+          "correctIndex": 1,
+          "marks": 2,
+          "topic": "Place Value"
+        },
+        {
+          "id": "q-2-4",
+          "prompt": "What is 6 × 4?",
+          "options": [
+            "18",
+            "20",
+            "24",
+            "28"
+          ],
+          "correctIndex": 2,
+          "marks": 2,
+          "topic": "Multiplication Tables"
         }
       ]
     }
@@ -823,5 +1093,46 @@
       "createdAt": "2026-11-28T08:10:38.984Z"
     }
   ],
-  "activeExamSessions": {}
+  "activeExamSessions": {},
+  "enquiries": [
+    {
+      "id": "enq-ca0f6d3e1466",
+      "studentName": "Test Student",
+      "guardianName": "Test Guardian",
+      "contactNumber": "+91 98765 43210",
+      "studentClass": "Class 10",
+      "subject": "Mathematics",
+      "tuitionType": "individual",
+      "academicGoal": "School Academic Improvement",
+      "message": "Verification enquiry",
+      "status": "new",
+      "createdAt": "2026-11-28T21:30:32.871Z"
+    },
+    {
+      "id": "enq-13b2845eee63",
+      "studentName": "Test Student",
+      "guardianName": "Test Guardian",
+      "contactNumber": "+91 98765 43210",
+      "studentClass": "Class 10",
+      "subject": "Mathematics",
+      "tuitionType": "individual",
+      "academicGoal": "School Academic Improvement",
+      "message": "Verification after updates",
+      "status": "new",
+      "createdAt": "2026-11-28T21:40:24.178Z"
+    },
+    {
+      "id": "enq-e1a0b373f241",
+      "studentName": "Test Student",
+      "guardianName": "Test Guardian",
+      "contactNumber": "+91 98765 43210",
+      "studentClass": "Class 10",
+      "subject": "Mathematics",
+      "tuitionType": "individual",
+      "academicGoal": "School Academic Improvement",
+      "message": "Final verification",
+      "status": "new",
+      "createdAt": "2026-11-28T21:48:34.515Z"
+    }
+  ]
 }

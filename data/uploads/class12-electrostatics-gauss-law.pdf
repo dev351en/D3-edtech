@@ -1,0 +1,41 @@
+%PDF-1.4
+1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
+2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj
+3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >> endobj
+4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj
+5 0 obj << /Length 1418 >> stream
+0.012 0.137 0.337 rg
+0 740 612 52 re f
+1 1 1 rg
+BT /F1 16 Tf 48 762 Td (D3V3NDRA CLASSES - OFFICIAL STUDY MATERIAL) Tj ET
+0.012 0.137 0.337 rg
+BT /F1 18 Tf 48 702 Td (Electrostatics, Electric Flux & Gauss Law Master Notes) Tj ET
+0 0.557 0.961 rg
+BT /F1 11 Tf 48 680 Td (Class 12 Science & JEE | Physics | D3V3NDRA Edtech Solutions) Tj ET
+0.88 0.90 0.94 RG 1 w 48 666 m 564 666 l S
+0.043 0.141 0.302 rg
+BT /F1 11 Tf 48 640 Td (1. Coulomb Law in Vector Form: F_12 = \(1 / 4*pi*eps0\) * \(q1*q2 / r^2\) r_hat.) Tj ET
+BT /F1 11 Tf 48 620 Td (2. Electric Dipole Field:) Tj ET
+BT /F1 11 Tf 48 600 Td (   - Axial point \(r >> a\): E = \(1 / 4*pi*eps0\) * \(2p / r^3\).) Tj ET
+BT /F1 11 Tf 48 580 Td (   - Equatorial point \(r >> a\): E = \(1 / 4*pi*eps0\) * \(p / r^3\).) Tj ET
+BT /F1 11 Tf 48 560 Td (3. Gauss Law: Integral\(E . dA\) = q_enclosed / eps0.) Tj ET
+BT /F1 11 Tf 48 540 Td (4. Standard Field Derivations:) Tj ET
+BT /F1 11 Tf 48 520 Td (   - Infinite line charge: E = lambda / \(2 * pi * eps0 * r\).) Tj ET
+BT /F1 11 Tf 48 500 Td (   - Infinite plane sheet: E = sigma / \(2 * eps0\).) Tj ET
+BT /F1 11 Tf 48 480 Td (   - Spherical conducting shell: E = 0 inside; E = kQ/r^2 outside.) Tj ET
+BT /F1 11 Tf 48 460 Td (5. JEE Advanced Drill: Evaluate flux through one face of a cube with charge at corner.) Tj ET
+0.42 0.45 0.51 rg
+BT /F1 9 Tf 48 40 Td (D3V3NDRA Edtech Solutions - Confidential Academic Reference) Tj ET
+endstream endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000311 00000 n 
+trailer << /Size 6 /Root 1 0 R >>
+startxref
+1781
+%%EOF

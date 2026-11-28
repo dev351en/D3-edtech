@@ -23,7 +23,7 @@ export function ThemeToggle() {
   return (
     <Tooltip title={labels[theme]}>
       <Button
-        type="text"
+        variant="ghost"
         size="sm"
         onClick={toggleTheme}
         aria-label={`Switch theme (current: ${labels[theme]})`}

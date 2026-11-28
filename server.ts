@@ -29,6 +29,12 @@ import {
   buildQuestionAttemptResults,
   buildStudentAnalytics,
 } from './src/lib/testAnalytics.ts';
+import {
+  ACADEMIC_GOAL_OPTIONS,
+  CLASS_OPTIONS,
+  SUBJECT_OPTIONS,
+  TUITION_TYPE_OPTIONS,
+} from './src/lib/instituteContent.ts';
 import type {
   AdminOverviewStats,
   ExamSubmissionReason,
@@ -195,6 +201,33 @@ const uploadPdf = multer({
   },
 });
 
+// ─── PUBLIC ENQUIRY RATE LIMITING ──────────────────────────────────────────
+const ENQUIRY_RATE_LIMIT = 5;
+const ENQUIRY_RATE_WINDOW_MS = 10 * 60 * 1000;
+const enquiryAttempts = new Map<string, number[]>();
+
+function isEnquiryRateLimited(key: string): boolean {
+  const now = Date.now();
+  const recent = (enquiryAttempts.get(key) || []).filter(
+    (timestamp) => now - timestamp < ENQUIRY_RATE_WINDOW_MS
+  );
+  if (recent.length >= ENQUIRY_RATE_LIMIT) {
+    enquiryAttempts.set(key, recent);
+    return true;
+  }
+  recent.push(now);
+  enquiryAttempts.set(key, recent);
+  return false;
+}
+
+function normalizeIndianMobile(raw: unknown): string {
+  if (typeof raw !== 'string') return '';
+  return raw
+    .replace(/[\s()-]/g, '')
+    .replace(/^\+?91/, '')
+    .replace(/^0/, '');
+}
+
 async function startServer() {
   const app = express();
   app.use(express.json({ limit: '4mb' }));
@@ -232,6 +265,80 @@ async function startServer() {
         : undefined,
     };
     res.json(status);
+  });
+
+  // ─── PUBLIC ADMISSION ENQUIRY ──────────────────────────────────────────────
+  app.post('/api/enquiries', (req, res) => {
+    const clientKey = req.ip || req.socket.remoteAddress || 'unknown';
+    if (isEnquiryRateLimited(clientKey)) {
+      res.status(429).json({
+        error: 'Too many enquiries from this connection. Please try again later or call us directly.',
+      });
+      return;
+    }
+
+    const body = (req.body ?? {}) as Record<string, unknown>;
+    const readText = (key: string, maxLength: number): string =>
+      typeof body[key] === 'string' ? body[key].trim().slice(0, maxLength) : '';
+
+    const studentName = readText('studentName', 80);
+    const guardianName = readText('guardianName', 80);
+    const contactNumber = normalizeIndianMobile(body.contactNumber);
+    const studentClass = readText('studentClass', 60);
+    const subject = readText('subject', 60);
+    const tuitionType = readText('tuitionType', 30);
+    const academicGoal = readText('academicGoal', 80);
+    const message = readText('message', 500);
+
+    if (studentName.length < 2 || guardianName.length < 2) {
+      res.status(400).json({ error: "Enter the student's name and parent/guardian name." });
+      return;
+    }
+    if (!/^[6-9]\d{9}$/.test(contactNumber)) {
+      res.status(400).json({ error: 'Enter a valid 10-digit Indian mobile number.' });
+      return;
+    }
+    const isKnown = (value: string, options: readonly string[]): boolean =>
+      options.some((option) => option === value);
+    if (!isKnown(studentClass, CLASS_OPTIONS)) {
+      res.status(400).json({ error: "Select the student's class." });
+      return;
+    }
+    if (!isKnown(subject, SUBJECT_OPTIONS)) {
+      res.status(400).json({ error: 'Select a subject of interest.' });
+      return;
+    }
+    if (!TUITION_TYPE_OPTIONS.some((option) => option.value === tuitionType)) {
+      res.status(400).json({ error: 'Select a preferred tuition type.' });
+      return;
+    }
+    if (!isKnown(academicGoal, ACADEMIC_GOAL_OPTIONS)) {
+      res.status(400).json({ error: 'Select an academic goal.' });
+      return;
+    }
+
+    const store = getStore();
+    const record = {
+      id: newId('enq'),
+      studentName,
+      guardianName,
+      contactNumber: `+91 ${contactNumber.slice(0, 5)} ${contactNumber.slice(5)}`,
+      studentClass,
+      subject,
+      tuitionType,
+      academicGoal,
+      message,
+      status: 'new' as const,
+      createdAt: new Date().toISOString(),
+    };
+    store.enquiries.push(record);
+    saveStore();
+
+    res.status(201).json({
+      ok: true,
+      enquiryId: record.id,
+      createdAt: record.createdAt,
+    });
   });
 
   // ─── FIRST-RUN ADMIN SETUP / CLAIM ─────────────────────────────────────────
@@ -1118,6 +1225,7 @@ async function startServer() {
       attempts: store.attempts,
       scores,
       telegramLogs: store.telegramLogs,
+      enquiries: store.enquiries.slice().sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
       settings: {
         instituteUpiId: store.settings.instituteUpiId,
         instituteUpiName: store.settings.instituteUpiName,

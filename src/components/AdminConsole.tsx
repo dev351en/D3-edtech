@@ -17,6 +17,7 @@ import {
   BookOutlined,
   CreditCardOutlined,
   DashboardOutlined,
+  InboxOutlined,
   LogoutOutlined,
   MenuOutlined,
   MobileOutlined,
@@ -32,6 +33,7 @@ import {
   ClipboardCheck,
   CreditCard,
   Eye,
+  Inbox,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -53,6 +55,7 @@ import type {
   AnnouncementItem,
   ClassGroup,
   DocumentViewLog,
+  EnquiryRecord,
   FeeInvoice,
   MaterialItem,
   OnlineTestSummary,
@@ -136,6 +139,7 @@ interface AdminBootstrapData {
   attempts: TestAttemptSummary[];
   scores: ScoreRecord[];
   telegramLogs: TelegramLogEntry[];
+  enquiries: EnquiryRecord[];
   settings: {
     instituteUpiId: string;
     instituteUpiName: string;
@@ -147,6 +151,7 @@ interface AdminBootstrapData {
 type AdminSection =
   | 'overview'
   | 'students'
+  | 'enquiries'
   | 'materials'
   | 'tests'
   | 'fees'
@@ -626,6 +631,12 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
   }> = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
     { id: 'students', label: 'Students & Logins', icon: Users, count: data?.students.length },
+    {
+      id: 'enquiries',
+      label: 'Admission Enquiries',
+      icon: Inbox,
+      count: data?.enquiries.filter((e) => e.status === 'new').length || undefined,
+    },
     { id: 'materials', label: 'Notes & Videos', icon: BookOpen, count: data?.materials.length },
     { id: 'tests', label: 'Online Tests', icon: ClipboardCheck, count: data?.tests.length },
     {
@@ -650,6 +661,21 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
             <AntTag color="blue" className="m-0 font-mono text-[11px]">
               {data.students.length}
             </AntTag>
+          ) : null}
+        </span>
+      ),
+    },
+    {
+      key: 'enquiries',
+      icon: <InboxOutlined />,
+      label: (
+        <span className="flex items-center justify-between gap-2">
+          <span>Admission Enquiries</span>
+          {data?.enquiries.filter((e) => e.status === 'new').length ? (
+            <AntBadge
+              count={data.enquiries.filter((e) => e.status === 'new').length}
+              size="small"
+            />
           ) : null}
         </span>
       ),
@@ -2167,6 +2193,111 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                       ))}
                     </FramePanel>
                   </Frame>
+                </>
+              )}
+
+              {section === 'enquiries' && (
+                <>
+                  <Frame>
+                    <FrameHeader className="py-3.5">
+                      <FrameTitle>Admission Enquiries</FrameTitle>
+                    </FrameHeader>
+                    <FramePanel className="p-4">
+                      <p className="text-sm leading-relaxed text-muted-foreground">
+                        Enquiries submitted through the public landing page are recorded here.
+                        Contact the parent or guardian on the number provided to confirm programme
+                        availability, scheduling, and next steps.
+                      </p>
+                    </FramePanel>
+                  </Frame>
+
+                  {data.enquiries.length === 0 ? (
+                    <Frame>
+                      <FramePanel className="p-8 text-center text-sm text-muted-foreground">
+                        No admission enquiries yet. New submissions will appear here
+                        automatically.
+                      </FramePanel>
+                    </Frame>
+                  ) : (
+                    <div className="grid gap-3">
+                      {data.enquiries.map((enquiry) => (
+                        <Frame key={enquiry.id}>
+                          <FramePanel className="flex flex-col gap-3 p-4">
+                            <div className="flex flex-wrap items-start justify-between gap-2">
+                              <div>
+                                <p className="text-sm font-bold text-foreground">
+                                  {enquiry.studentName}
+                                </p>
+                                <p className="text-xs text-muted-foreground">
+                                  {enquiry.studentClass} · {enquiry.subject}
+                                </p>
+                              </div>
+                              <div className="flex items-center gap-2">
+                                <AntTag
+                                  color={
+                                    enquiry.status === 'new'
+                                      ? 'blue'
+                                      : enquiry.status === 'contacted'
+                                        ? 'gold'
+                                        : 'default'
+                                  }
+                                  className="m-0"
+                                >
+                                  {enquiry.status === 'new'
+                                    ? 'New'
+                                    : enquiry.status === 'contacted'
+                                      ? 'Contacted'
+                                      : 'Closed'}
+                                </AntTag>
+                                <span className="text-xs text-muted-foreground">
+                                  {formatShortDate(enquiry.createdAt)}
+                                </span>
+                              </div>
+                            </div>
+
+                            <div className="grid gap-x-6 gap-y-1.5 text-xs sm:grid-cols-2 lg:grid-cols-3">
+                              <p className="text-muted-foreground">
+                                Parent/Guardian:{' '}
+                                <span className="font-medium text-foreground">
+                                  {enquiry.guardianName}
+                                </span>
+                              </p>
+                              <p className="text-muted-foreground">
+                                Contact:{' '}
+                                <a
+                                  href={`tel:${enquiry.contactNumber.replace(/[^+\d]/g, '')}`}
+                                  className="font-medium text-info-foreground hover:underline"
+                                >
+                                  {enquiry.contactNumber}
+                                </a>
+                              </p>
+                              <p className="text-muted-foreground">
+                                Tuition type:{' '}
+                                <span className="font-medium text-foreground">
+                                  {enquiry.tuitionType}
+                                </span>
+                              </p>
+                              <p className="text-muted-foreground">
+                                Academic goal:{' '}
+                                <span className="font-medium text-foreground">
+                                  {enquiry.academicGoal}
+                                </span>
+                              </p>
+                              <p className="font-mono text-[11px] text-muted-foreground">
+                                Ref: {enquiry.id}
+                              </p>
+                            </div>
+
+                            {enquiry.message && (
+                              <p className="rounded-lg bg-muted/50 px-3 py-2 text-xs leading-relaxed text-foreground/80">
+                                {enquiry.message}
+                              </p>
+                            )}
+                          </FramePanel>
+                        </Frame>
+                      ))}
+                    </div>
+                  )}
                 </>
               )}
             </motion.div>

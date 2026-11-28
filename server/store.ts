@@ -55,6 +55,20 @@ export interface ActiveExamSession {
   durationSeconds: number;
 }
 
+export interface EnquiryRecord {
+  id: string;
+  studentName: string;
+  guardianName: string;
+  contactNumber: string;
+  studentClass: string;
+  subject: string;
+  tuitionType: string;
+  academicGoal: string;
+  message: string;
+  status: 'new' | 'contacted' | 'closed';
+  createdAt: string;
+}
+
 export interface PortalDatabase {
   settings: {
     adminClaimedEmail: string | null;
@@ -76,6 +90,7 @@ export interface PortalDatabase {
   scores: ScoreRecord[];
   telegramSessions: Record<string, StoredTelegramSession>;
   telegramLogs: TelegramLogEntry[];
+  enquiries: EnquiryRecord[];
 }
 
 export const DATA_DIR = path.resolve(process.cwd(), 'data');
@@ -1066,6 +1081,7 @@ function createInitialSeed(): PortalDatabase {
     scores,
     telegramSessions: {},
     telegramLogs,
+    enquiries: [],
   };
 }
 
@@ -1081,6 +1097,10 @@ export function getStore(): PortalDatabase {
       let upgraded = false;
       if (!memoryStore.activeExamSessions) {
         memoryStore.activeExamSessions = {};
+        upgraded = true;
+      }
+      if (!Array.isArray(memoryStore.enquiries)) {
+        memoryStore.enquiries = [];
         upgraded = true;
       }
 

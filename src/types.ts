@@ -254,6 +254,20 @@ export interface TelegramLogEntry {
   createdAt: string;
 }
 
+export interface EnquiryRecord {
+  id: string;
+  studentName: string;
+  guardianName: string;
+  contactNumber: string;
+  studentClass: string;
+  subject: string;
+  tuitionType: string;
+  academicGoal: string;
+  message: string;
+  status: 'new' | 'contacted' | 'closed';
+  createdAt: string;
+}
+
 export interface PortalStatus {
   mode: 'supabase' | 'local';
   adminClaimed: boolean;
