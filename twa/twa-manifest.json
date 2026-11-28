@@ -1,0 +1,33 @@
+{
+  "packageId": "com.d3v3ndra.classes.portal",
+  "host": "your-portal-domain.vercel.app",
+  "name": "D3V3NDRA Classes Portal",
+  "launcherName": "D3V3NDRA",
+  "display": "standalone",
+  "themeColor": "#032356",
+  "navigationColor": "#032356",
+  "navigationColorDark": "#032356",
+  "navigationDividerColor": "#E5EAF2",
+  "backgroundColor": "#F5F7FA",
+  "enableNotifications": true,
+  "startUrl": "/",
+  "iconUrl": "https://your-portal-domain.vercel.app/pwa-512x512.png",
+  "maskableIconUrl": "https://your-portal-domain.vercel.app/pwa-maskable-512x512.png",
+  "splashScreenFadeOutDuration": 250,
+  "signingKey": {
+    "path": "./android-release-keystore.jks",
+    "alias": "d3v3ndra-release"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://your-portal-domain.vercel.app/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {
+    "playBilling": {
+      "enabled": false
+    }
+  },
+  "orientation": "portrait"
+}

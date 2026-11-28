@@ -1,0 +1,1814 @@
+import 'dotenv/config';
+import express, { type NextFunction, type Request, type Response } from 'express';
+import fs from 'node:fs';
+import http from 'node:http';
+import path from 'node:path';
+import multer from 'multer';
+import QRCode from 'qrcode';
+import { createServer as createViteServer } from 'vite';
+import {
+  hashPassword,
+  signSessionToken,
+  verifyConstantTimeSecret,
+  verifyPassword,
+  verifySessionToken,
+  type SessionPayload,
+} from './server/auth.ts';
+import { getStore, newId, saveStore, UPLOADS_DIR } from './server/store.ts';
+import { getSupabaseAdmin, isSupabaseConfigured } from './server/supabaseClient.ts';
+import {
+  buildUpiPaymentUri,
+  calculateTimeSpentSeconds,
+  gradeTestAttempt,
+  parseTelegramMetadata,
+  resolveSubmissionRemarks,
+  sanitizeVideoEmbedUrl,
+  validateUtrReference,
+} from './src/lib/portalLogic.ts';
+import {
+  buildQuestionAttemptResults,
+  buildStudentAnalytics,
+} from './src/lib/testAnalytics.ts';
+import type {
+  AdminOverviewStats,
+  ExamSubmissionReason,
+  FeeInvoice,
+  MaterialItem,
+  OnlineTestSummary,
+  PortalStatus,
+  UserProfile,
+} from './src/types.ts';
+
+interface AuthRequest extends Request {
+  session?: SessionPayload;
+}
+
+// Connected SSE subscribers for live notifications
+interface SseClient {
+  id: string;
+  userId: string;
+  role: 'student' | 'admin';
+  classId: string | null;
+  res: Response;
+}
+
+const sseClients = new Map<string, SseClient>();
+
+function broadcastEvent(
+  eventType: string,
+  payload: unknown,
+  filter?: (client: SseClient) => boolean
+): void {
+  const data = `event: ${eventType}\ndata: ${JSON.stringify(payload)}\n\n`;
+  for (const client of sseClients.values()) {
+    if (!filter || filter(client)) {
+      try {
+        client.res.write(data);
+      } catch {
+        sseClients.delete(client.id);
+      }
+    }
+  }
+}
+
+function toPublicProfile(
+  u: ReturnType<typeof getStore>['users'][number],
+  store: ReturnType<typeof getStore>
+): UserProfile {
+  const cls = store.classes.find((c) => c.id === u.classId);
+  return {
+    id: u.id,
+    email: u.email,
+    fullName: u.fullName,
+    role: u.role,
+    classId: u.classId,
+    className: cls?.name,
+    rollNumber: u.rollNumber,
+    phone: u.phone,
+    guardianName: u.guardianName,
+    guardianPhone: u.guardianPhone,
+    monthlyFee: u.monthlyFee,
+    approved: u.approved,
+    createdAt: u.createdAt,
+  };
+}
+
+async function hydrateInvoice(
+  inv: ReturnType<typeof getStore>['invoices'][number],
+  store: ReturnType<typeof getStore>
+): Promise<FeeInvoice> {
+  const student = store.users.find((u) => u.id === inv.studentId);
+  const cls = student ? store.classes.find((c) => c.id === student.classId) : undefined;
+  const qrDataUrl = await QRCode.toDataURL(inv.upiUri, {
+    margin: 2,
+    width: 260,
+    color: { dark: '#032356', light: '#FFFFFF' },
+  });
+  return {
+    ...inv,
+    studentName: student?.fullName,
+    studentEmail: student?.email,
+    className: cls?.name,
+    qrDataUrl,
+  };
+}
+
+function hydrateMaterial(
+  m: MaterialItem,
+  store: ReturnType<typeof getStore>
+): MaterialItem {
+  const cls = store.classes.find((c) => c.id === m.classId);
+  const sub = store.subjects.find((s) => s.id === m.subjectId);
+  const stu = m.studentId ? store.users.find((u) => u.id === m.studentId) : null;
+  const views = store.documentViews.filter((v) => v.documentId === m.id);
+  return {
+    ...m,
+    className: cls?.name,
+    subjectName: sub?.name,
+    studentName: stu?.fullName || null,
+    viewCount: views.length,
+    downloadCount: views.filter((v) => v.downloaded).length,
+  };
+}
+
+function requireAuth(req: AuthRequest, res: Response, next: NextFunction): void {
+  const header = req.headers.authorization;
+  if (!header || !header.startsWith('Bearer ')) {
+    res.status(401).json({ error: 'Authentication required.' });
+    return;
+  }
+  const token = header.slice('Bearer '.length).trim();
+  const payload = verifySessionToken(token);
+  if (!payload) {
+    res.status(401).json({ error: 'Session expired or invalid. Please sign in again.' });
+    return;
+  }
+  req.session = payload;
+  next();
+}
+
+function requireAdmin(req: AuthRequest, res: Response, next: NextFunction): void {
+  requireAuth(req, res, () => {
+    if (req.session?.role !== 'admin') {
+      res.status(403).json({ error: 'Administrator access required.' });
+      return;
+    }
+    next();
+  });
+}
+
+function requireStudent(req: AuthRequest, res: Response, next: NextFunction): void {
+  requireAuth(req, res, () => {
+    if (req.session?.role !== 'student') {
+      res.status(403).json({ error: 'Student account required.' });
+      return;
+    }
+    next();
+  });
+}
+
+// Configure safe PDF multer upload strictly inside UPLOADS_DIR
+const pdfStorage = multer.diskStorage({
+  destination: (_req, _file, cb) => {
+    if (!fs.existsSync(UPLOADS_DIR)) fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+    cb(null, UPLOADS_DIR);
+  },
+  filename: (_req, file, cb) => {
+    const cleanBase = path
+      .basename(file.originalname, path.extname(file.originalname))
+      .replace(/[^a-zA-Z0-9_-]/g, '_')
+      .slice(0, 48);
+    cb(null, `${Date.now()}-${cleanBase || 'study_note'}.pdf`);
+  },
+});
+
+const uploadPdf = multer({
+  storage: pdfStorage,
+  limits: { fileSize: 25 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    const ext = path.extname(file.originalname).toLowerCase();
+    if (ext !== '.pdf' || (file.mimetype !== 'application/pdf' && file.mimetype !== 'application/octet-stream')) {
+      cb(new Error('Only PDF files (.pdf) are allowed.'));
+      return;
+    }
+    cb(null, true);
+  },
+});
+
+async function startServer() {
+  const app = express();
+  app.use(express.json({ limit: '4mb' }));
+
+  // Initialize store on boot
+  getStore();
+
+  // ─── PUBLIC PORTAL STATUS ──────────────────────────────────────────────────
+  app.get('/api/status', (_req, res) => {
+    const store = getStore();
+    const supabaseActive = isSupabaseConfigured();
+    const adminConfiguredViaEnv = Boolean(
+      process.env.ADMIN_PASSWORD && process.env.ADMIN_PASSWORD.trim().length > 0
+    );
+    const adminClaimed = adminConfiguredViaEnv || Boolean(store.settings.adminClaimedHash);
+
+    const status: PortalStatus = {
+      mode: supabaseActive ? 'supabase' : 'local',
+      adminClaimed,
+      adminConfiguredViaEnv,
+      instituteUpiId: store.settings.instituteUpiId,
+      instituteUpiName: store.settings.instituteUpiName,
+      telegramConfigured: Boolean(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_ADMIN_CHAT_ID),
+      appUrl: process.env.APP_URL || '',
+      previewStudents: !supabaseActive
+        ? store.users
+            .filter((u) => u.role === 'student' && u.email.endsWith('@d3v3ndra.edu'))
+            .slice(0, 3)
+            .map((u) => ({
+              email: u.email,
+              fullName: u.fullName,
+              className: store.classes.find((c) => c.id === u.classId)?.name || 'Class',
+              monthlyFee: u.monthlyFee,
+            }))
+        : undefined,
+    };
+    res.json(status);
+  });
+
+  // ─── FIRST-RUN ADMIN SETUP / CLAIM ─────────────────────────────────────────
+  app.post('/api/auth/claim-admin', (req, res) => {
+    const store = getStore();
+    const envPass = process.env.ADMIN_PASSWORD?.trim();
+    if (envPass) {
+      res.status(409).json({ error: 'Admin password is already configured via environment secrets.' });
+      return;
+    }
+    if (store.settings.adminClaimedHash) {
+      res.status(409).json({ error: 'Admin account has already been claimed. Please sign in.' });
+      return;
+    }
+
+    const email = String(req.body?.email || '').trim().toLowerCase();
+    const password = String(req.body?.password || '');
+
+    if (!email || !email.includes('@')) {
+      res.status(400).json({ error: 'Enter a valid admin email address.' });
+      return;
+    }
+    if (password.length < 6) {
+      res.status(400).json({ error: 'Choose an admin password with at least 6 characters.' });
+      return;
+    }
+
+    store.settings.adminClaimedEmail = email;
+    store.settings.adminClaimedHash = hashPassword(password);
+    saveStore();
+
+    const token = signSessionToken({ userId: 'admin-root', email, role: 'admin' });
+    res.status(201).json({
+      token,
+      user: {
+        id: 'admin-root',
+        email,
+        fullName: 'Devendra Sir (Admin)',
+        role: 'admin',
+        classId: null,
+        rollNumber: 'ADMIN',
+        phone: '',
+        guardianName: '',
+        guardianPhone: '',
+        monthlyFee: 0,
+        approved: true,
+        createdAt: new Date().toISOString(),
+      } satisfies UserProfile,
+    });
+  });
+
+  // ─── LOGIN (ADMIN OR STUDENT) ──────────────────────────────────────────────
+  app.post('/api/auth/login', async (req, res) => {
+    const store = getStore();
+    const rawIdentifier = req.body?.email ?? req.body?.identifier;
+    const rawPassword = req.body?.password;
+    const email = typeof rawIdentifier === 'string' ? rawIdentifier.trim().toLowerCase() : '';
+    const password = typeof rawPassword === 'string' ? rawPassword : '';
+    const requestedRole = req.body?.role === 'admin' ? 'admin' : 'student';
+
+    if (!email || !password || email.length > 200 || password.length > 200) {
+      res.status(400).json({ error: 'Student ID or email and password are required.' });
+      return;
+    }
+
+    // 1. Admin login check (env secret always overrides claimed fallback)
+    if (requestedRole === 'admin') {
+      const envAdminPass = process.env.ADMIN_PASSWORD?.trim();
+      const envAdminEmail = (process.env.ADMIN_EMAIL || 'admin@d3v3ndra.edu').trim().toLowerCase();
+
+      if (envAdminPass) {
+        if (email === envAdminEmail && verifyConstantTimeSecret(password, envAdminPass)) {
+          const token = signSessionToken({ userId: 'admin-root', email, role: 'admin' });
+          res.json({
+            token,
+            user: {
+              id: 'admin-root',
+              email,
+              fullName: 'Devendra Sir (Admin)',
+              role: 'admin',
+              classId: null,
+              rollNumber: 'ADMIN',
+              phone: '',
+              guardianName: '',
+              guardianPhone: '',
+              monthlyFee: 0,
+              approved: true,
+              createdAt: new Date().toISOString(),
+            } satisfies UserProfile,
+          });
+          return;
+        }
+        res.status(401).json({ error: 'Invalid admin email or password.' });
+        return;
+      }
+
+      if (!store.settings.adminClaimedHash || !store.settings.adminClaimedEmail) {
+        res.status(400).json({ error: 'Complete the first-run Admin Setup first.' });
+        return;
+      }
+
+      if (
+        email === store.settings.adminClaimedEmail &&
+        verifyPassword(password, store.settings.adminClaimedHash)
+      ) {
+        const token = signSessionToken({ userId: 'admin-root', email, role: 'admin' });
+        res.json({
+          token,
+          user: {
+            id: 'admin-root',
+            email,
+            fullName: 'Devendra Sir (Admin)',
+            role: 'admin',
+            classId: null,
+            rollNumber: 'ADMIN',
+            phone: '',
+            guardianName: '',
+            guardianPhone: '',
+            monthlyFee: 0,
+            approved: true,
+            createdAt: new Date().toISOString(),
+          } satisfies UserProfile,
+        });
+        return;
+      }
+
+      res.status(401).json({ error: 'Invalid admin email or password.' });
+      return;
+    }
+
+    // 2. External Supabase Auth if configured
+    const supabase = getSupabaseAdmin();
+    if (supabase && process.env.SUPABASE_ANON_KEY) {
+      try {
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+        if (!error && data.user) {
+          const { data: prof } = await supabase
+            .from('profiles')
+            .select('*')
+            .eq('id', data.user.id)
+            .single();
+          if (prof) {
+            const role = prof.role === 'admin' ? 'admin' : 'student';
+            const token = signSessionToken({ userId: prof.id, email: prof.email, role });
+            res.json({
+              token,
+              user: {
+                id: prof.id,
+                email: prof.email,
+                fullName: prof.full_name,
+                role,
+                classId: prof.class_id,
+                rollNumber: prof.roll_number || '',
+                phone: prof.phone || '',
+                guardianName: prof.guardian_name || '',
+                guardianPhone: prof.guardian_phone || '',
+                monthlyFee: Number(prof.monthly_fee || 0),
+                approved: Boolean(prof.approved),
+                createdAt: prof.created_at,
+              } satisfies UserProfile,
+            });
+            return;
+          }
+        }
+      } catch (err) {
+        console.error('Supabase login check error:', err);
+      }
+    }
+
+    // 3. Local server store student check (supports Student ID / Roll Number or Email)
+    const student = store.users.find(
+      (u) =>
+        u.role === 'student' &&
+        (u.email.toLowerCase() === email || u.rollNumber.toLowerCase() === email)
+    );
+    if (!student || !verifyPassword(password, student.passwordHash)) {
+      res.status(401).json({ error: 'Invalid student ID, email, or password.' });
+      return;
+    }
+    if (!student.approved) {
+      res.status(403).json({ error: 'Your account is currently paused. Contact your teacher.' });
+      return;
+    }
+
+    const token = signSessionToken({ userId: student.id, email: student.email, role: 'student' });
+    res.json({ token, user: toPublicProfile(student, store) });
+  });
+
+  // ─── LIVE SERVER-SENT EVENTS (PUSH NOTIFICATIONS) ──────────────────────────
+  app.get('/api/events', requireAuth, (req: AuthRequest, res) => {
+    const store = getStore();
+    const session = req.session!;
+    const student =
+      session.role === 'student' ? store.users.find((u) => u.id === session.userId) : null;
+
+    res.setHeader('Content-Type', 'text/event-stream');
+    res.setHeader('Cache-Control', 'no-cache');
+    res.setHeader('Connection', 'keep-alive');
+    res.flushHeaders();
+
+    const clientId = newId('sse');
+    sseClients.set(clientId, {
+      id: clientId,
+      userId: session.userId,
+      role: session.role,
+      classId: student?.classId || null,
+      res,
+    });
+
+    res.write(`event: connected\ndata: ${JSON.stringify({ ok: true })}\n\n`);
+
+    const keepAlive = setInterval(() => {
+      try {
+        res.write(': keepalive\n\n');
+      } catch {
+        clearInterval(keepAlive);
+      }
+    }, 25000);
+
+    req.on('close', () => {
+      clearInterval(keepAlive);
+      sseClients.delete(clientId);
+    });
+  });
+
+  // ─── STUDENT PORTAL ROUTES ─────────────────────────────────────────────────
+  app.get('/api/student/bootstrap', requireStudent, async (req: AuthRequest, res) => {
+    const store = getStore();
+    const student = store.users.find((u) => u.id === req.session!.userId);
+    if (!student) {
+      res.status(404).json({ error: 'Student profile not found.' });
+      return;
+    }
+
+    const subjects = store.subjects.filter((s) => s.classId === student.classId);
+
+    const materials = store.materials
+      .filter(
+        (m) =>
+          m.studentId === student.id ||
+          (m.studentId === null && m.classId === student.classId)
+      )
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+      .map((m) => hydrateMaterial(m, store));
+
+    const readIds = new Set(store.announcementReads[student.id] || []);
+    const announcements = store.announcements
+      .filter(
+        (a) =>
+          a.studentId === student.id ||
+          (a.studentId === null && (a.classId === null || a.classId === student.classId))
+      )
+      .sort((a, b) => {
+        if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+        return b.createdAt.localeCompare(a.createdAt);
+      })
+      .map((a) => ({
+        ...a,
+        className: a.classId ? store.classes.find((c) => c.id === a.classId)?.name || null : null,
+        read: readIds.has(a.id),
+      }));
+
+    const studentInvoicesRaw = store.invoices
+      .filter((inv) => inv.studentId === student.id)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    const invoices = await Promise.all(studentInvoicesRaw.map((inv) => hydrateInvoice(inv, store)));
+
+    const tests: OnlineTestSummary[] = store.tests
+      .filter((t) => t.isPublished && t.classId === student.classId)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+      .map((t) => {
+        const attempts = store.attempts
+          .filter((at) => at.testId === t.id && at.studentId === student.id)
+          .sort((a, b) => b.submittedAt.localeCompare(a.submittedAt));
+        return {
+          id: t.id,
+          title: t.title,
+          description: t.description,
+          classId: t.classId,
+          className: store.classes.find((c) => c.id === t.classId)?.name,
+          subjectId: t.subjectId,
+          subjectName: store.subjects.find((s) => s.id === t.subjectId)?.name,
+          durationMinutes: t.durationMinutes,
+          passingPercent: t.passingPercent,
+          maxViolations: t.maxViolations,
+          isPublished: t.isPublished,
+          questionCount: t.questions.length,
+          totalMarks: t.questions.reduce((acc, q) => acc + q.marks, 0),
+          createdAt: t.createdAt,
+          attempted: attempts.length > 0,
+          latestAttempt: attempts[0] || null,
+        };
+      });
+
+    const scores = store.scores
+      .filter((s) => s.studentId === student.id)
+      .sort((a, b) => b.gradedAt.localeCompare(a.gradedAt));
+
+    const classStudentIds = store.users
+      .filter((u) => u.role === 'student' && u.classId === student.classId)
+      .map((u) => u.id);
+    const classStudentSet = new Set(classStudentIds);
+    const allClassScores = store.scores.filter((s) => classStudentSet.has(s.studentId));
+    const studentAttempts = store.attempts.filter((a) => a.studentId === student.id);
+    const className =
+      store.classes.find((c) => c.id === student.classId)?.name || 'Assigned Batch';
+
+    const analytics = buildStudentAnalytics({
+      studentId: student.id,
+      className,
+      cohortStudentIds: classStudentIds,
+      allClassScores,
+      studentAttempts,
+      materials,
+    });
+
+    res.json({
+      profile: toPublicProfile(student, store),
+      subjects,
+      materials,
+      announcements,
+      invoices,
+      tests,
+      scores,
+      analytics,
+    });
+  });
+
+  app.get('/api/student/analytics', requireStudent, (req: AuthRequest, res) => {
+    const store = getStore();
+    const student = store.users.find((u) => u.id === req.session!.userId);
+    if (!student) {
+      res.status(404).json({ error: 'Student profile not found.' });
+      return;
+    }
+
+    const materials = store.materials
+      .filter(
+        (m) =>
+          m.studentId === student.id ||
+          (m.studentId === null && m.classId === student.classId)
+      )
+      .map((m) => hydrateMaterial(m, store));
+
+    const classStudentIds = store.users
+      .filter((u) => u.role === 'student' && u.classId === student.classId)
+      .map((u) => u.id);
+    const classStudentSet = new Set(classStudentIds);
+    const allClassScores = store.scores.filter((s) => classStudentSet.has(s.studentId));
+    const studentAttempts = store.attempts.filter((a) => a.studentId === student.id);
+    const className =
+      store.classes.find((c) => c.id === student.classId)?.name || 'Assigned Batch';
+
+    const analytics = buildStudentAnalytics({
+      studentId: student.id,
+      className,
+      cohortStudentIds: classStudentIds,
+      allClassScores,
+      studentAttempts,
+      materials,
+    });
+
+    res.json({ analytics });
+  });
+
+  app.post('/api/student/announcements/:id/read', requireStudent, (req: AuthRequest, res) => {
+    const store = getStore();
+    const uid = req.session!.userId;
+    const list = store.announcementReads[uid] || [];
+    if (!list.includes(req.params.id)) {
+      list.push(req.params.id);
+      store.announcementReads[uid] = list;
+      saveStore();
+    }
+    res.json({ ok: true });
+  });
+
+  app.post('/api/student/announcements/read-all', requireStudent, (req: AuthRequest, res) => {
+    const store = getStore();
+    const uid = req.session!.userId;
+    const student = store.users.find((u) => u.id === uid);
+    if (!student) {
+      res.status(404).json({ error: 'Student not found.' });
+      return;
+    }
+    const visibleIds = store.announcements
+      .filter(
+        (a) =>
+          a.studentId === student.id ||
+          (a.studentId === null && (a.classId === null || a.classId === student.classId))
+      )
+      .map((a) => a.id);
+    store.announcementReads[uid] = Array.from(new Set([...(store.announcementReads[uid] || []), ...visibleIds]));
+    saveStore();
+    res.json({ ok: true });
+  });
+
+  // Update student profile contact details or password
+  app.patch('/api/student/profile', requireStudent, (req: AuthRequest, res) => {
+    const store = getStore();
+    const student = store.users.find((u) => u.id === req.session!.userId);
+    if (!student) {
+      res.status(404).json({ error: 'Student not found.' });
+      return;
+    }
+
+    if (typeof req.body?.phone === 'string') {
+      student.phone = req.body.phone.trim().slice(0, 24);
+    }
+    if (typeof req.body?.guardianName === 'string') {
+      student.guardianName = req.body.guardianName.trim().slice(0, 80);
+    }
+    if (typeof req.body?.guardianPhone === 'string') {
+      student.guardianPhone = req.body.guardianPhone.trim().slice(0, 24);
+    }
+
+    if (req.body?.newPassword) {
+      const current = String(req.body.currentPassword || '');
+      const next = String(req.body.newPassword || '');
+      if (!verifyPassword(current, student.passwordHash)) {
+        res.status(400).json({ error: 'Current password is incorrect.' });
+        return;
+      }
+      if (next.length < 6) {
+        res.status(400).json({ error: 'New password must be at least 6 characters.' });
+        return;
+      }
+      student.passwordHash = hashPassword(next);
+    }
+
+    saveStore();
+    res.json({ profile: toPublicProfile(student, store) });
+  });
+
+  // Log material view / download
+  app.post('/api/student/materials/:id/view', requireStudent, (req: AuthRequest, res) => {
+    const store = getStore();
+    const student = store.users.find((u) => u.id === req.session!.userId);
+    const mat = store.materials.find((m) => m.id === req.params.id);
+    if (!student || !mat) {
+      res.status(404).json({ error: 'Material not found.' });
+      return;
+    }
+    if (mat.studentId && mat.studentId !== student.id) {
+      res.status(403).json({ error: 'Not authorized to access this material.' });
+      return;
+    }
+    if (!mat.studentId && mat.classId !== student.classId) {
+      res.status(403).json({ error: 'Not authorized to access this material.' });
+      return;
+    }
+
+    const downloaded = Boolean(req.body?.downloaded) && mat.downloadEnabled;
+    store.documentViews.unshift({
+      id: newId('view'),
+      documentId: mat.id,
+      studentId: student.id,
+      studentName: student.fullName,
+      studentEmail: student.email,
+      viewedAt: new Date().toISOString(),
+      downloaded,
+    });
+    saveStore();
+    res.json({ ok: true });
+  });
+
+  // Safe inline text preview for mobile/PWA browsers so view-only PDFs never trigger forced browser downloads
+  app.get('/api/materials/:id/preview', requireAuth, (req: AuthRequest, res) => {
+    const store = getStore();
+    const mat = store.materials.find((m) => m.id === req.params.id);
+    if (!mat || mat.fileType !== 'pdf' || !mat.filePath) {
+      res.status(404).json({ error: 'PDF document not found.' });
+      return;
+    }
+
+    if (req.session!.role === 'student') {
+      const student = store.users.find((u) => u.id === req.session!.userId);
+      if (!student) {
+        res.status(403).json({ error: 'Unauthorized.' });
+        return;
+      }
+      if (mat.studentId && mat.studentId !== student.id) {
+        res.status(403).json({ error: 'Not authorized for this document.' });
+        return;
+      }
+      if (!mat.studentId && mat.classId !== student.classId) {
+        res.status(403).json({ error: 'Not authorized for this document.' });
+        return;
+      }
+    }
+
+    const safeFileName = path.basename(mat.filePath);
+    const resolved = path.resolve(UPLOADS_DIR, safeFileName);
+    if (!resolved.startsWith(UPLOADS_DIR + path.sep) || !fs.existsSync(resolved)) {
+      res.status(404).json({ error: 'PDF file missing on server.' });
+      return;
+    }
+
+    const raw = fs.readFileSync(resolved, 'latin1');
+    const extracted: string[] = [];
+    const regex = /\(([^()]{3,220})\)\s*Tj/g;
+    let match: RegExpExecArray | null;
+    while ((match = regex.exec(raw)) !== null && extracted.length < 80) {
+      const cleaned = match[1].replace(/\\([()\\])/g, '$1').trim();
+      if (cleaned) extracted.push(cleaned);
+    }
+
+    res.json({
+      id: mat.id,
+      title: mat.title,
+      description: mat.description,
+      fileName: mat.fileName || safeFileName,
+      sizeBytes: fs.statSync(resolved).size,
+      downloadEnabled: mat.downloadEnabled,
+      lines: extracted,
+    });
+  });
+
+  // Stream PDF file safely (checks ownership and download permission)
+  app.get('/api/materials/:id/file', requireAuth, (req: AuthRequest, res) => {
+    const store = getStore();
+    const mat = store.materials.find((m) => m.id === req.params.id);
+    if (!mat || mat.fileType !== 'pdf' || !mat.filePath) {
+      res.status(404).json({ error: 'PDF file not found.' });
+      return;
+    }
+
+    if (req.session!.role === 'student') {
+      const student = store.users.find((u) => u.id === req.session!.userId);
+      if (!student) {
+        res.status(403).json({ error: 'Unauthorized.' });
+        return;
+      }
+      if (mat.studentId && mat.studentId !== student.id) {
+        res.status(403).json({ error: 'Not authorized for this document.' });
+        return;
+      }
+      if (!mat.studentId && mat.classId !== student.classId) {
+        res.status(403).json({ error: 'Not authorized for this document.' });
+        return;
+      }
+    }
+
+    const wantsDownload = req.query.download === '1';
+    if (wantsDownload && req.session!.role === 'student' && !mat.downloadEnabled) {
+      res.status(403).json({ error: 'Downloads are disabled for this note by your teacher.' });
+      return;
+    }
+
+    const safeFileName = path.basename(mat.filePath);
+    const resolved = path.resolve(UPLOADS_DIR, safeFileName);
+    if (!resolved.startsWith(UPLOADS_DIR + path.sep) || !fs.existsSync(resolved)) {
+      res.status(404).json({ error: 'PDF file missing on server.' });
+      return;
+    }
+
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader(
+      'Content-Disposition',
+      `${wantsDownload ? 'attachment' : 'inline'}; filename="${safeFileName}"`
+    );
+    fs.createReadStream(resolved).pipe(res);
+  });
+
+  // Student submits 12-digit UTR reference for personalized invoice
+  app.post('/api/student/invoices/:id/submit-utr', requireStudent, async (req: AuthRequest, res) => {
+    const store = getStore();
+    const invoice = store.invoices.find(
+      (i) => i.id === req.params.id && i.studentId === req.session!.userId
+    );
+    if (!invoice) {
+      res.status(404).json({ error: 'Fee invoice not found.' });
+      return;
+    }
+    if (invoice.status === 'paid') {
+      res.status(400).json({ error: 'This invoice is already verified and paid.' });
+      return;
+    }
+
+    const validation = validateUtrReference(String(req.body?.utrReference || ''));
+    if (!validation.valid) {
+      res.status(400).json({ error: validation.error });
+      return;
+    }
+
+    invoice.utrReference = validation.normalized;
+    invoice.paymentNote = String(req.body?.paymentNote || '').trim().slice(0, 140) || null;
+    invoice.status = 'pending_verification';
+    invoice.submittedAt = new Date().toISOString();
+    invoice.adminRemarks = null;
+    saveStore();
+
+    const hydrated = await hydrateInvoice(invoice, store);
+    broadcastEvent('invoice', hydrated, (c) => c.role === 'admin');
+    res.json({ invoice: hydrated });
+  });
+
+  // Start anti-copy online test (NEVER sends correctIndex to browser)
+  app.get('/api/student/tests/:id/start', requireStudent, (req: AuthRequest, res) => {
+    const store = getStore();
+    const student = store.users.find((u) => u.id === req.session!.userId);
+    const testObj = store.tests.find((t) => t.id === req.params.id && t.isPublished);
+    if (!student || !testObj) {
+      res.status(404).json({ error: 'Assessment not found.' });
+      return;
+    }
+    if (testObj.classId !== student.classId) {
+      res.status(403).json({ error: 'This assessment is not assigned to your class.' });
+      return;
+    }
+
+    const nowMs = Date.now();
+    const durationSeconds = Math.max(60, Math.round(testObj.durationMinutes * 60));
+    const sessionKey = `${student.id}:${testObj.id}`;
+    let activeSession = store.activeExamSessions[sessionKey];
+
+    // Resume an in-progress session if it has not yet expired; otherwise start a fresh countdown.
+    if (!activeSession || new Date(activeSession.expiresAt).getTime() <= nowMs) {
+      activeSession = {
+        sessionId: newId('exm'),
+        testId: testObj.id,
+        studentId: student.id,
+        startedAt: new Date(nowMs).toISOString(),
+        expiresAt: new Date(nowMs + durationSeconds * 1000).toISOString(),
+        durationSeconds,
+      };
+      store.activeExamSessions[sessionKey] = activeSession;
+      saveStore();
+    }
+
+    res.json({
+      id: testObj.id,
+      sessionId: activeSession.sessionId,
+      startedAt: activeSession.startedAt,
+      expiresAt: activeSession.expiresAt,
+      serverNow: new Date(nowMs).toISOString(),
+      durationSeconds: activeSession.durationSeconds,
+      title: testObj.title,
+      description: testObj.description,
+      subjectName: store.subjects.find((s) => s.id === testObj.subjectId)?.name || 'General',
+      durationMinutes: testObj.durationMinutes,
+      passingPercent: testObj.passingPercent,
+      maxViolations: testObj.maxViolations,
+      questions: testObj.questions.map((q) => ({
+        id: q.id,
+        prompt: q.prompt,
+        options: q.options,
+        marks: q.marks,
+      })),
+    });
+  });
+
+  // Submit anti-copy test for server-side grading
+  app.post('/api/student/tests/:id/submit', requireStudent, (req: AuthRequest, res) => {
+    const store = getStore();
+    const student = store.users.find((u) => u.id === req.session!.userId);
+    const testObj = store.tests.find((t) => t.id === req.params.id && t.isPublished);
+    if (!student || !testObj || testObj.classId !== student.classId) {
+      res.status(404).json({ error: 'Assessment not found.' });
+      return;
+    }
+
+    const answers =
+      req.body?.answers && typeof req.body.answers === 'object'
+        ? (req.body.answers as Record<string, number>)
+        : {};
+    const violationsCount = Math.max(0, Number(req.body?.violationsCount || 0));
+    const rawReason = req.body?.submissionReason;
+    const requestedAuto = Boolean(req.body?.autoSubmitted);
+
+    const nowMs = Date.now();
+    const durationSeconds = Math.max(60, Math.round(testObj.durationMinutes * 60));
+    const sessionKey = `${student.id}:${testObj.id}`;
+    const activeSession = store.activeExamSessions[sessionKey];
+    const serverExpired = Boolean(
+      activeSession && nowMs >= new Date(activeSession.expiresAt).getTime() + 1500
+    );
+
+    let submissionReason: ExamSubmissionReason;
+    if (rawReason === 'time_expired' || rawReason === 'violation_limit' || rawReason === 'manual') {
+      submissionReason = rawReason;
+    } else if (serverExpired) {
+      submissionReason = 'time_expired';
+    } else if (requestedAuto) {
+      submissionReason = violationsCount >= testObj.maxViolations ? 'violation_limit' : 'time_expired';
+    } else {
+      submissionReason = 'manual';
+    }
+
+    // If server deadline passed even on a manual click, enforce time_expired classification
+    if (submissionReason === 'manual' && serverExpired) {
+      submissionReason = 'time_expired';
+    }
+
+    const autoSubmitted = submissionReason !== 'manual';
+    const rawClientElapsed = Number(req.body?.clientTimeSpentSeconds);
+    const serverElapsed = activeSession
+      ? calculateTimeSpentSeconds(
+          new Date(activeSession.startedAt).getTime(),
+          nowMs,
+          activeSession.durationSeconds
+        )
+      : 0;
+    const timeSpentSeconds =
+      submissionReason === 'time_expired'
+        ? activeSession?.durationSeconds || durationSeconds
+        : Number.isFinite(rawClientElapsed) && rawClientElapsed >= 0
+          ? Math.max(serverElapsed, Math.min(durationSeconds, Math.floor(rawClientElapsed)))
+          : serverElapsed;
+
+    // Clear active exam session so future retakes receive a fresh countdown
+    if (activeSession) {
+      delete store.activeExamSessions[sessionKey];
+    }
+
+    const graded = gradeTestAttempt(testObj.questions, answers, testObj.passingPercent);
+    const subjectName = store.subjects.find((s) => s.id === testObj.subjectId)?.name || 'General';
+    const questionResults = buildQuestionAttemptResults(testObj.questions, answers, subjectName);
+    const submittedAt = new Date(nowMs).toISOString();
+
+    const attempt = {
+      id: newId('att'),
+      testId: testObj.id,
+      testTitle: testObj.title,
+      subjectName,
+      studentId: student.id,
+      studentName: student.fullName,
+      marksScored: graded.marksScored,
+      marksTotal: graded.marksTotal,
+      percentage: graded.percentage,
+      passed: graded.passed,
+      violationsCount,
+      autoSubmitted,
+      submissionReason,
+      timeSpentSeconds,
+      questionResults,
+      submittedAt,
+    };
+
+    store.attempts.unshift(attempt);
+
+    const scoreRecord = {
+      id: newId('scr'),
+      studentId: student.id,
+      studentName: student.fullName,
+      studentEmail: student.email,
+      className: store.classes.find((c) => c.id === student.classId)?.name,
+      testId: testObj.id,
+      subjectName,
+      testName: testObj.title,
+      marksScored: graded.marksScored,
+      marksTotal: graded.marksTotal,
+      percentage: graded.percentage,
+      remarks: resolveSubmissionRemarks({
+        submissionReason,
+        violationsCount,
+        passed: graded.passed,
+      }),
+      gradedAt: submittedAt,
+    };
+
+    store.scores.unshift(scoreRecord);
+    saveStore();
+
+    broadcastEvent('score', scoreRecord, (c) => c.role === 'admin' || c.userId === student.id);
+    res.json({ attempt, score: scoreRecord, graded });
+  });
+
+  // ─── ADMIN CONSOLE ROUTES ──────────────────────────────────────────────────
+  app.get('/api/admin/bootstrap', requireAdmin, async (_req, res) => {
+    const store = getStore();
+    const students = store.users
+      .filter((u) => u.role === 'student')
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+      .map((u) => toPublicProfile(u, store));
+
+    const materials = store.materials
+      .slice()
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+      .map((m) => hydrateMaterial(m, store));
+
+    const announcements = store.announcements
+      .slice()
+      .sort((a, b) => {
+        if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+        return b.createdAt.localeCompare(a.createdAt);
+      })
+      .map((a) => ({
+        ...a,
+        className: a.classId ? store.classes.find((c) => c.id === a.classId)?.name || null : null,
+        studentName: a.studentId ? store.users.find((u) => u.id === a.studentId)?.fullName || null : null,
+      }));
+
+    const invoices = await Promise.all(
+      store.invoices
+        .slice()
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+        .map((inv) => hydrateInvoice(inv, store))
+    );
+
+    const tests: OnlineTestSummary[] = store.tests
+      .slice()
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+      .map((t) => ({
+        id: t.id,
+        title: t.title,
+        description: t.description,
+        classId: t.classId,
+        className: store.classes.find((c) => c.id === t.classId)?.name,
+        subjectId: t.subjectId,
+        subjectName: store.subjects.find((s) => s.id === t.subjectId)?.name,
+        durationMinutes: t.durationMinutes,
+        passingPercent: t.passingPercent,
+        maxViolations: t.maxViolations,
+        isPublished: t.isPublished,
+        questionCount: t.questions.length,
+        totalMarks: t.questions.reduce((acc, q) => acc + q.marks, 0),
+        createdAt: t.createdAt,
+      }));
+
+    const scores = store.scores
+      .slice()
+      .sort((a, b) => b.gradedAt.localeCompare(a.gradedAt))
+      .map((s) => {
+        const stu = store.users.find((u) => u.id === s.studentId);
+        return {
+          ...s,
+          studentName: stu?.fullName || s.studentName || 'Student',
+          studentEmail: stu?.email || s.studentEmail || '',
+          className: stu ? store.classes.find((c) => c.id === stu.classId)?.name : s.className,
+        };
+      });
+
+    const recentActivity: AdminOverviewStats['recentActivity'] = [
+      ...store.documentViews.slice(0, 4).map((v) => {
+        const doc = store.materials.find((m) => m.id === v.documentId);
+        return {
+          id: v.id,
+          label: v.downloaded ? 'Material Downloaded' : 'Material Viewed',
+          detail: `${v.studentName} ${v.downloaded ? 'downloaded' : 'opened'} "${doc?.title || 'Note'}"`,
+          timestamp: v.viewedAt,
+        };
+      }),
+      ...store.attempts.slice(0, 4).map((at) => ({
+        id: at.id,
+        label: 'Test Submitted',
+        detail: `${at.studentName || 'Student'} scored ${at.marksScored}/${at.marksTotal} (${at.percentage}%) on ${at.testTitle}`,
+        timestamp: at.submittedAt,
+      })),
+      ...invoices
+        .filter((i) => i.status === 'pending_verification')
+        .slice(0, 4)
+        .map((i) => ({
+          id: `act-${i.id}`,
+          label: 'UTR Payment Awaiting Review',
+          detail: `${i.studentName} submitted UTR ${i.utrReference} for ${i.invoiceCode}`,
+          timestamp: i.submittedAt || i.createdAt,
+        })),
+    ]
+      .sort((a, b) => b.timestamp.localeCompare(a.timestamp))
+      .slice(0, 8);
+
+    const stats: AdminOverviewStats = {
+      totalStudents: students.length,
+      totalMaterials: materials.length,
+      pendingFeesCount: invoices.filter((i) => i.status === 'pending_verification' || i.status === 'due').length,
+      collectedFeesInr: invoices
+        .filter((i) => i.status === 'paid')
+        .reduce((acc, i) => acc + i.amountInr, 0),
+      activeTestsCount: tests.filter((t) => t.isPublished).length,
+      announcementsCount: announcements.length,
+      recentActivity,
+    };
+
+    res.json({
+      stats,
+      classes: store.classes,
+      subjects: store.subjects,
+      students,
+      materials,
+      announcements,
+      invoices,
+      tests,
+      attempts: store.attempts,
+      scores,
+      telegramLogs: store.telegramLogs,
+      settings: {
+        instituteUpiId: store.settings.instituteUpiId,
+        instituteUpiName: store.settings.instituteUpiName,
+        mode: isSupabaseConfigured() ? 'supabase' : 'local',
+        telegramConfigured: Boolean(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_ADMIN_CHAT_ID),
+      },
+    });
+  });
+
+  // Create student account with dedicated email ID, password, class, and personalized fee invoice
+  app.post('/api/admin/students', requireAdmin, async (req, res) => {
+    const store = getStore();
+    const fullName = String(req.body?.fullName || '').trim();
+    const email = String(req.body?.email || '').trim().toLowerCase();
+    const password = String(req.body?.password || '');
+    const classId = String(req.body?.classId || '');
+    const rollNumber = String(req.body?.rollNumber || '').trim() || `D3V-${Date.now().toString().slice(-4)}`;
+    const phone = String(req.body?.phone || '').trim();
+    const guardianName = String(req.body?.guardianName || '').trim();
+    const guardianPhone = String(req.body?.guardianPhone || '').trim();
+    const monthlyFee = Number(req.body?.monthlyFee || 0);
+
+    if (!fullName || !email.includes('@')) {
+      res.status(400).json({ error: 'Student full name and a valid email address are required.' });
+      return;
+    }
+    if (password.length < 6) {
+      res.status(400).json({ error: 'Student password must be at least 6 characters.' });
+      return;
+    }
+    if (!store.classes.some((c) => c.id === classId)) {
+      res.status(400).json({ error: 'Select a valid class for the student.' });
+      return;
+    }
+    if (store.users.some((u) => u.email.toLowerCase() === email)) {
+      res.status(409).json({ error: 'A student with this email already exists.' });
+      return;
+    }
+    if (!Number.isFinite(monthlyFee) || monthlyFee <= 0) {
+      res.status(400).json({ error: 'Monthly fee must be greater than ₹0.' });
+      return;
+    }
+
+    let studentId = newId('stu');
+
+    // Sync to External Supabase Auth + Profiles if configured
+    const supabase = getSupabaseAdmin();
+    if (supabase) {
+      try {
+        const { data: created, error } = await supabase.auth.admin.createUser({
+          email,
+          password,
+          email_confirm: true,
+          user_metadata: { full_name: fullName, role: 'student' },
+        });
+        if (error) {
+          res.status(400).json({ error: `Supabase Auth error: ${error.message}` });
+          return;
+        }
+        if (created.user?.id) {
+          studentId = created.user.id;
+          await supabase.from('profiles').upsert({
+            id: studentId,
+            email,
+            full_name: fullName,
+            role: 'student',
+            roll_number: rollNumber,
+            phone,
+            guardian_name: guardianName,
+            guardian_phone: guardianPhone,
+            monthly_fee: monthlyFee,
+            approved: true,
+          });
+        }
+      } catch (err) {
+        console.error('Supabase create student error:', err);
+      }
+    }
+
+    const newStudent = {
+      id: studentId,
+      email,
+      passwordHash: hashPassword(password),
+      fullName,
+      role: 'student' as const,
+      classId,
+      rollNumber,
+      phone,
+      guardianName,
+      guardianPhone,
+      monthlyFee,
+      approved: true,
+      createdAt: new Date().toISOString(),
+    };
+
+    store.users.unshift(newStudent);
+
+    // Automatically generate an initial personalized UPI Fee Invoice for this student
+    const invoiceCode = `INV-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 8999)}`;
+    const dueDate = new Date(Date.now() + 10 * 86400_000).toISOString().slice(0, 10);
+    const billingPeriod = new Date().toLocaleDateString('en-IN', { month: 'short', year: 'numeric' });
+
+    const newInvoice = {
+      id: newId('inv'),
+      studentId,
+      invoiceCode,
+      title: `${billingPeriod} Personalized Tuition Fee`,
+      billingPeriod,
+      amountInr: monthlyFee,
+      dueDate,
+      upiId: store.settings.instituteUpiId,
+      upiPayeeName: store.settings.instituteUpiName,
+      upiUri: buildUpiPaymentUri({
+        pa: store.settings.instituteUpiId,
+        pn: store.settings.instituteUpiName,
+        am: monthlyFee,
+        tn: `${invoiceCode} ${fullName}`,
+        tr: invoiceCode.replace(/[^A-Za-z0-9]/g, ''),
+      }),
+      status: 'due' as const,
+      utrReference: null,
+      paymentNote: null,
+      submittedAt: null,
+      verifiedAt: null,
+      adminRemarks: null,
+      createdAt: new Date().toISOString(),
+    };
+    store.invoices.unshift(newInvoice);
+    saveStore();
+
+    res.status(201).json({
+      student: toPublicProfile(newStudent, store),
+      invoice: await hydrateInvoice(newInvoice, store),
+    });
+  });
+
+  app.patch('/api/admin/students/:id', requireAdmin, (req, res) => {
+    const store = getStore();
+    const stu = store.users.find((u) => u.id === req.params.id && u.role === 'student');
+    if (!stu) {
+      res.status(404).json({ error: 'Student not found.' });
+      return;
+    }
+
+    if (typeof req.body?.approved === 'boolean') stu.approved = req.body.approved;
+    if (typeof req.body?.classId === 'string' && store.classes.some((c) => c.id === req.body.classId)) {
+      stu.classId = req.body.classId;
+    }
+    if (req.body?.monthlyFee !== undefined) {
+      const fee = Number(req.body.monthlyFee);
+      if (Number.isFinite(fee) && fee > 0) stu.monthlyFee = fee;
+    }
+    if (typeof req.body?.newPassword === 'string' && req.body.newPassword.length >= 6) {
+      stu.passwordHash = hashPassword(req.body.newPassword);
+    }
+
+    saveStore();
+    res.json({ student: toPublicProfile(stu, store) });
+  });
+
+  app.delete('/api/admin/students/:id', requireAdmin, (req, res) => {
+    const store = getStore();
+    const idx = store.users.findIndex((u) => u.id === req.params.id && u.role === 'student');
+    if (idx === -1) {
+      res.status(404).json({ error: 'Student not found.' });
+      return;
+    }
+    store.users.splice(idx, 1);
+    saveStore();
+    res.json({ ok: true });
+  });
+
+  // Upload PDF note or add reference Video link
+  app.post('/api/admin/materials/pdf', requireAdmin, uploadPdf.single('file'), (req, res) => {
+    const store = getStore();
+    if (!req.file) {
+      res.status(400).json({ error: 'Please select a valid PDF file to upload.' });
+      return;
+    }
+
+    const title = String(req.body?.title || '').trim() || req.file.originalname.replace(/\.pdf$/i, '');
+    const description = String(req.body?.description || '').trim();
+    const classId = String(req.body?.classId || '');
+    const subjectId = String(req.body?.subjectId || '');
+    const studentId = req.body?.studentId ? String(req.body.studentId) : null;
+    const downloadEnabled = req.body?.downloadEnabled === 'true' || req.body?.downloadEnabled === true;
+
+    if (!store.classes.some((c) => c.id === classId)) {
+      res.status(400).json({ error: 'Select a valid target class.' });
+      return;
+    }
+
+    const mat: MaterialItem = {
+      id: newId('mat'),
+      title,
+      description,
+      classId,
+      subjectId: subjectId || store.subjects.find((s) => s.classId === classId)?.id || '',
+      studentId: studentId || null,
+      fileType: 'pdf',
+      fileName: req.file.originalname,
+      filePath: req.file.filename,
+      downloadEnabled,
+      uploadedVia: 'web',
+      createdAt: new Date().toISOString(),
+    };
+
+    store.materials.unshift(mat);
+    saveStore();
+
+    const hydrated = hydrateMaterial(mat, store);
+    broadcastEvent('material', hydrated, (c) =>
+      c.role === 'admin' ||
+      (mat.studentId ? c.userId === mat.studentId : c.classId === mat.classId)
+    );
+    res.status(201).json({ material: hydrated });
+  });
+
+  app.post('/api/admin/materials/video', requireAdmin, (req, res) => {
+    const store = getStore();
+    const title = String(req.body?.title || '').trim();
+    const description = String(req.body?.description || '').trim();
+    const classId = String(req.body?.classId || '');
+    const subjectId = String(req.body?.subjectId || '');
+    const studentId = req.body?.studentId ? String(req.body.studentId) : null;
+    const embedUrl = sanitizeVideoEmbedUrl(String(req.body?.externalUrl || ''));
+
+    if (!title) {
+      res.status(400).json({ error: 'Video title is required.' });
+      return;
+    }
+    if (!embedUrl) {
+      res.status(400).json({ error: 'Enter a valid YouTube or Vimeo link.' });
+      return;
+    }
+    if (!store.classes.some((c) => c.id === classId)) {
+      res.status(400).json({ error: 'Select a valid target class.' });
+      return;
+    }
+
+    const mat: MaterialItem = {
+      id: newId('mat'),
+      title,
+      description,
+      classId,
+      subjectId: subjectId || store.subjects.find((s) => s.classId === classId)?.id || '',
+      studentId: studentId || null,
+      fileType: 'video_link',
+      externalUrl: embedUrl,
+      downloadEnabled: false,
+      uploadedVia: 'web',
+      createdAt: new Date().toISOString(),
+    };
+
+    store.materials.unshift(mat);
+    saveStore();
+
+    const hydrated = hydrateMaterial(mat, store);
+    broadcastEvent('material', hydrated, (c) =>
+      c.role === 'admin' ||
+      (mat.studentId ? c.userId === mat.studentId : c.classId === mat.classId)
+    );
+    res.status(201).json({ material: hydrated });
+  });
+
+  app.patch('/api/admin/materials/:id', requireAdmin, (req, res) => {
+    const store = getStore();
+    const mat = store.materials.find((m) => m.id === req.params.id);
+    if (!mat) {
+      res.status(404).json({ error: 'Material not found.' });
+      return;
+    }
+    if (typeof req.body?.downloadEnabled === 'boolean') {
+      mat.downloadEnabled = req.body.downloadEnabled;
+    }
+    saveStore();
+    res.json({ material: hydrateMaterial(mat, store) });
+  });
+
+  app.delete('/api/admin/materials/:id', requireAdmin, (req, res) => {
+    const store = getStore();
+    const idx = store.materials.findIndex((m) => m.id === req.params.id);
+    if (idx === -1) {
+      res.status(404).json({ error: 'Material not found.' });
+      return;
+    }
+    store.materials.splice(idx, 1);
+    saveStore();
+    res.json({ ok: true });
+  });
+
+  app.get('/api/admin/materials/:id/analytics', requireAdmin, (req, res) => {
+    const store = getStore();
+    const views = store.documentViews
+      .filter((v) => v.documentId === req.params.id)
+      .sort((a, b) => b.viewedAt.localeCompare(a.viewedAt));
+    res.json({ views });
+  });
+
+  // Broadcast live notifications & announcements
+  app.post('/api/admin/announcements', requireAdmin, (req, res) => {
+    const store = getStore();
+    const title = String(req.body?.title || '').trim();
+    const body = String(req.body?.body || '').trim();
+    const classId = req.body?.classId ? String(req.body.classId) : null;
+    const studentId = req.body?.studentId ? String(req.body.studentId) : null;
+    const priority = req.body?.priority === 'urgent' ? 'urgent' : 'normal';
+    const pinned = Boolean(req.body?.pinned);
+
+    if (!title || !body) {
+      res.status(400).json({ error: 'Notification title and message body are required.' });
+      return;
+    }
+
+    const ann = {
+      id: newId('ann'),
+      title,
+      body,
+      classId: studentId ? null : classId,
+      studentId,
+      priority: priority as 'normal' | 'urgent',
+      pinned,
+      createdAt: new Date().toISOString(),
+    };
+
+    store.announcements.unshift(ann);
+    saveStore();
+
+    const hydrated = {
+      ...ann,
+      className: ann.classId ? store.classes.find((c) => c.id === ann.classId)?.name || null : null,
+      studentName: ann.studentId ? store.users.find((u) => u.id === ann.studentId)?.fullName || null : null,
+    };
+
+    broadcastEvent('announcement', hydrated, (c) => {
+      if (c.role === 'admin') return true;
+      if (ann.studentId) return c.userId === ann.studentId;
+      if (ann.classId) return c.classId === ann.classId;
+      return true;
+    });
+
+    res.status(201).json({ announcement: hydrated });
+  });
+
+  app.patch('/api/admin/announcements/:id', requireAdmin, (req, res) => {
+    const store = getStore();
+    const ann = store.announcements.find((a) => a.id === req.params.id);
+    if (!ann) {
+      res.status(404).json({ error: 'Announcement not found.' });
+      return;
+    }
+    if (typeof req.body?.pinned === 'boolean') ann.pinned = req.body.pinned;
+    saveStore();
+    res.json({ announcement: ann });
+  });
+
+  app.delete('/api/admin/announcements/:id', requireAdmin, (req, res) => {
+    const store = getStore();
+    const idx = store.announcements.findIndex((a) => a.id === req.params.id);
+    if (idx === -1) {
+      res.status(404).json({ error: 'Announcement not found.' });
+      return;
+    }
+    store.announcements.splice(idx, 1);
+    saveStore();
+    res.json({ ok: true });
+  });
+
+  // Create custom fee invoice or verify / reject UTR payment
+  app.post('/api/admin/invoices', requireAdmin, async (req, res) => {
+    const store = getStore();
+    const studentId = String(req.body?.studentId || '');
+    const title = String(req.body?.title || '').trim();
+    const billingPeriod = String(req.body?.billingPeriod || '').trim() || 'Current Term';
+    const amountInr = Number(req.body?.amountInr || 0);
+    const dueDate = String(req.body?.dueDate || '').trim() || new Date(Date.now() + 7 * 86400_000).toISOString().slice(0, 10);
+    const upiId = String(req.body?.upiId || store.settings.instituteUpiId).trim();
+
+    const student = store.users.find((u) => u.id === studentId && u.role === 'student');
+    if (!student) {
+      res.status(400).json({ error: 'Select a valid student.' });
+      return;
+    }
+    if (!title || !Number.isFinite(amountInr) || amountInr <= 0) {
+      res.status(400).json({ error: 'Invoice title and positive INR amount are required.' });
+      return;
+    }
+    if (!upiId.includes('@')) {
+      res.status(400).json({ error: 'Enter a valid UPI VPA (e.g., institute@upi).' });
+      return;
+    }
+
+    const invoiceCode = `INV-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 8999)}`;
+    const inv = {
+      id: newId('inv'),
+      studentId,
+      invoiceCode,
+      title,
+      billingPeriod,
+      amountInr,
+      dueDate,
+      upiId,
+      upiPayeeName: store.settings.instituteUpiName,
+      upiUri: buildUpiPaymentUri({
+        pa: upiId,
+        pn: store.settings.instituteUpiName,
+        am: amountInr,
+        tn: `${invoiceCode} ${title}`,
+        tr: invoiceCode.replace(/[^A-Za-z0-9]/g, ''),
+      }),
+      status: 'due' as const,
+      utrReference: null,
+      paymentNote: null,
+      submittedAt: null,
+      verifiedAt: null,
+      adminRemarks: null,
+      createdAt: new Date().toISOString(),
+    };
+
+    store.invoices.unshift(inv);
+    saveStore();
+
+    const hydrated = await hydrateInvoice(inv, store);
+    broadcastEvent('invoice', hydrated, (c) => c.userId === studentId || c.role === 'admin');
+    res.status(201).json({ invoice: hydrated });
+  });
+
+  app.patch('/api/admin/invoices/:id/verify', requireAdmin, async (req, res) => {
+    const store = getStore();
+    const inv = store.invoices.find((i) => i.id === req.params.id);
+    if (!inv) {
+      res.status(404).json({ error: 'Invoice not found.' });
+      return;
+    }
+
+    const decision = req.body?.decision === 'reject' ? 'rejected' : 'paid';
+    inv.status = decision;
+    inv.adminRemarks = String(req.body?.adminRemarks || '').trim().slice(0, 180) || null;
+    inv.verifiedAt = decision === 'paid' ? new Date().toISOString() : null;
+    saveStore();
+
+    const hydrated = await hydrateInvoice(inv, store);
+    broadcastEvent('invoice', hydrated, (c) => c.userId === inv.studentId || c.role === 'admin');
+    res.json({ invoice: hydrated });
+  });
+
+  // Update institute UPI configuration
+  app.patch('/api/admin/settings/upi', requireAdmin, (req, res) => {
+    const store = getStore();
+    const upiId = String(req.body?.instituteUpiId || '').trim();
+    const upiName = String(req.body?.instituteUpiName || '').trim();
+    if (!upiId.includes('@') || !upiName) {
+      res.status(400).json({ error: 'Valid UPI ID (name@bank) and Payee Name are required.' });
+      return;
+    }
+    store.settings.instituteUpiId = upiId;
+    store.settings.instituteUpiName = upiName;
+    // Refresh unpaid invoice URIs
+    for (const inv of store.invoices) {
+      if (inv.status === 'due' || inv.status === 'rejected') {
+        inv.upiId = upiId;
+        inv.upiPayeeName = upiName;
+        inv.upiUri = buildUpiPaymentUri({
+          pa: upiId,
+          pn: upiName,
+          am: inv.amountInr,
+          tn: `${inv.invoiceCode} ${inv.billingPeriod}`,
+          tr: inv.invoiceCode.replace(/[^A-Za-z0-9]/g, ''),
+        });
+      }
+    }
+    saveStore();
+    res.json({ instituteUpiId: upiId, instituteUpiName: upiName });
+  });
+
+  // Create anti-copy online test
+  app.post('/api/admin/tests', requireAdmin, (req, res) => {
+    const store = getStore();
+    const title = String(req.body?.title || '').trim();
+    const description = String(req.body?.description || '').trim();
+    const classId = String(req.body?.classId || '');
+    const subjectId = String(req.body?.subjectId || '');
+    const durationMinutes = Math.max(1, Math.min(180, Number(req.body?.durationMinutes || 15)));
+    const passingPercent = Math.max(10, Math.min(100, Number(req.body?.passingPercent || 50)));
+    const maxViolations = Math.max(1, Math.min(10, Number(req.body?.maxViolations || 3)));
+    const rawQuestions = Array.isArray(req.body?.questions) ? req.body.questions : [];
+
+    if (!title || !store.classes.some((c) => c.id === classId)) {
+      res.status(400).json({ error: 'Test title and target class are required.' });
+      return;
+    }
+    if (rawQuestions.length === 0) {
+      res.status(400).json({ error: 'Add at least one question to publish a test.' });
+      return;
+    }
+
+    const questions = rawQuestions.map((q: Record<string, unknown>, idx: number) => {
+      const options = Array.isArray(q.options)
+        ? q.options.map((o) => String(o || '').trim()).filter(Boolean)
+        : [];
+      const correctIndex = Number(q.correctIndex || 0);
+      return {
+        id: newId(`q${idx + 1}`),
+        prompt: String(q.prompt || '').trim(),
+        options,
+        correctIndex: Math.max(0, Math.min(Math.max(0, options.length - 1), correctIndex)),
+        marks: Math.max(1, Number(q.marks || 2)),
+      };
+    });
+
+    if (questions.some((q: { prompt: string; options: string[] }) => !q.prompt || q.options.length < 2)) {
+      res.status(400).json({ error: 'Every question needs a prompt and at least 2 answer options.' });
+      return;
+    }
+
+    const testObj = {
+      id: newId('tst'),
+      title,
+      description,
+      classId,
+      subjectId: subjectId || store.subjects.find((s) => s.classId === classId)?.id || '',
+      durationMinutes,
+      passingPercent,
+      maxViolations,
+      isPublished: true,
+      questions,
+      createdAt: new Date().toISOString(),
+    };
+
+    store.tests.unshift(testObj);
+    saveStore();
+    res.status(201).json({ test: testObj });
+  });
+
+  // ─── TELEGRAM BOT UPLOAD WEBHOOK ───────────────────────────────────────────
+  app.post('/api/telegram/webhook', (req, res) => {
+    const store = getStore();
+    const configuredSecret = process.env.TELEGRAM_WEBHOOK_SECRET;
+    if (configuredSecret) {
+      const incomingSecret = String(req.headers['x-telegram-bot-api-secret-token'] || '');
+      if (!verifyConstantTimeSecret(incomingSecret, configuredSecret)) {
+        res.status(403).json({ error: 'Invalid webhook secret.' });
+        return;
+      }
+    }
+
+    const msg = req.body?.message;
+    const chatId = String(msg?.chat?.id || '');
+    const allowedChatId = process.env.TELEGRAM_ADMIN_CHAT_ID;
+    if (allowedChatId && chatId !== allowedChatId) {
+      store.telegramLogs.unshift({
+        id: newId('tg'),
+        chatId: chatId || 'unknown',
+        action: 'Unauthorized Message',
+        fileName: '-',
+        status: 'rejected',
+        summary: 'Ignored message from non-whitelisted Telegram chat ID.',
+        createdAt: new Date().toISOString(),
+      });
+      saveStore();
+      res.status(403).json({ error: 'Forbidden chat ID.' });
+      return;
+    }
+
+    if (msg?.document) {
+      const fileName = String(msg.document.file_name || 'telegram-note.pdf');
+      store.telegramSessions[chatId] = {
+        chatId,
+        state: 'waiting_metadata',
+        tempFileName: fileName,
+        fileType: 'pdf',
+        updatedAt: new Date().toISOString(),
+      };
+      store.telegramLogs.unshift({
+        id: newId('tg'),
+        chatId: chatId || 'admin',
+        action: 'File Staged',
+        fileName,
+        status: 'received',
+        summary: 'Waiting for Class / Subject / Title / Downloads metadata reply.',
+        createdAt: new Date().toISOString(),
+      });
+      saveStore();
+      res.json({
+        ok: true,
+        reply: 'Got it! Reply with:\nClass: Class 10\nSubject: Mathematics\nTitle: Chapter Notes\nDownloads: yes',
+      });
+      return;
+    }
+
+    if (msg?.text && store.telegramSessions[chatId]?.state === 'waiting_metadata') {
+      const parsed = parseTelegramMetadata(String(msg.text));
+      if (!parsed) {
+        res.json({
+          ok: false,
+          reply: 'Could not parse metadata. Include Class:, Subject:, and Title: lines.',
+        });
+        return;
+      }
+
+      const session = store.telegramSessions[chatId];
+      const matchedClass =
+        store.classes.find((c) =>
+          c.name.toLowerCase().includes(parsed.className.toLowerCase())
+        ) || store.classes[0];
+      const matchedSubject =
+        store.subjects.find(
+          (s) =>
+            s.classId === matchedClass.id &&
+            s.name.toLowerCase().includes(parsed.subjectName.toLowerCase())
+        ) || store.subjects.find((s) => s.classId === matchedClass.id);
+
+      const safePdfName = `${Date.now()}-${(session.tempFileName || 'telegram_note.pdf').replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+      const mat: MaterialItem = {
+        id: newId('mat'),
+        title: parsed.title,
+        description: `Uploaded via Teacher Telegram Bot (${parsed.className} · ${parsed.subjectName})`,
+        classId: matchedClass.id,
+        subjectId: matchedSubject?.id || '',
+        studentId: null,
+        fileType: 'pdf',
+        fileName: session.tempFileName || 'telegram_note.pdf',
+        filePath: safePdfName,
+        downloadEnabled: parsed.downloadEnabled,
+        uploadedVia: 'telegram',
+        createdAt: new Date().toISOString(),
+      };
+
+      // Persist readable PDF placeholder when ingested without direct Telegram file download token
+      const fullPath = path.resolve(UPLOADS_DIR, path.basename(safePdfName));
+      if (fullPath.startsWith(UPLOADS_DIR + path.sep) && !fs.existsSync(fullPath)) {
+        fs.copyFileSync(
+          path.resolve(UPLOADS_DIR, 'class10-quadratic-equations-handbook.pdf'),
+          fullPath
+        );
+      }
+
+      store.materials.unshift(mat);
+      store.telegramSessions[chatId] = { chatId, state: 'idle', updatedAt: new Date().toISOString() };
+      store.telegramLogs.unshift({
+        id: newId('tg'),
+        chatId: chatId || 'admin',
+        action: 'PDF Published',
+        fileName: mat.fileName || safePdfName,
+        status: 'published',
+        summary: `Published "${mat.title}" to ${matchedClass.name} · ${matchedSubject?.name || parsed.subjectName}`,
+        createdAt: new Date().toISOString(),
+      });
+      saveStore();
+
+      broadcastEvent('material', hydrateMaterial(mat, store), (c) => c.role === 'admin' || c.classId === matchedClass.id);
+      res.json({ ok: true, reply: `Uploaded to portal for ${matchedClass.name} · ${parsed.subjectName}` });
+      return;
+    }
+
+    res.json({ ok: true });
+  });
+
+  // Error handler for multer & unexpected errors
+  app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
+    console.error('API Error:', err.message);
+    res.status(400).json({ error: err.message || 'Request failed.' });
+  });
+
+  const httpServer = http.createServer(app);
+
+  // ─── VITE DEV MIDDLEWARE OR PRODUCTION STATIC ──────────────────────────────
+  const isProd = process.env.NODE_ENV === 'production';
+  if (!isProd) {
+    const disableHmr = process.env.DISABLE_HMR === 'true';
+    const vite = await createViteServer({
+      server: {
+        middlewareMode: true,
+        hmr: disableHmr ? false : { server: httpServer },
+        ws: { server: httpServer },
+      },
+      appType: 'spa',
+    });
+    app.use(vite.middlewares);
+  } else {
+    const distDir = path.resolve(process.cwd(), 'dist');
+    app.use(express.static(distDir));
+    app.get('*', (_req, res) => {
+      res.sendFile(path.resolve(distDir, 'index.html'));
+    });
+  }
+
+  const PORT = Number(process.env.PORT || 3000);
+  httpServer.listen(PORT, '0.0.0.0', () => {
+    console.log(`D3V3NDRA Classes Portal server listening on http://localhost:${PORT}`);
+  });
+}
+
+startServer();

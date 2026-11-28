@@ -1,0 +1,286 @@
+export type UserRole = 'student' | 'admin';
+
+export interface ClassGroup {
+  id: string;
+  name: string;
+  grade: number;
+  createdAt: string;
+}
+
+export interface SubjectItem {
+  id: string;
+  name: string;
+  classId: string;
+}
+
+export interface UserProfile {
+  id: string;
+  email: string;
+  fullName: string;
+  role: UserRole;
+  classId: string | null;
+  className?: string;
+  rollNumber: string;
+  phone: string;
+  guardianName: string;
+  guardianPhone: string;
+  monthlyFee: number;
+  approved: boolean;
+  createdAt: string;
+}
+
+export interface MaterialItem {
+  id: string;
+  title: string;
+  description: string;
+  subjectId: string;
+  subjectName?: string;
+  classId: string;
+  className?: string;
+  studentId: string | null;
+  studentName?: string | null;
+  fileType: 'pdf' | 'video_link';
+  fileName?: string;
+  filePath?: string;
+  externalUrl?: string;
+  downloadEnabled: boolean;
+  uploadedVia: 'web' | 'telegram';
+  createdAt: string;
+  viewCount?: number;
+  downloadCount?: number;
+}
+
+export interface DocumentViewLog {
+  id: string;
+  documentId: string;
+  studentId: string;
+  studentName: string;
+  studentEmail: string;
+  viewedAt: string;
+  downloaded: boolean;
+}
+
+export interface AnnouncementItem {
+  id: string;
+  title: string;
+  body: string;
+  classId: string | null;
+  className?: string | null;
+  studentId: string | null;
+  studentName?: string | null;
+  priority: 'normal' | 'urgent';
+  pinned: boolean;
+  createdAt: string;
+  read?: boolean;
+}
+
+export type InvoiceStatus = 'due' | 'pending_verification' | 'paid' | 'rejected';
+
+export interface FeeInvoice {
+  id: string;
+  studentId: string;
+  studentName?: string;
+  studentEmail?: string;
+  className?: string;
+  invoiceCode: string;
+  title: string;
+  billingPeriod: string;
+  amountInr: number;
+  dueDate: string;
+  upiId: string;
+  upiPayeeName: string;
+  upiUri: string;
+  qrDataUrl?: string;
+  status: InvoiceStatus;
+  utrReference: string | null;
+  paymentNote: string | null;
+  submittedAt: string | null;
+  verifiedAt: string | null;
+  adminRemarks: string | null;
+  createdAt: string;
+}
+
+export interface TestQuestionPublic {
+  id: string;
+  prompt: string;
+  options: string[];
+  marks: number;
+  topic?: string;
+}
+
+export interface TestQuestionFull extends TestQuestionPublic {
+  correctIndex: number;
+}
+
+export interface OnlineTestSummary {
+  id: string;
+  title: string;
+  description: string;
+  classId: string;
+  className?: string;
+  subjectId: string;
+  subjectName?: string;
+  durationMinutes: number;
+  passingPercent: number;
+  maxViolations: number;
+  isPublished: boolean;
+  questionCount: number;
+  totalMarks: number;
+  createdAt: string;
+  attempted?: boolean;
+  latestAttempt?: TestAttemptSummary | null;
+}
+
+export type ExamSubmissionReason = 'manual' | 'time_expired' | 'violation_limit';
+
+export interface QuestionAttemptResult {
+  questionId: string;
+  prompt: string;
+  topic: string;
+  marks: number;
+  earnedMarks: number;
+  correct: boolean;
+  unanswered: boolean;
+}
+
+export interface TestAttemptSummary {
+  id: string;
+  testId: string;
+  testTitle: string;
+  subjectName: string;
+  studentId: string;
+  studentName?: string;
+  marksScored: number;
+  marksTotal: number;
+  percentage: number;
+  passed: boolean;
+  violationsCount: number;
+  autoSubmitted: boolean;
+  submissionReason?: ExamSubmissionReason;
+  timeSpentSeconds?: number;
+  questionResults?: QuestionAttemptResult[];
+  submittedAt: string;
+}
+
+export interface AnalyticsHistoryPoint {
+  id: string;
+  testId: string | null;
+  testName: string;
+  subjectName: string;
+  marksScored: number;
+  marksTotal: number;
+  percentage: number;
+  batchAveragePercent: number;
+  percentile: number;
+  rank: number;
+  cohortSize: number;
+  gradedAt: string;
+  remarks: string;
+  submissionReason?: ExamSubmissionReason;
+  timeSpentSeconds?: number;
+  violationsCount?: number;
+  questionResults?: QuestionAttemptResult[];
+}
+
+export interface SubjectPerformanceSummary {
+  subjectName: string;
+  assessmentsCount: number;
+  averagePercent: number;
+  bestPercent: number;
+  latestPercent: number;
+  batchAveragePercent: number;
+  status: 'strong' | 'on_track' | 'needs_focus';
+}
+
+export interface ImprovementArea {
+  id: string;
+  topic: string;
+  subjectName: string;
+  accuracyPercent: number;
+  missedCount: number;
+  totalCount: number;
+  priority: 'high' | 'medium' | 'low';
+  recommendation: string;
+  source: 'question_topic' | 'subject_average';
+  relatedMaterialId?: string;
+  relatedMaterialTitle?: string;
+}
+
+export interface StudentTestAnalytics {
+  className: string;
+  overview: {
+    totalAssessments: number;
+    averagePercent: number;
+    bestPercent: number;
+    bestAssessmentName: string | null;
+    latestPercent: number | null;
+    scoreTrendDelta: number | null;
+    overallPercentile: number;
+    batchRank: number;
+    cohortSize: number;
+    batchAveragePercent: number;
+    topBatchPercent: number;
+    passRatePercent: number;
+  };
+  history: AnalyticsHistoryPoint[];
+  subjectPerformance: SubjectPerformanceSummary[];
+  improvementAreas: ImprovementArea[];
+  latestAttempt: TestAttemptSummary | null;
+}
+
+export interface ScoreRecord {
+  id: string;
+  studentId: string;
+  studentName?: string;
+  studentEmail?: string;
+  className?: string;
+  testId: string | null;
+  subjectName: string;
+  testName: string;
+  marksScored: number;
+  marksTotal: number;
+  percentage: number;
+  remarks: string;
+  gradedAt: string;
+}
+
+export interface TelegramLogEntry {
+  id: string;
+  chatId: string;
+  action: string;
+  fileName: string;
+  status: 'received' | 'published' | 'rejected';
+  summary: string;
+  createdAt: string;
+}
+
+export interface PortalStatus {
+  mode: 'supabase' | 'local';
+  adminClaimed: boolean;
+  adminConfiguredViaEnv: boolean;
+  instituteUpiId: string;
+  instituteUpiName: string;
+  telegramConfigured: boolean;
+  appUrl: string;
+  previewStudents?: Array<{
+    email: string;
+    fullName: string;
+    className: string;
+    monthlyFee: number;
+  }>;
+}
+
+export interface AdminOverviewStats {
+  totalStudents: number;
+  totalMaterials: number;
+  pendingFeesCount: number;
+  collectedFeesInr: number;
+  activeTestsCount: number;
+  announcementsCount: number;
+  recentActivity: Array<{
+    id: string;
+    label: string;
+    detail: string;
+    timestamp: string;
+  }>;
+}

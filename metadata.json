@@ -1,0 +1,8 @@
+{
+  "name": "D3V3NDRA Classes Portal",
+  "description": "Enterprise dual web and installable PWA student and admin portal for D3V3NDRA Edtech Solutions with personalized UPI QR fees, anti-copy online tests, PDF and video library, live notifications, and Telegram bot uploads.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

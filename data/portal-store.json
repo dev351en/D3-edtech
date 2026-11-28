@@ -1,0 +1,827 @@
+{
+  "settings": {
+    "adminClaimedEmail": null,
+    "adminClaimedHash": null,
+    "instituteUpiId": "d3v3ndraclasses@upi",
+    "instituteUpiName": "D3V3NDRA Classes"
+  },
+  "classes": [
+    {
+      "id": "cls-10",
+      "name": "Class 10 Board Foundation",
+      "grade": 10,
+      "createdAt": "2026-08-30T18:10:38.984Z"
+    },
+    {
+      "id": "cls-12",
+      "name": "Class 12 Science & JEE",
+      "grade": 12,
+      "createdAt": "2026-08-30T18:10:38.984Z"
+    }
+  ],
+  "subjects": [
+    {
+      "id": "sub-10-math",
+      "name": "Mathematics",
+      "classId": "cls-10"
+    },
+    {
+      "id": "sub-10-sci",
+      "name": "Science",
+      "classId": "cls-10"
+    },
+    {
+      "id": "sub-10-eng",
+      "name": "English",
+      "classId": "cls-10"
+    },
+    {
+      "id": "sub-12-phy",
+      "name": "Physics",
+      "classId": "cls-12"
+    },
+    {
+      "id": "sub-12-math",
+      "name": "Calculus & Algebra",
+      "classId": "cls-12"
+    },
+    {
+      "id": "sub-12-chem",
+      "name": "Chemistry",
+      "classId": "cls-12"
+    }
+  ],
+  "users": [
+    {
+      "id": "stu-aarav",
+      "email": "aarav@d3v3ndra.edu",
+      "passwordHash": "725b084f81d41ac240098e95e79d5c49:7c6ef29eab049c34938748a3f079cc85066101ff2434da713d28e136d8e7ce54130f35f5ab1d41aef8e7c60af8be5ef68dc2f6d9a98330f24987f639207afd91",
+      "fullName": "Aarav Sharma",
+      "role": "student",
+      "classId": "cls-10",
+      "rollNumber": "D3V-10-014",
+      "phone": "+91 98112 40918",
+      "guardianName": "Rajesh Sharma",
+      "guardianPhone": "+91 98112 40910",
+      "monthlyFee": 4500,
+      "approved": true,
+      "createdAt": "2026-09-29T18:10:38.984Z"
+    },
+    {
+      "id": "stu-ananya",
+      "email": "ananya@d3v3ndra.edu",
+      "passwordHash": "725b084f81d41ac240098e95e79d5c49:7c6ef29eab049c34938748a3f079cc85066101ff2434da713d28e136d8e7ce54130f35f5ab1d41aef8e7c60af8be5ef68dc2f6d9a98330f24987f639207afd91",
+      "fullName": "Ananya Verma",
+      "role": "student",
+      "classId": "cls-12",
+      "rollNumber": "D3V-12-007",
+      "phone": "+91 98204 77125",
+      "guardianName": "Meera Verma",
+      "guardianPhone": "+91 98204 77100",
+      "monthlyFee": 6200,
+      "approved": true,
+      "createdAt": "2026-10-05T18:10:38.984Z"
+    },
+    {
+      "id": "stu-rohan",
+      "email": "rohan@d3v3ndra.edu",
+      "passwordHash": "725b084f81d41ac240098e95e79d5c49:7c6ef29eab049c34938748a3f079cc85066101ff2434da713d28e136d8e7ce54130f35f5ab1d41aef8e7c60af8be5ef68dc2f6d9a98330f24987f639207afd91",
+      "fullName": "Rohan Deshmukh",
+      "role": "student",
+      "classId": "cls-10",
+      "rollNumber": "D3V-10-022",
+      "phone": "+91 97655 31804",
+      "guardianName": "Sanjay Deshmukh",
+      "guardianPhone": "+91 97655 31800",
+      "monthlyFee": 4800,
+      "approved": true,
+      "createdAt": "2026-10-14T18:10:38.984Z"
+    },
+    {
+      "id": "stu-meera",
+      "email": "meera@d3v3ndra.edu",
+      "passwordHash": "32247e4066bf7bb140fcbfde0acd1833:eb3229d472099c4dc7594d1fa2086120fa6b35e7e333ca77e2cafd31da17e5794418199eeca300e40c1d0c3f8905e5ff24d61ec622357aeefc60e7218c077066",
+      "fullName": "Meera Nair",
+      "role": "student",
+      "classId": "cls-10",
+      "rollNumber": "D3V-10-009",
+      "phone": "+91 98450 22310",
+      "guardianName": "Arvind Nair",
+      "guardianPhone": "+91 98450 22300",
+      "monthlyFee": 4500,
+      "approved": true,
+      "createdAt": "2026-10-01T18:31:12.848Z"
+    },
+    {
+      "id": "stu-kabir",
+      "email": "kabir@d3v3ndra.edu",
+      "passwordHash": "32247e4066bf7bb140fcbfde0acd1833:eb3229d472099c4dc7594d1fa2086120fa6b35e7e333ca77e2cafd31da17e5794418199eeca300e40c1d0c3f8905e5ff24d61ec622357aeefc60e7218c077066",
+      "fullName": "Kabir Malhotra",
+      "role": "student",
+      "classId": "cls-12",
+      "rollNumber": "D3V-12-011",
+      "phone": "+91 98119 54210",
+      "guardianName": "Vikram Malhotra",
+      "guardianPhone": "+91 98119 54200",
+      "monthlyFee": 6200,
+      "approved": true,
+      "createdAt": "2026-10-09T18:31:12.848Z"
+    }
+  ],
+  "materials": [
+    {
+      "id": "mat-1",
+      "title": "Quadratic Equations — Complete Formula & Problem Handbook",
+      "description": "Chapter 4 board notes with discriminant chart and solved 4-mark numericals.",
+      "subjectId": "sub-10-math",
+      "classId": "cls-10",
+      "studentId": null,
+      "fileType": "pdf",
+      "fileName": "class10-quadratic-equations-handbook.pdf",
+      "filePath": "class10-quadratic-equations-handbook.pdf",
+      "downloadEnabled": true,
+      "uploadedVia": "web",
+      "createdAt": "2026-11-28T10:10:38.984Z"
+    },
+    {
+      "id": "mat-2",
+      "title": "Light: Reflection, Spherical Mirrors & Snell Law Notes",
+      "description": "Protected view-only revision pack for upcoming Science unit test.",
+      "subjectId": "sub-10-sci",
+      "classId": "cls-10",
+      "studentId": null,
+      "fileType": "pdf",
+      "fileName": "class10-light-reflection-refraction.pdf",
+      "filePath": "class10-light-reflection-refraction.pdf",
+      "downloadEnabled": false,
+      "uploadedVia": "telegram",
+      "createdAt": "2026-11-27T20:10:38.984Z"
+    },
+    {
+      "id": "mat-3",
+      "title": "Trigonometry Visual Derivation — Recorded Concept Session",
+      "description": "24-minute walkthrough of identity proofs and elevation word problems.",
+      "subjectId": "sub-10-math",
+      "classId": "cls-10",
+      "studentId": null,
+      "fileType": "video_link",
+      "externalUrl": "https://www.youtube.com/embed/M7lc1UVf-VE?rel=0&modestbranding=1",
+      "downloadEnabled": false,
+      "uploadedVia": "web",
+      "createdAt": "2026-11-26T18:10:38.984Z"
+    },
+    {
+      "id": "mat-4",
+      "title": "Personalized Trigonometry Practice Sheet (Aarav)",
+      "description": "Targeted 1-on-1 identity proof exercises prepared after weekly evaluation.",
+      "subjectId": "sub-10-math",
+      "classId": "cls-10",
+      "studentId": "stu-aarav",
+      "fileType": "pdf",
+      "fileName": "aarav-remedial-trigonometry-sheet.pdf",
+      "filePath": "aarav-remedial-trigonometry-sheet.pdf",
+      "downloadEnabled": true,
+      "uploadedVia": "web",
+      "createdAt": "2026-11-28T04:10:38.984Z"
+    },
+    {
+      "id": "mat-5",
+      "title": "Electrostatics & Gauss Law — Master Formula & Derivation PDF",
+      "description": "Complete Class 12 & JEE Mains/Advanced Gauss Law problem taxonomy.",
+      "subjectId": "sub-12-phy",
+      "classId": "cls-12",
+      "studentId": null,
+      "fileType": "pdf",
+      "fileName": "class12-electrostatics-gauss-law.pdf",
+      "filePath": "class12-electrostatics-gauss-law.pdf",
+      "downloadEnabled": true,
+      "uploadedVia": "telegram",
+      "createdAt": "2026-11-28T08:10:38.984Z"
+    },
+    {
+      "id": "mat-6",
+      "title": "Definite Integration & King Property — Video Lecture",
+      "description": "High-yield JEE Calculus lecture covering symmetry properties and reduction.",
+      "subjectId": "sub-12-math",
+      "classId": "cls-12",
+      "studentId": null,
+      "fileType": "video_link",
+      "externalUrl": "https://www.youtube.com/embed/M7lc1UVf-VE?rel=0&modestbranding=1",
+      "downloadEnabled": false,
+      "uploadedVia": "web",
+      "createdAt": "2026-11-25T18:10:38.984Z"
+    }
+  ],
+  "documentViews": [
+    {
+      "id": "view-e786fac51e1e",
+      "documentId": "mat-1",
+      "studentId": "stu-aarav",
+      "studentName": "Aarav Sharma",
+      "studentEmail": "aarav@d3v3ndra.edu",
+      "viewedAt": "2026-11-28T18:35:18.071Z",
+      "downloaded": false
+    },
+    {
+      "id": "view-5c944c5ba9cd",
+      "documentId": "mat-1",
+      "studentId": "stu-aarav",
+      "studentName": "Aarav Sharma",
+      "studentEmail": "aarav@d3v3ndra.edu",
+      "viewedAt": "2026-11-28T18:34:03.442Z",
+      "downloaded": false
+    },
+    {
+      "id": "view-a1b389ad96bc",
+      "documentId": "mat-1",
+      "studentId": "stu-aarav",
+      "studentName": "Aarav Sharma",
+      "studentEmail": "aarav@d3v3ndra.edu",
+      "viewedAt": "2026-11-28T18:33:12.435Z",
+      "downloaded": false
+    },
+    {
+      "id": "view-1",
+      "documentId": "mat-1",
+      "studentId": "stu-rohan",
+      "studentName": "Rohan Deshmukh",
+      "studentEmail": "rohan@d3v3ndra.edu",
+      "viewedAt": "2026-11-28T13:10:38.984Z",
+      "downloaded": true
+    },
+    {
+      "id": "view-2",
+      "documentId": "mat-5",
+      "studentId": "stu-ananya",
+      "studentName": "Ananya Verma",
+      "studentEmail": "ananya@d3v3ndra.edu",
+      "viewedAt": "2026-11-28T15:10:38.984Z",
+      "downloaded": false
+    }
+  ],
+  "announcements": [
+    {
+      "id": "ann-1",
+      "title": "Pre-Board Anti-Copy Mock Assessment Live This Week",
+      "body": "All students must complete their scheduled chapter assessment from a quiet desk. Right-click, copy-paste, and tab switching are monitored automatically; exceeding 3 tab switches auto-submits the test.",
+      "classId": null,
+      "studentId": null,
+      "priority": "urgent",
+      "pinned": true,
+      "createdAt": "2026-11-28T14:10:38.984Z"
+    },
+    {
+      "id": "ann-2",
+      "title": "Class 10 Doubt Clearing Clinic — Saturday 5:00 PM",
+      "body": "Bring your solved Quadratic Equations handbook. We will cover Board Case-Study problems and Trigonometry proof shortcuts.",
+      "classId": "cls-10",
+      "studentId": null,
+      "priority": "normal",
+      "pinned": false,
+      "createdAt": "2026-11-28T00:10:38.984Z"
+    },
+    {
+      "id": "ann-3",
+      "title": "Class 12 Physics Numerical Marathon & Lab Viva Prep",
+      "body": "Electrostatics Gauss Law derivations uploaded via Telegram. Download and revise before Sunday morning session.",
+      "classId": "cls-12",
+      "studentId": null,
+      "priority": "normal",
+      "pinned": true,
+      "createdAt": "2026-11-28T07:10:38.984Z"
+    }
+  ],
+  "announcementReads": {},
+  "invoices": [
+    {
+      "id": "inv-aarav-nov",
+      "studentId": "stu-aarav",
+      "invoiceCode": "INV-2026-1014",
+      "title": "November Monthly Tuition Fee",
+      "billingPeriod": "Nov 2026",
+      "amountInr": 4500,
+      "dueDate": "2026-12-05",
+      "upiId": "d3v3ndraclasses@upi",
+      "upiPayeeName": "D3V3NDRA Classes",
+      "upiUri": "upi://pay?pa=d3v3ndraclasses%40upi&pn=D3V3NDRA+Classes&am=4500.00&cu=INR&tn=INV-2026-1014+Nov+2026&tr=INV20261014",
+      "status": "due",
+      "utrReference": null,
+      "paymentNote": null,
+      "submittedAt": null,
+      "verifiedAt": null,
+      "adminRemarks": null,
+      "createdAt": "2026-11-16T18:10:38.984Z"
+    },
+    {
+      "id": "inv-aarav-oct",
+      "studentId": "stu-aarav",
+      "invoiceCode": "INV-2026-0914",
+      "title": "October Monthly Tuition Fee",
+      "billingPeriod": "Oct 2026",
+      "amountInr": 4500,
+      "dueDate": "2026-10-05",
+      "upiId": "d3v3ndraclasses@upi",
+      "upiPayeeName": "D3V3NDRA Classes",
+      "upiUri": "upi://pay?pa=d3v3ndraclasses%40upi&pn=D3V3NDRA+Classes&am=4500.00&cu=INR&tn=INV-2026-0914+Oct+2026&tr=INV20260914",
+      "status": "paid",
+      "utrReference": "428910394812",
+      "paymentNote": "Paid via GPay",
+      "submittedAt": "2026-10-11T18:10:38.984Z",
+      "verifiedAt": "2026-10-12T18:10:38.984Z",
+      "adminRemarks": null,
+      "createdAt": "2026-11-16T18:10:38.984Z"
+    },
+    {
+      "id": "inv-ananya-nov",
+      "studentId": "stu-ananya",
+      "invoiceCode": "INV-2026-1207",
+      "title": "November JEE + Board Tuition Fee",
+      "billingPeriod": "Nov 2026",
+      "amountInr": 6200,
+      "dueDate": "2026-12-05",
+      "upiId": "d3v3ndraclasses@upi",
+      "upiPayeeName": "D3V3NDRA Classes",
+      "upiUri": "upi://pay?pa=d3v3ndraclasses%40upi&pn=D3V3NDRA+Classes&am=6200.00&cu=INR&tn=INV-2026-1207+Nov+2026&tr=INV20261207",
+      "status": "due",
+      "utrReference": null,
+      "paymentNote": null,
+      "submittedAt": null,
+      "verifiedAt": null,
+      "adminRemarks": null,
+      "createdAt": "2026-11-16T18:10:38.984Z"
+    },
+    {
+      "id": "inv-ananya-lab",
+      "studentId": "stu-ananya",
+      "invoiceCode": "INV-2026-1207B",
+      "title": "Physics Test Series & Lab Kit Fee",
+      "billingPeriod": "Term 2",
+      "amountInr": 1200,
+      "dueDate": "2026-11-30",
+      "upiId": "d3v3ndraclasses@upi",
+      "upiPayeeName": "D3V3NDRA Classes",
+      "upiUri": "upi://pay?pa=d3v3ndraclasses%40upi&pn=D3V3NDRA+Classes&am=1200.00&cu=INR&tn=INV-2026-1207B+Term+2&tr=INV20261207B",
+      "status": "pending_verification",
+      "utrReference": "432819402811",
+      "paymentNote": "Paid via PhonePe",
+      "submittedAt": "2026-11-28T12:10:38.984Z",
+      "verifiedAt": null,
+      "adminRemarks": null,
+      "createdAt": "2026-11-16T18:10:38.984Z"
+    },
+    {
+      "id": "inv-rohan-nov",
+      "studentId": "stu-rohan",
+      "invoiceCode": "INV-2026-1022",
+      "title": "November Tuition + Test Pack",
+      "billingPeriod": "Nov 2026",
+      "amountInr": 4800,
+      "dueDate": "2026-12-05",
+      "upiId": "d3v3ndraclasses@upi",
+      "upiPayeeName": "D3V3NDRA Classes",
+      "upiUri": "upi://pay?pa=d3v3ndraclasses%40upi&pn=D3V3NDRA+Classes&am=4800.00&cu=INR&tn=INV-2026-1022+Nov+2026&tr=INV20261022",
+      "status": "pending_verification",
+      "utrReference": "432910482715",
+      "paymentNote": "Paid from father UPI",
+      "submittedAt": "2026-11-28T09:10:38.984Z",
+      "verifiedAt": null,
+      "adminRemarks": null,
+      "createdAt": "2026-11-16T18:10:38.984Z"
+    }
+  ],
+  "tests": [
+    {
+      "id": "tst-10-math",
+      "title": "Class 10 Mathematics — Quadratic Equations & Trigonometry Unit Test",
+      "description": "Proctored 15-minute objective test. Copy-paste, right-click, and tab switching are strictly restricted.",
+      "classId": "cls-10",
+      "subjectId": "sub-10-math",
+      "durationMinutes": 15,
+      "passingPercent": 50,
+      "maxViolations": 3,
+      "isPublished": true,
+      "createdAt": "2026-11-26T18:10:38.984Z",
+      "questions": [
+        {
+          "id": "q-10-1",
+          "prompt": "If the quadratic equation 2x² + kx + 3 = 0 has two equal real roots, what is the value of k²?",
+          "options": [
+            "12",
+            "24",
+            "36",
+            "18"
+          ],
+          "correctIndex": 1,
+          "marks": 2,
+          "topic": "Discriminant & Nature of Roots"
+        },
+        {
+          "id": "q-10-2",
+          "prompt": "For ax² + bx + c = 0 (a ≠ 0), the sum of roots α + β equals:",
+          "options": [
+            "b / a",
+            "-b / a",
+            "c / a",
+            "-c / a"
+          ],
+          "correctIndex": 1,
+          "marks": 2,
+          "topic": "Roots & Coefficients Relations"
+        },
+        {
+          "id": "q-10-3",
+          "prompt": "What is the value of 9 sec²A − 9 tan²A for any acute angle A?",
+          "options": [
+            "1",
+            "0",
+            "9",
+            "8"
+          ],
+          "correctIndex": 2,
+          "marks": 2,
+          "topic": "Trigonometric Identities"
+        },
+        {
+          "id": "q-10-4",
+          "prompt": "If sin θ = 3/5 and θ is acute, then cos θ equals:",
+          "options": [
+            "4/5",
+            "3/4",
+            "5/4",
+            "2/5"
+          ],
+          "correctIndex": 0,
+          "marks": 2,
+          "topic": "Trigonometric Ratios"
+        },
+        {
+          "id": "q-10-5",
+          "prompt": "When the discriminant D = b² − 4ac is strictly negative (D < 0), the quadratic equation has:",
+          "options": [
+            "Two equal real roots",
+            "Two distinct rational roots",
+            "No real roots",
+            "One real root at zero"
+          ],
+          "correctIndex": 2,
+          "marks": 2,
+          "topic": "Discriminant & Nature of Roots"
+        }
+      ]
+    },
+    {
+      "id": "tst-12-phy",
+      "title": "Class 12 Physics — Electrostatics & Gauss Law Proctored Quiz",
+      "description": "Timed JEE/Board conceptual checkpoint covering electric flux, dipoles, and spherical shells.",
+      "classId": "cls-12",
+      "subjectId": "sub-12-phy",
+      "durationMinutes": 20,
+      "passingPercent": 50,
+      "maxViolations": 3,
+      "isPublished": true,
+      "createdAt": "2026-11-27T18:10:38.984Z",
+      "questions": [
+        {
+          "id": "q-12-1",
+          "prompt": "Inside a uniformly charged hollow conducting sphere in electrostatic equilibrium, the electric field is:",
+          "options": [
+            "Proportional to r",
+            "Inversely proportional to r²",
+            "Zero everywhere inside",
+            "Constant non-zero"
+          ],
+          "correctIndex": 2,
+          "marks": 4,
+          "topic": "Gauss Law & Conductors"
+        },
+        {
+          "id": "q-12-2",
+          "prompt": "The SI unit of electric flux Φ = E · A is:",
+          "options": [
+            "N·m²/C",
+            "N/C",
+            "C·m",
+            "V/m"
+          ],
+          "correctIndex": 0,
+          "marks": 4,
+          "topic": "Electric Flux & SI Units"
+        },
+        {
+          "id": "q-12-3",
+          "prompt": "The ratio of electric field magnitude at an axial point to an equatorial point at the same large distance r from a short dipole is:",
+          "options": [
+            "1 : 1",
+            "1 : 2",
+            "2 : 1",
+            "4 : 1"
+          ],
+          "correctIndex": 2,
+          "marks": 4,
+          "topic": "Electric Dipole Fields"
+        }
+      ]
+    }
+  ],
+  "attempts": [
+    {
+      "id": "att-1953a2103f40",
+      "testId": "tst-10-math",
+      "testTitle": "Class 10 Mathematics — Quadratic Equations & Trigonometry Unit Test",
+      "subjectName": "Mathematics",
+      "studentId": "stu-aarav",
+      "studentName": "Aarav Sharma",
+      "marksScored": 8,
+      "marksTotal": 10,
+      "percentage": 80,
+      "passed": true,
+      "violationsCount": 0,
+      "autoSubmitted": false,
+      "submissionReason": "manual",
+      "timeSpentSeconds": 127,
+      "questionResults": [
+        {
+          "questionId": "q-10-1",
+          "prompt": "If the quadratic equation 2x² + kx + 3 = 0 has two equal real roots, what is the value of k²?",
+          "topic": "Discriminant & Nature of Roots",
+          "marks": 2,
+          "earnedMarks": 2,
+          "correct": true,
+          "unanswered": false
+        },
+        {
+          "questionId": "q-10-2",
+          "prompt": "For ax² + bx + c = 0 (a ≠ 0), the sum of roots α + β equals:",
+          "topic": "Roots & Coefficients Relations",
+          "marks": 2,
+          "earnedMarks": 2,
+          "correct": true,
+          "unanswered": false
+        },
+        {
+          "questionId": "q-10-3",
+          "prompt": "What is the value of 9 sec²A − 9 tan²A for any acute angle A?",
+          "topic": "Trigonometric Identities",
+          "marks": 2,
+          "earnedMarks": 2,
+          "correct": true,
+          "unanswered": false
+        },
+        {
+          "questionId": "q-10-4",
+          "prompt": "If sin θ = 3/5 and θ is acute, then cos θ equals:",
+          "topic": "Trigonometric Ratios",
+          "marks": 2,
+          "earnedMarks": 2,
+          "correct": true,
+          "unanswered": false
+        },
+        {
+          "questionId": "q-10-5",
+          "prompt": "When the discriminant D = b² − 4ac is strictly negative (D < 0), the quadratic equation has:",
+          "topic": "Discriminant & Nature of Roots",
+          "marks": 2,
+          "earnedMarks": 0,
+          "correct": false,
+          "unanswered": false
+        }
+      ],
+      "submittedAt": "2026-11-28T18:35:21.485Z"
+    },
+    {
+      "id": "att-24cbb35ea59e",
+      "testId": "tst-10-math",
+      "testTitle": "Class 10 Mathematics — Quadratic Equations & Trigonometry Unit Test",
+      "subjectName": "Mathematics",
+      "studentId": "stu-aarav",
+      "studentName": "Aarav Sharma",
+      "marksScored": 6,
+      "marksTotal": 10,
+      "percentage": 60,
+      "passed": true,
+      "violationsCount": 0,
+      "autoSubmitted": true,
+      "submissionReason": "time_expired",
+      "timeSpentSeconds": 900,
+      "submittedAt": "2026-11-28T18:21:59.273Z"
+    },
+    {
+      "id": "att-10a69008e9e3",
+      "testId": "tst-10-math",
+      "testTitle": "Class 10 Mathematics — Quadratic Equations & Trigonometry Unit Test",
+      "subjectName": "Mathematics",
+      "studentId": "stu-aarav",
+      "studentName": "Aarav Sharma",
+      "marksScored": 4,
+      "marksTotal": 10,
+      "percentage": 40,
+      "passed": false,
+      "violationsCount": 0,
+      "autoSubmitted": true,
+      "submissionReason": "time_expired",
+      "timeSpentSeconds": 900,
+      "submittedAt": "2026-11-28T18:20:03.029Z"
+    }
+  ],
+  "scores": [
+    {
+      "id": "scr-8e7f9a9a97cf",
+      "studentId": "stu-aarav",
+      "studentName": "Aarav Sharma",
+      "studentEmail": "aarav@d3v3ndra.edu",
+      "className": "Class 10 Board Foundation",
+      "testId": "tst-10-math",
+      "subjectName": "Mathematics",
+      "testName": "Class 10 Mathematics — Quadratic Equations & Trigonometry Unit Test",
+      "marksScored": 8,
+      "marksTotal": 10,
+      "percentage": 80,
+      "remarks": "Passed proctored assessment cleanly.",
+      "gradedAt": "2026-11-28T18:35:21.485Z"
+    },
+    {
+      "id": "scr-656859c10efa",
+      "studentId": "stu-aarav",
+      "studentName": "Aarav Sharma",
+      "studentEmail": "aarav@d3v3ndra.edu",
+      "className": "Class 10 Board Foundation",
+      "testId": "tst-10-math",
+      "subjectName": "Mathematics",
+      "testName": "Class 10 Mathematics — Quadratic Equations & Trigonometry Unit Test",
+      "marksScored": 6,
+      "marksTotal": 10,
+      "percentage": 60,
+      "remarks": "Auto-submitted when exam timer expired.",
+      "gradedAt": "2026-11-28T18:21:59.273Z"
+    },
+    {
+      "id": "scr-883a90e097f8",
+      "studentId": "stu-aarav",
+      "studentName": "Aarav Sharma",
+      "studentEmail": "aarav@d3v3ndra.edu",
+      "className": "Class 10 Board Foundation",
+      "testId": "tst-10-math",
+      "subjectName": "Mathematics",
+      "testName": "Class 10 Mathematics — Quadratic Equations & Trigonometry Unit Test",
+      "marksScored": 4,
+      "marksTotal": 10,
+      "percentage": 40,
+      "remarks": "Auto-submitted when exam timer expired.",
+      "gradedAt": "2026-11-28T18:20:03.029Z"
+    },
+    {
+      "id": "scr-1",
+      "studentId": "stu-aarav",
+      "testId": null,
+      "subjectName": "Mathematics",
+      "testName": "Polynomials & Linear Equations Diagnostic",
+      "marksScored": 22,
+      "marksTotal": 25,
+      "percentage": 88,
+      "remarks": "Strong algebraic accuracy; keep revising word problems.",
+      "gradedAt": "2026-11-14T18:10:38.984Z"
+    },
+    {
+      "id": "scr-2",
+      "studentId": "stu-aarav",
+      "testId": null,
+      "subjectName": "Science",
+      "testName": "Chemical Reactions & Equations Test",
+      "marksScored": 19,
+      "marksTotal": 25,
+      "percentage": 76,
+      "remarks": "Good balancing steps; memorize redox definitions.",
+      "gradedAt": "2026-11-21T18:10:38.984Z"
+    },
+    {
+      "id": "scr-3",
+      "studentId": "stu-ananya",
+      "testId": null,
+      "subjectName": "Physics",
+      "testName": "Coulomb Law & Superposition JEE Drill",
+      "marksScored": 36,
+      "marksTotal": 40,
+      "percentage": 90,
+      "remarks": "Excellent vector decomposition speed.",
+      "gradedAt": "2026-11-23T18:10:38.984Z"
+    },
+    {
+      "id": "scr-peer-rohan-1",
+      "studentId": "stu-rohan",
+      "testId": null,
+      "subjectName": "Mathematics",
+      "testName": "Polynomials & Linear Equations Diagnostic",
+      "marksScored": 17,
+      "marksTotal": 25,
+      "percentage": 68,
+      "remarks": "Revise factorization signs and graph slopes.",
+      "gradedAt": "2026-11-14T18:31:12.848Z"
+    },
+    {
+      "id": "scr-peer-rohan-2",
+      "studentId": "stu-rohan",
+      "testId": null,
+      "subjectName": "Science",
+      "testName": "Chemical Reactions & Equations Test",
+      "marksScored": 16,
+      "marksTotal": 25,
+      "percentage": 64,
+      "remarks": "Practice displacement reaction equations.",
+      "gradedAt": "2026-11-21T18:31:12.848Z"
+    },
+    {
+      "id": "scr-peer-rohan-3",
+      "studentId": "stu-rohan",
+      "testId": "tst-10-math",
+      "subjectName": "Mathematics",
+      "testName": "Class 10 Mathematics — Quadratic Equations & Trigonometry Unit Test",
+      "marksScored": 6,
+      "marksTotal": 10,
+      "percentage": 60,
+      "remarks": "Passed proctored assessment cleanly.",
+      "gradedAt": "2026-11-26T18:31:12.848Z"
+    },
+    {
+      "id": "scr-peer-meera-1",
+      "studentId": "stu-meera",
+      "testId": null,
+      "subjectName": "Mathematics",
+      "testName": "Polynomials & Linear Equations Diagnostic",
+      "marksScored": 24,
+      "marksTotal": 25,
+      "percentage": 96,
+      "remarks": "Outstanding board precision across all steps.",
+      "gradedAt": "2026-11-14T18:31:12.848Z"
+    },
+    {
+      "id": "scr-peer-meera-2",
+      "studentId": "stu-meera",
+      "testId": null,
+      "subjectName": "Science",
+      "testName": "Chemical Reactions & Equations Test",
+      "marksScored": 22,
+      "marksTotal": 25,
+      "percentage": 88,
+      "remarks": "Clear explanations and balanced equations.",
+      "gradedAt": "2026-11-21T18:31:12.848Z"
+    },
+    {
+      "id": "scr-peer-meera-3",
+      "studentId": "stu-meera",
+      "testId": "tst-10-math",
+      "subjectName": "Mathematics",
+      "testName": "Class 10 Mathematics — Quadratic Equations & Trigonometry Unit Test",
+      "marksScored": 8,
+      "marksTotal": 10,
+      "percentage": 80,
+      "remarks": "Passed proctored assessment cleanly.",
+      "gradedAt": "2026-11-26T18:31:12.848Z"
+    },
+    {
+      "id": "scr-peer-kabir-1",
+      "studentId": "stu-kabir",
+      "testId": null,
+      "subjectName": "Physics",
+      "testName": "Coulomb Law & Superposition JEE Drill",
+      "marksScored": 30,
+      "marksTotal": 40,
+      "percentage": 75,
+      "remarks": "Solid fundamentals; watch unit conversions.",
+      "gradedAt": "2026-11-23T18:31:12.848Z"
+    },
+    {
+      "id": "scr-peer-kabir-2",
+      "studentId": "stu-kabir",
+      "testId": "tst-12-phy",
+      "subjectName": "Physics",
+      "testName": "Class 12 Physics — Electrostatics & Gauss Law Proctored Quiz",
+      "marksScored": 8,
+      "marksTotal": 12,
+      "percentage": 66.67,
+      "remarks": "Passed proctored assessment cleanly.",
+      "gradedAt": "2026-11-27T18:31:12.848Z"
+    }
+  ],
+  "telegramSessions": {},
+  "telegramLogs": [
+    {
+      "id": "tg-log-1",
+      "chatId": "987654321",
+      "action": "PDF Upload",
+      "fileName": "class10-light-reflection-refraction.pdf",
+      "status": "published",
+      "summary": "Published to Class 10 Board Foundation · Science (Downloads: Off)",
+      "createdAt": "2026-11-27T20:10:38.984Z"
+    },
+    {
+      "id": "tg-log-2",
+      "chatId": "987654321",
+      "action": "PDF Upload",
+      "fileName": "class12-electrostatics-gauss-law.pdf",
+      "status": "published",
+      "summary": "Published to Class 12 Science & JEE · Physics (Downloads: On)",
+      "createdAt": "2026-11-28T08:10:38.984Z"
+    }
+  ],
+  "activeExamSessions": {}
+}

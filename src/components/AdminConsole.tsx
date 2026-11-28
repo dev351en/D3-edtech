@@ -1,0 +1,2277 @@
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  Badge as AntBadge,
+  Breadcrumb as AntBreadcrumb,
+  Button as AntButton,
+  Card as AntCard,
+  Col as AntCol,
+  Drawer as AntDrawer,
+  Menu as AntMenu,
+  Row as AntRow,
+  Statistic as AntStatistic,
+  Tag as AntTag,
+  Typography as AntTypography,
+} from 'antd';
+import {
+  BellOutlined,
+  BookOutlined,
+  CreditCardOutlined,
+  DashboardOutlined,
+  LogoutOutlined,
+  MenuOutlined,
+  MobileOutlined,
+  SafetyCertificateOutlined,
+  TeamOutlined,
+} from '@ant-design/icons';
+import { motion } from 'motion/react';
+import {
+  BarChart3,
+  Bell,
+  BookOpen,
+  Check,
+  ClipboardCheck,
+  CreditCard,
+  Eye,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  Pin,
+  Plus,
+  QrCode,
+  Search,
+  Send,
+  Smartphone,
+  Trash2,
+  Upload,
+  Users,
+  Video,
+} from 'lucide-react';
+import { apiRequest, subscribePortalEvents } from '../lib/api';
+import { formatInr, formatShortDate } from '../lib/portalLogic';
+import type {
+  AdminOverviewStats,
+  AnnouncementItem,
+  ClassGroup,
+  DocumentViewLog,
+  FeeInvoice,
+  MaterialItem,
+  OnlineTestSummary,
+  ScoreRecord,
+  SubjectItem,
+  TelegramLogEntry,
+  TestAttemptSummary,
+  UserProfile,
+} from '../types';
+import { DocumentViewerModal } from './DocumentViewerModal';
+import { PWAInstallButton } from './PWAInstallButton';
+import { Button } from './ui/button';
+import { ThemeToggle } from './ui/theme-toggle';
+import {
+  Dialog,
+  DialogClose,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogPanel,
+  DialogPopup,
+  DialogTitle,
+} from './ui/dialog';
+import {
+  Drawer,
+  DrawerClose,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerPanel,
+  DrawerPopup,
+  DrawerTitle,
+} from './ui/drawer';
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from './ui/empty';
+import { Field, FieldLabel } from './ui/field';
+import {
+  Frame,
+  FrameDescription,
+  FrameHeader,
+  FramePanel,
+  FrameTitle,
+} from './ui/frame';
+import { Input } from './ui/input';
+import { InputGroup, InputGroupAddon, InputGroupInput } from './ui/input-group';
+import {
+  Select,
+  SelectItem,
+  SelectPopup,
+  SelectTrigger,
+  SelectValue,
+} from './ui/select';
+import { Separator } from './ui/separator';
+import { Skeleton } from './ui/skeleton';
+import { Switch } from './ui/switch';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from './ui/table';
+import { Tabs, TabsList, TabsTab } from './ui/tabs';
+import { Textarea } from './ui/textarea';
+import { toastManager } from './ui/toast';
+
+interface AdminBootstrapData {
+  stats: AdminOverviewStats;
+  classes: ClassGroup[];
+  subjects: SubjectItem[];
+  students: UserProfile[];
+  materials: MaterialItem[];
+  announcements: AnnouncementItem[];
+  invoices: FeeInvoice[];
+  tests: OnlineTestSummary[];
+  attempts: TestAttemptSummary[];
+  scores: ScoreRecord[];
+  telegramLogs: TelegramLogEntry[];
+  settings: {
+    instituteUpiId: string;
+    instituteUpiName: string;
+    mode: 'supabase' | 'local';
+    telegramConfigured: boolean;
+  };
+}
+
+type AdminSection =
+  | 'overview'
+  | 'students'
+  | 'materials'
+  | 'tests'
+  | 'fees'
+  | 'notifications'
+  | 'telegram';
+
+interface AdminConsoleProps {
+  token: string;
+  adminUser: UserProfile;
+  onLogout: () => void;
+}
+
+interface SelectOption {
+  label: string;
+  value: string;
+}
+
+function CossSelect({
+  id,
+  value,
+  onValueChange,
+  items,
+  placeholder = 'Select an option',
+  className,
+}: {
+  id?: string;
+  value: string;
+  onValueChange: (next: string) => void;
+  items: SelectOption[];
+  placeholder?: string;
+  className?: string;
+}) {
+  return (
+    <Select
+      items={items}
+      value={value}
+      onValueChange={(next) => onValueChange(next == null ? '' : String(next))}
+    >
+      <SelectTrigger id={id} className={className}>
+        <SelectValue placeholder={placeholder} />
+      </SelectTrigger>
+      <SelectPopup>
+        {items.map((item) => (
+          <SelectItem key={item.value} value={item.value}>
+            {item.label}
+          </SelectItem>
+        ))}
+      </SelectPopup>
+    </Select>
+  );
+}
+
+export const AdminConsole: React.FC<AdminConsoleProps> = ({
+  token,
+  adminUser,
+  onLogout,
+}) => {
+  const [section, setSection] = useState<AdminSection>('overview');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [data, setData] = useState<AdminBootstrapData | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  // Student Creation Form
+  const [studentSearch, setStudentSearch] = useState('');
+  const [stuName, setStuName] = useState('');
+  const [stuEmail, setStuEmail] = useState('');
+  const [stuPass, setStuPass] = useState('');
+  const [stuClass, setStuClass] = useState('');
+  const [stuRoll, setStuRoll] = useState('');
+  const [stuPhone, setStuPhone] = useState('');
+  const [stuGuardian, setStuGuardian] = useState('');
+  const [stuFee, setStuFee] = useState('4500');
+  const [stuSaving, setStuSaving] = useState(false);
+
+  // Material Upload Form (PDF or Video)
+  const [matMode, setMatMode] = useState<'pdf' | 'video'>('pdf');
+  const [matTitle, setMatTitle] = useState('');
+  const [matDesc, setMatDesc] = useState('');
+  const [matClass, setMatClass] = useState('');
+  const [matSubject, setMatSubject] = useState('');
+  const [matStudent, setMatStudent] = useState('__all__');
+  const [matDownloadEnabled, setMatDownloadEnabled] = useState(true);
+  const [matFile, setMatFile] = useState<File | null>(null);
+  const [matVideoUrl, setMatVideoUrl] = useState('');
+  const [matSaving, setMatSaving] = useState(false);
+  const [previewMaterial, setPreviewMaterial] = useState<MaterialItem | null>(null);
+  const [analyticsModal, setAnalyticsModal] = useState<{
+    material: MaterialItem;
+    views: DocumentViewLog[];
+  } | null>(null);
+
+  // Notification Broadcast Form
+  const [annTitle, setAnnTitle] = useState('');
+  const [annBody, setAnnBody] = useState('');
+  const [annTargetType, setAnnTargetType] = useState<'all' | 'class' | 'student'>('all');
+  const [annClass, setAnnClass] = useState('');
+  const [annStudent, setAnnStudent] = useState('');
+  const [annPriority, setAnnPriority] = useState<'normal' | 'urgent'>('normal');
+  const [annPinned, setAnnPinned] = useState(false);
+  const [annSaving, setAnnSaving] = useState(false);
+
+  // Fee Invoice & UPI Settings
+  const [invStudent, setInvStudent] = useState('');
+  const [invTitle, setInvTitle] = useState('December Monthly Tuition Fee');
+  const [invPeriod] = useState('Dec 2026');
+  const [invAmount, setInvAmount] = useState('4500');
+  const [invDueDate, setInvDueDate] = useState('2026-12-15');
+  const [upiIdInput, setUpiIdInput] = useState('');
+  const [upiNameInput, setUpiNameInput] = useState('');
+  const [qrPreviewInvoice, setQrPreviewInvoice] = useState<FeeInvoice | null>(null);
+
+  // Online Test Builder
+  const [testTitle, setTestTitle] = useState('');
+  const [testDesc, setTestDesc] = useState('');
+  const [testClass, setTestClass] = useState('');
+  const [testSubject, setTestSubject] = useState('');
+  const [testDuration, setTestDuration] = useState('15');
+  const [testPassPercent, setTestPassPercent] = useState('50');
+  const [testMaxViolations, setTestMaxViolations] = useState('3');
+  const [testQuestions, setTestQuestions] = useState<
+    Array<{
+      prompt: string;
+      options: [string, string, string, string];
+      correctIndex: number;
+      marks: number;
+    }>
+  >([
+    {
+      prompt: '',
+      options: ['', '', '', ''],
+      correctIndex: 0,
+      marks: 2,
+    },
+  ]);
+  const [testSaving, setTestSaving] = useState(false);
+
+  const notify = useCallback((type: 'ok' | 'err', text: string) => {
+    toastManager.add({
+      title: type === 'ok' ? 'Updated' : 'Action Failed',
+      description: text,
+      type: type === 'ok' ? 'success' : 'error',
+    });
+  }, []);
+
+  const fetchBootstrap = useCallback(async () => {
+    try {
+      const res = await apiRequest<AdminBootstrapData>('/api/admin/bootstrap', { token });
+      setData(res);
+      const firstClass = res.classes[0]?.id || '';
+      setStuClass((prev) => prev || firstClass);
+      setMatClass((prev) => prev || firstClass);
+      setTestClass((prev) => prev || firstClass);
+      setAnnClass((prev) => prev || firstClass);
+      setInvStudent((prev) => prev || res.students[0]?.id || '');
+      setAnnStudent((prev) => prev || res.students[0]?.id || '');
+      setUpiIdInput(res.settings.instituteUpiId);
+      setUpiNameInput(res.settings.instituteUpiName);
+    } catch (err) {
+      notify('err', err instanceof Error ? err.message : 'Unable to load admin console.');
+    } finally {
+      setLoading(false);
+    }
+  }, [token, notify]);
+
+  useEffect(() => {
+    fetchBootstrap();
+  }, [fetchBootstrap]);
+
+  useEffect(() => {
+    const unsubscribe = subscribePortalEvents(token, (eventType) => {
+      if (['invoice', 'score', 'material', 'announcement'].includes(eventType)) {
+        fetchBootstrap();
+      }
+    });
+    return unsubscribe;
+  }, [token, fetchBootstrap]);
+
+  const filteredStudents = useMemo(() => {
+    const q = studentSearch.trim().toLowerCase();
+    return (data?.students || []).filter(
+      (s) =>
+        !q ||
+        `${s.fullName} ${s.email} ${s.rollNumber} ${s.className || ''}`.toLowerCase().includes(q)
+    );
+  }, [data, studentSearch]);
+
+  const matClassSubjects = useMemo(
+    () => (data?.subjects || []).filter((s) => s.classId === matClass),
+    [data, matClass]
+  );
+
+  const testClassSubjects = useMemo(
+    () => (data?.subjects || []).filter((s) => s.classId === testClass),
+    [data, testClass]
+  );
+
+  const classOptions = useMemo<SelectOption[]>(
+    () => (data?.classes || []).map((c) => ({ label: c.name, value: c.id })),
+    [data]
+  );
+
+  const studentOptions = useMemo<SelectOption[]>(
+    () =>
+      (data?.students || []).map((s) => ({
+        label: `${s.fullName} (${s.rollNumber})`,
+        value: s.id,
+      })),
+    [data]
+  );
+
+  const materialScopeOptions = useMemo<SelectOption[]>(
+    () => [
+      { label: 'All Students in Selected Class', value: '__all__' },
+      ...(data?.students || []).map((s) => ({
+        label: `Only ${s.fullName} (${s.rollNumber})`,
+        value: s.id,
+      })),
+    ],
+    [data]
+  );
+
+  const handleCreateStudent = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setStuSaving(true);
+    try {
+      const res = await apiRequest<{ student: UserProfile }>('/api/admin/students', {
+        method: 'POST',
+        token,
+        body: {
+          fullName: stuName,
+          email: stuEmail,
+          password: stuPass,
+          classId: stuClass,
+          rollNumber: stuRoll,
+          phone: stuPhone,
+          guardianName: stuGuardian,
+          monthlyFee: Number(stuFee),
+        },
+      });
+      setStuName('');
+      setStuEmail('');
+      setStuPass('');
+      setStuRoll('');
+      setStuPhone('');
+      setStuGuardian('');
+      notify(
+        'ok',
+        `Created account for ${res.student.fullName} (${res.student.email}) with personalized UPI fee invoice.`
+      );
+      await fetchBootstrap();
+    } catch (err) {
+      notify('err', err instanceof Error ? err.message : 'Failed to add student.');
+    } finally {
+      setStuSaving(false);
+    }
+  };
+
+  const handleToggleStudentApproval = async (student: UserProfile) => {
+    try {
+      await apiRequest(`/api/admin/students/${student.id}`, {
+        method: 'PATCH',
+        token,
+        body: { approved: !student.approved },
+      });
+      notify('ok', `${student.fullName} access ${student.approved ? 'paused' : 'enabled'}.`);
+      fetchBootstrap();
+    } catch (err) {
+      notify('err', err instanceof Error ? err.message : 'Could not update student.');
+    }
+  };
+
+  const handleUploadMaterial = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setMatSaving(true);
+    try {
+      const targetSubject = matSubject || matClassSubjects[0]?.id || '';
+      const targetStudent = matStudent === '__all__' ? '' : matStudent;
+      if (matMode === 'pdf') {
+        if (!matFile) {
+          notify('err', 'Choose a PDF file before uploading.');
+          setMatSaving(false);
+          return;
+        }
+        const fd = new FormData();
+        fd.append('file', matFile);
+        fd.append('title', matTitle);
+        fd.append('description', matDesc);
+        fd.append('classId', matClass);
+        fd.append('subjectId', targetSubject);
+        if (targetStudent) fd.append('studentId', targetStudent);
+        fd.append('downloadEnabled', String(matDownloadEnabled));
+        await apiRequest('/api/admin/materials/pdf', { method: 'POST', token, formData: fd });
+      } else {
+        await apiRequest('/api/admin/materials/video', {
+          method: 'POST',
+          token,
+          body: {
+            title: matTitle,
+            description: matDesc,
+            classId: matClass,
+            subjectId: targetSubject,
+            studentId: targetStudent || null,
+            externalUrl: matVideoUrl,
+          },
+        });
+      }
+      setMatTitle('');
+      setMatDesc('');
+      setMatFile(null);
+      setMatVideoUrl('');
+      setMatStudent('__all__');
+      notify(
+        'ok',
+        `Published ${matMode === 'pdf' ? 'PDF note' : 'reference video'} to student portals.`
+      );
+      await fetchBootstrap();
+    } catch (err) {
+      notify('err', err instanceof Error ? err.message : 'Failed to upload material.');
+    } finally {
+      setMatSaving(false);
+    }
+  };
+
+  const handleToggleDownload = async (mat: MaterialItem) => {
+    try {
+      await apiRequest(`/api/admin/materials/${mat.id}`, {
+        method: 'PATCH',
+        token,
+        body: { downloadEnabled: !mat.downloadEnabled },
+      });
+      notify(
+        'ok',
+        `${mat.title} set to ${!mat.downloadEnabled ? 'downloads allowed' : 'view-only mode'}.`
+      );
+      fetchBootstrap();
+    } catch (err) {
+      notify('err', err instanceof Error ? err.message : 'Could not update download permission.');
+    }
+  };
+
+  const openMaterialAnalytics = async (mat: MaterialItem) => {
+    try {
+      const res = await apiRequest<{ views: DocumentViewLog[] }>(
+        `/api/admin/materials/${mat.id}/analytics`,
+        { token }
+      );
+      setAnalyticsModal({ material: mat, views: res.views });
+    } catch (err) {
+      notify('err', err instanceof Error ? err.message : 'Could not load view analytics.');
+    }
+  };
+
+  const handleBroadcastNotice = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAnnSaving(true);
+    try {
+      await apiRequest('/api/admin/announcements', {
+        method: 'POST',
+        token,
+        body: {
+          title: annTitle,
+          body: annBody,
+          classId: annTargetType === 'class' ? annClass : null,
+          studentId: annTargetType === 'student' ? annStudent : null,
+          priority: annPriority,
+          pinned: annPinned,
+        },
+      });
+      setAnnTitle('');
+      setAnnBody('');
+      setAnnPinned(false);
+      notify('ok', 'Live notification sent to target student portals.');
+      await fetchBootstrap();
+    } catch (err) {
+      notify('err', err instanceof Error ? err.message : 'Failed to publish notification.');
+    } finally {
+      setAnnSaving(false);
+    }
+  };
+
+  const handleVerifyInvoice = async (inv: FeeInvoice, decision: 'approve' | 'reject') => {
+    try {
+      await apiRequest(`/api/admin/invoices/${inv.id}/verify`, {
+        method: 'PATCH',
+        token,
+        body: {
+          decision,
+          adminRemarks:
+            decision === 'reject'
+              ? 'UTR not matched in bank statement. Please verify and resubmit.'
+              : 'Verified by teacher.',
+        },
+      });
+      notify(
+        'ok',
+        decision === 'approve'
+          ? `Verified payment ${inv.invoiceCode} for ${inv.studentName}.`
+          : `Requested UTR resubmission for ${inv.invoiceCode}.`
+      );
+      await fetchBootstrap();
+    } catch (err) {
+      notify('err', err instanceof Error ? err.message : 'Could not update invoice.');
+    }
+  };
+
+  const handleCreateInvoice = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await apiRequest('/api/admin/invoices', {
+        method: 'POST',
+        token,
+        body: {
+          studentId: invStudent,
+          title: invTitle,
+          billingPeriod: invPeriod,
+          amountInr: Number(invAmount),
+          dueDate: invDueDate,
+        },
+      });
+      notify('ok', 'Personalized UPI fee invoice generated for student.');
+      await fetchBootstrap();
+    } catch (err) {
+      notify('err', err instanceof Error ? err.message : 'Failed to create invoice.');
+    }
+  };
+
+  const handleSaveUpiSettings = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await apiRequest('/api/admin/settings/upi', {
+        method: 'PATCH',
+        token,
+        body: { instituteUpiId: upiIdInput, instituteUpiName: upiNameInput },
+      });
+      notify('ok', 'Institute UPI ID updated across unpaid student QR codes.');
+      await fetchBootstrap();
+    } catch (err) {
+      notify('err', err instanceof Error ? err.message : 'Could not update UPI details.');
+    }
+  };
+
+  const handleCreateTest = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setTestSaving(true);
+    try {
+      await apiRequest('/api/admin/tests', {
+        method: 'POST',
+        token,
+        body: {
+          title: testTitle,
+          description: testDesc,
+          classId: testClass,
+          subjectId: testSubject || testClassSubjects[0]?.id || '',
+          durationMinutes: Number(testDuration),
+          passingPercent: Number(testPassPercent),
+          maxViolations: Number(testMaxViolations),
+          questions: testQuestions,
+        },
+      });
+      setTestTitle('');
+      setTestDesc('');
+      setTestQuestions([{ prompt: '', options: ['', '', '', ''], correctIndex: 0, marks: 2 }]);
+      notify('ok', 'Anti-copy online assessment published to student portals.');
+      await fetchBootstrap();
+    } catch (err) {
+      notify('err', err instanceof Error ? err.message : 'Failed to publish test.');
+    } finally {
+      setTestSaving(false);
+    }
+  };
+
+  const sidebarItems: Array<{
+    id: AdminSection;
+    label: string;
+    icon: React.ComponentType<{ className?: string }>;
+    count?: number;
+  }> = [
+    { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+    { id: 'students', label: 'Students & Logins', icon: Users, count: data?.students.length },
+    { id: 'materials', label: 'Notes & Videos', icon: BookOpen, count: data?.materials.length },
+    { id: 'tests', label: 'Online Tests', icon: ClipboardCheck, count: data?.tests.length },
+    {
+      id: 'fees',
+      label: 'Fees & UPI QR',
+      icon: CreditCard,
+      count: data?.invoices.filter((i) => i.status === 'pending_verification').length || undefined,
+    },
+    { id: 'notifications', label: 'Notifications', icon: Bell },
+    { id: 'telegram', label: 'Telegram & App', icon: Smartphone },
+  ];
+
+  const antdSidebarItems = [
+    { key: 'overview', icon: <DashboardOutlined />, label: 'Overview' },
+    {
+      key: 'students',
+      icon: <TeamOutlined />,
+      label: (
+        <span className="flex items-center justify-between gap-2">
+          <span>Students &amp; Logins</span>
+          {data?.students.length ? (
+            <AntTag color="blue" className="m-0 font-mono text-[11px]">
+              {data.students.length}
+            </AntTag>
+          ) : null}
+        </span>
+      ),
+    },
+    {
+      key: 'materials',
+      icon: <BookOutlined />,
+      label: (
+        <span className="flex items-center justify-between gap-2">
+          <span>Notes &amp; Videos</span>
+          {data?.materials.length ? (
+            <span className="font-mono text-xs opacity-70">{data.materials.length}</span>
+          ) : null}
+        </span>
+      ),
+    },
+    {
+      key: 'tests',
+      icon: <SafetyCertificateOutlined />,
+      label: (
+        <span className="flex items-center justify-between gap-2">
+          <span>Online Tests</span>
+          {data?.tests.length ? (
+            <span className="font-mono text-xs opacity-70">{data.tests.length}</span>
+          ) : null}
+        </span>
+      ),
+    },
+    {
+      key: 'fees',
+      icon: <CreditCardOutlined />,
+      label: (
+        <span className="flex items-center justify-between gap-2">
+          <span>Fees &amp; UPI QR</span>
+          {data?.invoices.filter((i) => i.status === 'pending_verification').length ? (
+            <AntBadge
+              count={data.invoices.filter((i) => i.status === 'pending_verification').length}
+              size="small"
+            />
+          ) : null}
+        </span>
+      ),
+    },
+    { key: 'notifications', icon: <BellOutlined />, label: 'Notifications' },
+    { key: 'telegram', icon: <MobileOutlined />, label: 'Telegram & App' },
+  ];
+
+  const renderAntdSidebarNav = (onNavigate?: () => void) => (
+    <AntMenu
+      theme="dark"
+      mode="inline"
+      selectedKeys={[section]}
+      items={antdSidebarItems}
+      onClick={({ key }) => {
+        setSection(key as AdminSection);
+        onNavigate?.();
+      }}
+      className="!border-inline-end-0 !bg-transparent"
+    />
+  );
+
+  return (
+    <div className="flex min-h-screen bg-[#f5f7fa] text-[#141e2e]">
+      {/* Classic Ant Design Pro Dark Navy Sidebar (#001529) */}
+      <aside className="hidden w-[248px] shrink-0 flex-col justify-between bg-[#001529] text-white lg:flex">
+        <div className="flex flex-col">
+          <div className="flex h-16 items-center gap-3 border-b border-white/10 px-5">
+            <img
+              src="/assets/aistudio/image_b4e16012.png"
+              alt="D3V3NDRA Classes"
+              referrerPolicy="no-referrer"
+              className="size-8 rounded-md bg-white object-contain p-0.5"
+            />
+            <div className="min-w-0">
+              <p className="m-0 truncate text-sm font-bold text-white">D3V3NDRA Admin</p>
+              <p className="m-0 truncate text-[11px] text-white/60">Enterprise LMS Console</p>
+            </div>
+          </div>
+
+          <div className="py-3">{renderAntdSidebarNav()}</div>
+        </div>
+
+        <div className="flex flex-col gap-3 border-t border-white/10 p-4">
+          <div className="px-1">
+            <p className="m-0 truncate text-xs font-semibold text-white">{adminUser.fullName}</p>
+            <p className="m-0 truncate text-xs text-white/60">{adminUser.email}</p>
+          </div>
+          <AntButton
+            block
+            ghost
+            icon={<LogoutOutlined />}
+            onClick={onLogout}
+            className="!border-white/25 !text-white hover:!border-white/50"
+          >
+            Sign Out
+          </AntButton>
+        </div>
+      </aside>
+
+      {/* Mobile Ant Design Dark Navigation Drawer */}
+      <AntDrawer
+        placement="left"
+        open={mobileMenuOpen}
+        onClose={() => setMobileMenuOpen(false)}
+        width={260}
+        title={<span className="text-white">D3V3NDRA Admin</span>}
+        styles={{
+          header: { background: '#001529', borderBottom: '1px solid rgba(255,255,255,0.1)' },
+          body: { background: '#001529', padding: '12px 0' },
+          footer: { background: '#001529', borderTop: '1px solid rgba(255,255,255,0.1)' },
+        }}
+        footer={
+          <AntButton
+            block
+            ghost
+            icon={<LogoutOutlined />}
+            onClick={onLogout}
+            className="!border-white/25 !text-white"
+          >
+            Sign Out
+          </AntButton>
+        }
+      >
+        {renderAntdSidebarNav(() => setMobileMenuOpen(false))}
+      </AntDrawer>
+
+      {/* Main Workspace */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Sticky Ant Design Top Bar */}
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-4 border-b border-[#e6ebf2] bg-white px-4 sm:px-8">
+          <div className="flex min-w-0 items-center gap-3">
+            <AntButton
+              type="text"
+              icon={<MenuOutlined />}
+              onClick={() => setMobileMenuOpen(true)}
+              aria-label="Open admin menu"
+              className="lg:!hidden"
+            />
+            <AntBreadcrumb
+              items={[
+                { title: 'Admin Console' },
+                { title: sidebarItems.find((i) => i.id === section)?.label },
+              ]}
+            />
+          </div>
+
+          <div className="flex shrink-0 items-center gap-2.5">
+            <PWAInstallButton variant="light" />
+            <ThemeToggle />
+            <AntButton
+              type="primary"
+              icon={<BellOutlined />}
+              onClick={() => setSection('notifications')}
+            >
+              Push Notice
+            </AntButton>
+          </div>
+        </header>
+
+        <main className="flex-1 p-4 sm:p-7">
+          {loading || !data ? (
+            <div className="mx-auto grid max-w-[1180px] grid-cols-1 gap-4 md:grid-cols-4">
+              {[1, 2, 3, 4].map((n) => (
+                <Skeleton key={n} className="h-28 rounded-xl" />
+              ))}
+            </div>
+          ) : (
+            <motion.div
+              key={section}
+              initial={{ opacity: 0.92, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
+              className="mx-auto flex max-w-[1180px] flex-col gap-6"
+            >
+              {/* ─── OVERVIEW ─────────────────────────────────────────────── */}
+              {section === 'overview' && (
+                <>
+                  <AntRow gutter={[16, 16]}>
+                    <AntCol xs={24} sm={12} lg={6}>
+                      <AntCard className="h-full border-[#e6ebf2]" styles={{ body: { padding: 20 } }}>
+                        <AntStatistic
+                          title="Enrolled Learners"
+                          value={data.stats.totalStudents}
+                          styles={{ content: { fontFamily: 'var(--font-mono)', fontWeight: 700 } }}
+                        />
+                        <AntTypography.Text type="secondary" className="mt-1 block text-xs">
+                          Across {data.classes.length} active batches
+                        </AntTypography.Text>
+                      </AntCard>
+                    </AntCol>
+                    <AntCol xs={24} sm={12} lg={6}>
+                      <AntCard className="h-full border-[#e6ebf2]" styles={{ body: { padding: 20 } }}>
+                        <AntStatistic
+                          title="Collected Tuition"
+                          value={formatInr(data.stats.collectedFeesInr)}
+                          styles={{
+                            content: {
+                              fontFamily: 'var(--font-mono)',
+                              fontWeight: 700,
+                              color: '#16a34a',
+                            },
+                          }}
+                        />
+                        <AntTypography.Text type="secondary" className="mt-1 block text-xs">
+                          {data.stats.pendingFeesCount} invoice(s) pending or due
+                        </AntTypography.Text>
+                      </AntCard>
+                    </AntCol>
+                    <AntCol xs={24} sm={12} lg={6}>
+                      <AntCard className="h-full border-[#e6ebf2]" styles={{ body: { padding: 20 } }}>
+                        <AntStatistic
+                          title="Study Materials"
+                          value={data.stats.totalMaterials}
+                          styles={{ content: { fontFamily: 'var(--font-mono)', fontWeight: 700 } }}
+                        />
+                        <AntTypography.Text type="secondary" className="mt-1 block text-xs">
+                          PDF notes &amp; video lectures
+                        </AntTypography.Text>
+                      </AntCard>
+                    </AntCol>
+                    <AntCol xs={24} sm={12} lg={6}>
+                      <AntCard className="h-full border-[#e6ebf2]" styles={{ body: { padding: 20 } }}>
+                        <AntStatistic
+                          title="Proctored Tests"
+                          value={data.stats.activeTestsCount}
+                          styles={{
+                            content: {
+                              fontFamily: 'var(--font-mono)',
+                              fontWeight: 700,
+                              color: '#1677ff',
+                            },
+                          }}
+                        />
+                        <AntTypography.Text type="secondary" className="mt-1 block text-xs">
+                          {data.scores.length} graded learner records
+                        </AntTypography.Text>
+                      </AntCard>
+                    </AntCol>
+                  </AntRow>
+
+                  <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+                    <div className="lg:col-span-7">
+                      <Frame>
+                        <FrameHeader className="py-3.5">
+                          <FrameTitle>Recent Student Activity</FrameTitle>
+                        </FrameHeader>
+                        <FramePanel className="divide-y p-0">
+                          {data.stats.recentActivity.length === 0 ? (
+                            <p className="p-5 text-sm text-muted-foreground">
+                              No activity recorded yet.
+                            </p>
+                          ) : (
+                            data.stats.recentActivity.map((act) => (
+                              <div
+                                key={act.id}
+                                className="flex items-start justify-between gap-4 px-5 py-3.5"
+                              >
+                                <div>
+                                  <p className="text-xs font-semibold text-info-foreground">
+                                    {act.label}
+                                  </p>
+                                  <p className="mt-0.5 text-sm text-foreground">{act.detail}</p>
+                                </div>
+                                <span className="shrink-0 text-xs text-muted-foreground">
+                                  {formatShortDate(act.timestamp)}
+                                </span>
+                              </div>
+                            ))
+                          )}
+                        </FramePanel>
+                      </Frame>
+                    </div>
+
+                    <div className="lg:col-span-5">
+                      <Frame>
+                        <FrameHeader className="py-3.5">
+                          <FrameTitle>Quick Actions</FrameTitle>
+                        </FrameHeader>
+                        <FramePanel className="flex flex-col gap-2 p-4">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => setSection('students')}
+                            className="w-full justify-between"
+                          >
+                            <span>Provision New Student Login</span>
+                            <Plus aria-hidden="true" className="text-info" />
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => setSection('materials')}
+                            className="w-full justify-between"
+                          >
+                            <span>Upload Study PDF or Video</span>
+                            <Upload aria-hidden="true" className="text-info" />
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => setSection('fees')}
+                            className="w-full justify-between"
+                          >
+                            <span>Review Pending UPI UTR Payments</span>
+                            <CreditCard aria-hidden="true" className="text-info" />
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => setSection('tests')}
+                            className="w-full justify-between"
+                          >
+                            <span>Create Anti-Copy Online Test</span>
+                            <ClipboardCheck aria-hidden="true" className="text-info" />
+                          </Button>
+                        </FramePanel>
+                      </Frame>
+                    </div>
+                  </section>
+                </>
+              )}
+
+              {/* ─── STUDENTS & LOGIN PROVISIONING ────────────────────────── */}
+              {section === 'students' && (
+                <>
+                  <Frame>
+                    <FrameHeader className="py-3.5">
+                      <FrameTitle>Create Student Account &amp; Fee Plan</FrameTitle>
+                      <FrameDescription>
+                        Assign a unique email ID, password, batch, and monthly fee. Each student
+                        automatically receives their personalized UPI QR invoice on login.
+                      </FrameDescription>
+                    </FrameHeader>
+                    <FramePanel className="p-6">
+                      <form
+                        onSubmit={handleCreateStudent}
+                        className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
+                      >
+                        <Field>
+                          <FieldLabel htmlFor="stu-name">Full Name</FieldLabel>
+                          <Input
+                            id="stu-name"
+                            type="text"
+                            required
+                            value={stuName}
+                            onChange={(e) => setStuName(e.target.value)}
+                            placeholder="Diya Patel"
+                          />
+                        </Field>
+                        <Field>
+                          <FieldLabel htmlFor="stu-email">Login Email ID</FieldLabel>
+                          <Input
+                            id="stu-email"
+                            type="email"
+                            required
+                            value={stuEmail}
+                            onChange={(e) => setStuEmail(e.target.value)}
+                            placeholder="diya@d3v3ndra.edu"
+                          />
+                        </Field>
+                        <Field>
+                          <FieldLabel htmlFor="stu-pass">Login Password</FieldLabel>
+                          <Input
+                            id="stu-pass"
+                            type="text"
+                            required
+                            value={stuPass}
+                            onChange={(e) => setStuPass(e.target.value)}
+                            placeholder="Min 6 chars"
+                          />
+                        </Field>
+                        <Field>
+                          <FieldLabel htmlFor="stu-class">Assigned Class</FieldLabel>
+                          <CossSelect
+                            id="stu-class"
+                            value={stuClass}
+                            onValueChange={setStuClass}
+                            items={classOptions}
+                          />
+                        </Field>
+
+                        <Field>
+                          <FieldLabel htmlFor="stu-roll">Roll Number</FieldLabel>
+                          <Input
+                            id="stu-roll"
+                            type="text"
+                            value={stuRoll}
+                            onChange={(e) => setStuRoll(e.target.value)}
+                            placeholder="D3V-10-031"
+                          />
+                        </Field>
+                        <Field>
+                          <FieldLabel htmlFor="stu-fee">Monthly Fee (INR)</FieldLabel>
+                          <Input
+                            id="stu-fee"
+                            type="number"
+                            min={100}
+                            required
+                            value={stuFee}
+                            onChange={(e) => setStuFee(e.target.value)}
+                            className="font-mono"
+                          />
+                        </Field>
+                        <Field>
+                          <FieldLabel htmlFor="stu-phone">Student Phone</FieldLabel>
+                          <Input
+                            id="stu-phone"
+                            type="tel"
+                            value={stuPhone}
+                            onChange={(e) => setStuPhone(e.target.value)}
+                            placeholder="+91 98..."
+                          />
+                        </Field>
+                        <Field>
+                          <FieldLabel htmlFor="stu-guardian">Guardian Name</FieldLabel>
+                          <Input
+                            id="stu-guardian"
+                            type="text"
+                            value={stuGuardian}
+                            onChange={(e) => setStuGuardian(e.target.value)}
+                            placeholder="Parent name"
+                          />
+                        </Field>
+
+                        <div className="flex justify-end sm:col-span-2 lg:col-span-4">
+                          <Button type="submit" loading={stuSaving}>
+                            <Plus aria-hidden="true" />
+                            <span>Add Student Account</span>
+                          </Button>
+                        </div>
+                      </form>
+                    </FramePanel>
+                  </Frame>
+
+                  <Frame>
+                    <FrameHeader className="flex-col justify-between gap-3 py-3.5 sm:flex-row sm:items-center">
+                      <FrameTitle>Enrolled Students ({filteredStudents.length})</FrameTitle>
+                      <div className="w-full sm:w-64">
+                        <InputGroup>
+                          <InputGroupInput
+                            type="search"
+                            aria-label="Filter students"
+                            value={studentSearch}
+                            onChange={(e) => setStudentSearch(e.target.value)}
+                            placeholder="Filter by name, email, or roll..."
+                          />
+                          <InputGroupAddon align="inline-start">
+                            <Search aria-hidden="true" />
+                          </InputGroupAddon>
+                        </InputGroup>
+                      </div>
+                    </FrameHeader>
+                    <FramePanel className="overflow-hidden p-0">
+                      <Table>
+                        <TableHeader>
+                          <TableRow className="bg-muted/40 hover:bg-muted/40">
+                            <TableHead className="px-5">Student</TableHead>
+                            <TableHead className="px-5">Batch</TableHead>
+                            <TableHead className="px-5">Roll No</TableHead>
+                            <TableHead className="px-5 text-right">Monthly Fee</TableHead>
+                            <TableHead className="px-5">Access</TableHead>
+                            <TableHead className="px-5 text-right">Actions</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {filteredStudents.map((stu) => (
+                            <TableRow key={stu.id}>
+                              <TableCell className="px-5">
+                                <p className="font-semibold text-foreground">{stu.fullName}</p>
+                                <p className="text-xs text-muted-foreground">{stu.email}</p>
+                              </TableCell>
+                              <TableCell className="px-5 text-xs text-foreground">
+                                {stu.className || '-'}
+                              </TableCell>
+                              <TableCell className="px-5 font-mono text-xs text-muted-foreground">
+                                {stu.rollNumber}
+                              </TableCell>
+                              <TableCell className="px-5 text-right font-mono font-semibold text-foreground tabular-nums">
+                                {formatInr(stu.monthlyFee)}
+                              </TableCell>
+                              <TableCell className="px-5 text-xs font-semibold">
+                                <span
+                                  className={
+                                    stu.approved
+                                      ? 'text-success-foreground'
+                                      : 'text-warning-foreground'
+                                  }
+                                >
+                                  {stu.approved ? 'Active' : 'Paused'}
+                                </span>
+                              </TableCell>
+                              <TableCell className="px-5 text-right">
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="xs"
+                                  onClick={() => handleToggleStudentApproval(stu)}
+                                >
+                                  {stu.approved ? 'Pause' : 'Activate'}
+                                </Button>
+                              </TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    </FramePanel>
+                  </Frame>
+                </>
+              )}
+
+              {/* ─── NOTES & VIDEOS MANAGEMENT ────────────────────────────── */}
+              {section === 'materials' && (
+                <>
+                  <Frame>
+                    <FrameHeader className="flex-col justify-between gap-3 py-3.5 sm:flex-row sm:items-center">
+                      <div>
+                        <FrameTitle>Upload Study Notes or Reference Videos</FrameTitle>
+                        <FrameDescription>
+                          Publish class-wide or student-specific PDFs with view-only protection and
+                          reader tracking.
+                        </FrameDescription>
+                      </div>
+                      <Tabs
+                        value={matMode}
+                        onValueChange={(v) => setMatMode(v as 'pdf' | 'video')}
+                      >
+                        <TabsList>
+                          <TabsTab value="pdf">Upload PDF Note</TabsTab>
+                          <TabsTab value="video">Add Video Link</TabsTab>
+                        </TabsList>
+                      </Tabs>
+                    </FrameHeader>
+                    <FramePanel className="p-6">
+                      <form
+                        onSubmit={handleUploadMaterial}
+                        className="grid grid-cols-1 gap-4 md:grid-cols-2"
+                      >
+                        <Field>
+                          <FieldLabel htmlFor="mat-title">Resource Title</FieldLabel>
+                          <Input
+                            id="mat-title"
+                            type="text"
+                            required
+                            value={matTitle}
+                            onChange={(e) => setMatTitle(e.target.value)}
+                            placeholder="e.g. Organic Chemistry Named Reactions PDF"
+                          />
+                        </Field>
+
+                        <div className="grid grid-cols-2 gap-3">
+                          <Field>
+                            <FieldLabel htmlFor="mat-class">Target Class</FieldLabel>
+                            <CossSelect
+                              id="mat-class"
+                              value={matClass}
+                              onValueChange={(v) => {
+                                setMatClass(v);
+                                setMatSubject('');
+                              }}
+                              items={classOptions}
+                            />
+                          </Field>
+
+                          <Field>
+                            <FieldLabel htmlFor="mat-sub">Subject</FieldLabel>
+                            <CossSelect
+                              id="mat-sub"
+                              value={matSubject || matClassSubjects[0]?.id || ''}
+                              onValueChange={setMatSubject}
+                              items={matClassSubjects.map((s) => ({ label: s.name, value: s.id }))}
+                            />
+                          </Field>
+                        </div>
+
+                        <Field>
+                          <FieldLabel htmlFor="mat-desc">Short Description</FieldLabel>
+                          <Input
+                            id="mat-desc"
+                            type="text"
+                            value={matDesc}
+                            onChange={(e) => setMatDesc(e.target.value)}
+                            placeholder="Chapter summary or exam focus"
+                          />
+                        </Field>
+
+                        <Field>
+                          <FieldLabel htmlFor="mat-student">
+                            Scope (Whole Batch or Individual Student)
+                          </FieldLabel>
+                          <CossSelect
+                            id="mat-student"
+                            value={matStudent}
+                            onValueChange={setMatStudent}
+                            items={materialScopeOptions}
+                          />
+                        </Field>
+
+                        {matMode === 'pdf' ? (
+                          <div className="flex flex-col justify-between gap-4 rounded-xl border border-dashed bg-muted/40 p-4 sm:flex-row sm:items-center md:col-span-2">
+                            <div className="flex flex-col gap-1.5">
+                              <label
+                                htmlFor="mat-pdf-file"
+                                className="text-xs font-semibold text-foreground"
+                              >
+                                Select PDF File (Max 25 MB)
+                              </label>
+                              <input
+                                id="mat-pdf-file"
+                                type="file"
+                                accept="application/pdf,.pdf"
+                                onChange={(e) => setMatFile(e.target.files?.[0] || null)}
+                                className="text-xs text-muted-foreground file:me-3 file:rounded-md file:border file:border-input file:bg-background file:px-2.5 file:py-1 file:text-xs file:font-medium file:text-foreground"
+                              />
+                            </div>
+                            <label className="inline-flex cursor-pointer items-center gap-2.5 text-xs font-medium text-foreground">
+                              <Switch
+                                checked={matDownloadEnabled}
+                                onCheckedChange={(checked) => setMatDownloadEnabled(checked)}
+                              />
+                              <span>Allow Student PDF Download</span>
+                            </label>
+                          </div>
+                        ) : (
+                          <Field className="md:col-span-2">
+                            <FieldLabel htmlFor="mat-video-url">YouTube or Vimeo URL</FieldLabel>
+                            <Input
+                              id="mat-video-url"
+                              type="url"
+                              required
+                              value={matVideoUrl}
+                              onChange={(e) => setMatVideoUrl(e.target.value)}
+                              placeholder="https://www.youtube.com/watch?v=..."
+                            />
+                          </Field>
+                        )}
+
+                        <div className="flex justify-end md:col-span-2">
+                          <Button type="submit" loading={matSaving}>
+                            {matMode === 'pdf' ? (
+                              <Upload aria-hidden="true" />
+                            ) : (
+                              <Video aria-hidden="true" />
+                            )}
+                            <span>Publish Material</span>
+                          </Button>
+                        </div>
+                      </form>
+                    </FramePanel>
+                  </Frame>
+
+                  <Frame>
+                    <FrameHeader className="py-3.5">
+                      <FrameTitle>Published Materials &amp; Reader Analytics</FrameTitle>
+                    </FrameHeader>
+                    <FramePanel className="overflow-hidden p-0">
+                      <Table>
+                        <TableHeader>
+                          <TableRow className="bg-muted/40 hover:bg-muted/40">
+                            <TableHead className="px-5">Title</TableHead>
+                            <TableHead className="px-5">Target</TableHead>
+                            <TableHead className="px-5">Source</TableHead>
+                            <TableHead className="px-5">Download</TableHead>
+                            <TableHead className="px-5 text-right">Views</TableHead>
+                            <TableHead className="px-5 text-right">Actions</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {data.materials.map((mat) => (
+                            <TableRow key={mat.id}>
+                              <TableCell className="px-5">
+                                <p className="font-semibold text-foreground">{mat.title}</p>
+                                <p className="text-xs text-muted-foreground">
+                                  {mat.subjectName} · {mat.fileType === 'pdf' ? 'PDF' : 'Video'}
+                                </p>
+                              </TableCell>
+                              <TableCell className="px-5 text-xs text-foreground">
+                                {mat.studentName ? `Only ${mat.studentName}` : mat.className}
+                              </TableCell>
+                              <TableCell className="px-5 text-xs capitalize text-muted-foreground">
+                                {mat.uploadedVia}
+                              </TableCell>
+                              <TableCell className="px-5">
+                                {mat.fileType === 'pdf' ? (
+                                  <div className="flex items-center gap-2">
+                                    <Switch
+                                      aria-label={`Toggle download for ${mat.title}`}
+                                      checked={mat.downloadEnabled}
+                                      onCheckedChange={() => handleToggleDownload(mat)}
+                                    />
+                                    <span className="text-xs text-muted-foreground">
+                                      {mat.downloadEnabled ? 'Allowed' : 'View-Only'}
+                                    </span>
+                                  </div>
+                                ) : (
+                                  <span className="text-xs text-muted-foreground">Stream</span>
+                                )}
+                              </TableCell>
+                              <TableCell className="px-5 text-right">
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="xs"
+                                  onClick={() => openMaterialAnalytics(mat)}
+                                  className="font-mono tabular-nums text-info-foreground"
+                                >
+                                  <BarChart3 aria-hidden="true" />
+                                  <span>
+                                    {mat.viewCount || 0} / {mat.downloadCount || 0} dl
+                                  </span>
+                                </Button>
+                              </TableCell>
+                              <TableCell className="px-5 text-right">
+                                <div className="inline-flex items-center gap-1">
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon-xs"
+                                    onClick={() => setPreviewMaterial(mat)}
+                                    aria-label={`Preview ${mat.title}`}
+                                  >
+                                    <Eye aria-hidden="true" />
+                                  </Button>
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon-xs"
+                                    onClick={async () => {
+                                      await apiRequest(`/api/admin/materials/${mat.id}`, {
+                                        method: 'DELETE',
+                                        token,
+                                      });
+                                      notify('ok', `Removed ${mat.title}.`);
+                                      fetchBootstrap();
+                                    }}
+                                    aria-label={`Delete ${mat.title}`}
+                                    className="text-destructive-foreground hover:text-destructive-foreground"
+                                  >
+                                    <Trash2 aria-hidden="true" />
+                                  </Button>
+                                </div>
+                              </TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    </FramePanel>
+                  </Frame>
+                </>
+              )}
+
+              {/* ─── ONLINE ANTI-COPY TEST BUILDER & SCORES ───────────────── */}
+              {section === 'tests' && (
+                <>
+                  <Frame>
+                    <FrameHeader className="py-3.5">
+                      <FrameTitle>Create Anti-Copy Proctored Assessment</FrameTitle>
+                      <FrameDescription>
+                        Answers are stored exclusively on the server and graded automatically upon
+                        submission or strike limit.
+                      </FrameDescription>
+                    </FrameHeader>
+                    <FramePanel className="p-6">
+                      <form onSubmit={handleCreateTest} className="flex flex-col gap-5">
+                        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                          <Field className="md:col-span-2">
+                            <FieldLabel htmlFor="tst-title">Test Title</FieldLabel>
+                            <Input
+                              id="tst-title"
+                              type="text"
+                              required
+                              value={testTitle}
+                              onChange={(e) => setTestTitle(e.target.value)}
+                              placeholder="e.g. Chapter 5 Arithmetic Progressions Proctored Quiz"
+                            />
+                          </Field>
+                          <Field>
+                            <FieldLabel htmlFor="tst-class">Class</FieldLabel>
+                            <CossSelect
+                              id="tst-class"
+                              value={testClass}
+                              onValueChange={(v) => {
+                                setTestClass(v);
+                                setTestSubject('');
+                              }}
+                              items={classOptions}
+                            />
+                          </Field>
+                        </div>
+
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
+                          <Field>
+                            <FieldLabel htmlFor="tst-sub">Subject</FieldLabel>
+                            <CossSelect
+                              id="tst-sub"
+                              value={testSubject || testClassSubjects[0]?.id || ''}
+                              onValueChange={setTestSubject}
+                              items={testClassSubjects.map((s) => ({ label: s.name, value: s.id }))}
+                            />
+                          </Field>
+                          <Field>
+                            <FieldLabel htmlFor="tst-dur">Duration (mins)</FieldLabel>
+                            <Input
+                              id="tst-dur"
+                              type="number"
+                              min={1}
+                              max={180}
+                              value={testDuration}
+                              onChange={(e) => setTestDuration(e.target.value)}
+                              className="font-mono"
+                            />
+                          </Field>
+                          <Field>
+                            <FieldLabel htmlFor="tst-pass">Pass %</FieldLabel>
+                            <Input
+                              id="tst-pass"
+                              type="number"
+                              min={10}
+                              max={100}
+                              value={testPassPercent}
+                              onChange={(e) => setTestPassPercent(e.target.value)}
+                              className="font-mono"
+                            />
+                          </Field>
+                          <Field>
+                            <FieldLabel htmlFor="tst-strikes">Max Tab Strikes</FieldLabel>
+                            <Input
+                              id="tst-strikes"
+                              type="number"
+                              min={1}
+                              max={10}
+                              value={testMaxViolations}
+                              onChange={(e) => setTestMaxViolations(e.target.value)}
+                              className="font-mono"
+                            />
+                          </Field>
+                        </div>
+
+                        <Field>
+                          <FieldLabel htmlFor="tst-desc">Instructions</FieldLabel>
+                          <Input
+                            id="tst-desc"
+                            type="text"
+                            value={testDesc}
+                            onChange={(e) => setTestDesc(e.target.value)}
+                            placeholder="Instructions shown before student enters locked mode"
+                          />
+                        </Field>
+
+                        <Separator />
+
+                        {/* Questions Editor */}
+                        <div className="flex flex-col gap-4">
+                          <div className="flex items-center justify-between">
+                            <h3 className="text-sm font-semibold text-foreground">
+                              Questions ({testQuestions.length})
+                            </h3>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="xs"
+                              onClick={() =>
+                                setTestQuestions((prev) => [
+                                  ...prev,
+                                  {
+                                    prompt: '',
+                                    options: ['', '', '', ''],
+                                    correctIndex: 0,
+                                    marks: 2,
+                                  },
+                                ])
+                              }
+                            >
+                              <Plus aria-hidden="true" />
+                              <span>Add Question</span>
+                            </Button>
+                          </div>
+
+                          {testQuestions.map((q, qIdx) => (
+                            <div
+                              key={qIdx}
+                              className="flex flex-col gap-3 rounded-xl border bg-muted/40 p-4"
+                            >
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-xs font-semibold text-foreground">
+                                  Question {qIdx + 1}
+                                </span>
+                                {testQuestions.length > 1 && (
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="xs"
+                                    onClick={() =>
+                                      setTestQuestions((prev) =>
+                                        prev.filter((_, i) => i !== qIdx)
+                                      )
+                                    }
+                                    className="text-destructive-foreground"
+                                  >
+                                    Remove
+                                  </Button>
+                                )}
+                              </div>
+                              <Input
+                                type="text"
+                                required
+                                value={q.prompt}
+                                onChange={(e) =>
+                                  setTestQuestions((prev) =>
+                                    prev.map((item, i) =>
+                                      i === qIdx ? { ...item, prompt: e.target.value } : item
+                                    )
+                                  )
+                                }
+                                placeholder="Enter question text..."
+                              />
+                              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                                {q.options.map((opt, optIdx) => (
+                                  <div key={optIdx} className="flex items-center gap-2">
+                                    <input
+                                      type="radio"
+                                      name={`correct-q-${qIdx}`}
+                                      checked={q.correctIndex === optIdx}
+                                      onChange={() =>
+                                        setTestQuestions((prev) =>
+                                          prev.map((item, i) =>
+                                            i === qIdx ? { ...item, correctIndex: optIdx } : item
+                                          )
+                                        )
+                                      }
+                                      aria-label={`Mark option ${optIdx + 1} correct`}
+                                      className="accent-primary"
+                                    />
+                                    <Input
+                                      type="text"
+                                      required
+                                      size="sm"
+                                      value={opt}
+                                      onChange={(e) =>
+                                        setTestQuestions((prev) =>
+                                          prev.map((item, i) => {
+                                            if (i !== qIdx) return item;
+                                            const nextOpts = [...item.options] as [
+                                              string,
+                                              string,
+                                              string,
+                                              string,
+                                            ];
+                                            nextOpts[optIdx] = e.target.value;
+                                            return { ...item, options: nextOpts };
+                                          })
+                                        )
+                                      }
+                                      placeholder={`Option ${String.fromCharCode(65 + optIdx)}`}
+                                    />
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+
+                        <div className="flex justify-end">
+                          <Button type="submit" loading={testSaving}>
+                            Publish Proctored Test
+                          </Button>
+                        </div>
+                      </form>
+                    </FramePanel>
+                  </Frame>
+
+                  {/* Graded Scores Table */}
+                  <Frame>
+                    <FrameHeader className="py-3.5">
+                      <FrameTitle>
+                        Student Scores &amp; Proctoring Log ({data.scores.length})
+                      </FrameTitle>
+                    </FrameHeader>
+                    <FramePanel className="overflow-hidden p-0">
+                      <Table>
+                        <TableHeader>
+                          <TableRow className="bg-muted/40 hover:bg-muted/40">
+                            <TableHead className="px-5">Student</TableHead>
+                            <TableHead className="px-5">Assessment</TableHead>
+                            <TableHead className="px-5 text-right">Score</TableHead>
+                            <TableHead className="px-5">Remarks / Proctoring</TableHead>
+                            <TableHead className="px-5 text-right">Date</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {data.scores.map((sc) => (
+                            <TableRow key={sc.id}>
+                              <TableCell className="px-5">
+                                <p className="font-semibold text-foreground">{sc.studentName}</p>
+                                <p className="text-xs text-muted-foreground">{sc.className}</p>
+                              </TableCell>
+                              <TableCell className="px-5 text-foreground">{sc.testName}</TableCell>
+                              <TableCell className="px-5 text-right font-mono font-semibold text-foreground tabular-nums">
+                                {sc.marksScored}/{sc.marksTotal} ({sc.percentage}%)
+                              </TableCell>
+                              <TableCell className="px-5 text-xs text-muted-foreground">
+                                {sc.remarks}
+                              </TableCell>
+                              <TableCell className="px-5 text-right text-xs text-muted-foreground">
+                                {formatShortDate(sc.gradedAt)}
+                              </TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    </FramePanel>
+                  </Frame>
+                </>
+              )}
+
+              {/* ─── FEES & UPI UTR VERIFICATION ──────────────────────────── */}
+              {section === 'fees' && (
+                <>
+                  <Frame>
+                    <FrameHeader className="py-3.5">
+                      <FrameTitle>Pending UPI UTR Verification Queue</FrameTitle>
+                      <FrameDescription>
+                        Review student-submitted 12-digit UTR references and issue verified
+                        receipts.
+                      </FrameDescription>
+                    </FrameHeader>
+                    <FramePanel className="p-5">
+                      {data.invoices.filter((i) => i.status === 'pending_verification').length ===
+                      0 ? (
+                        <Empty className="py-6">
+                          <EmptyHeader>
+                            <EmptyMedia variant="icon">
+                              <CreditCard aria-hidden="true" />
+                            </EmptyMedia>
+                            <EmptyTitle>All clear</EmptyTitle>
+                            <EmptyDescription>
+                              No pending UTR submissions awaiting review right now.
+                            </EmptyDescription>
+                          </EmptyHeader>
+                        </Empty>
+                      ) : (
+                        <div className="flex flex-col gap-3">
+                          {data.invoices
+                            .filter((i) => i.status === 'pending_verification')
+                            .map((inv) => (
+                              <div
+                                key={inv.id}
+                                className="flex flex-col justify-between gap-4 rounded-xl border bg-muted/35 p-4 sm:flex-row sm:items-center"
+                              >
+                                <div>
+                                  <p className="text-sm font-semibold text-foreground">
+                                    {inv.studentName} · {inv.invoiceCode} ·{' '}
+                                    <span className="font-mono text-info-foreground tabular-nums">
+                                      {formatInr(inv.amountInr)}
+                                    </span>
+                                  </p>
+                                  <p className="mt-1 text-xs text-muted-foreground">
+                                    UTR:{' '}
+                                    <span className="font-mono font-semibold text-foreground">
+                                      {inv.utrReference}
+                                    </span>
+                                    {inv.paymentNote ? ` · ${inv.paymentNote}` : ''}
+                                  </p>
+                                </div>
+                                <div className="flex shrink-0 items-center gap-2">
+                                  <Button
+                                    type="button"
+                                    variant="destructive-outline"
+                                    size="sm"
+                                    onClick={() => handleVerifyInvoice(inv, 'reject')}
+                                  >
+                                    Reject
+                                  </Button>
+                                  <Button
+                                    type="button"
+                                    size="sm"
+                                    onClick={() => handleVerifyInvoice(inv, 'approve')}
+                                  >
+                                    <Check aria-hidden="true" />
+                                    <span>Verify Payment</span>
+                                  </Button>
+                                </div>
+                              </div>
+                            ))}
+                        </div>
+                      )}
+                    </FramePanel>
+                  </Frame>
+
+                  {/* Generate Custom Invoice & Institute UPI Settings */}
+                  <Frame>
+                    <div className="grid grid-cols-1 divide-y divide-border lg:grid-cols-12 lg:divide-x lg:divide-y-0">
+                      <FramePanel className="p-6 lg:col-span-7">
+                        <h3 className="text-base font-bold text-foreground">
+                          Assign Personalized Fee Invoice
+                        </h3>
+                        <form onSubmit={handleCreateInvoice} className="mt-4 flex flex-col gap-4">
+                          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                            <Field>
+                              <FieldLabel htmlFor="inv-stu">Student</FieldLabel>
+                              <CossSelect
+                                id="inv-stu"
+                                value={invStudent}
+                                onValueChange={setInvStudent}
+                                items={studentOptions}
+                              />
+                            </Field>
+                            <Field>
+                              <FieldLabel htmlFor="inv-amt">Amount (INR)</FieldLabel>
+                              <Input
+                                id="inv-amt"
+                                type="number"
+                                min={1}
+                                required
+                                value={invAmount}
+                                onChange={(e) => setInvAmount(e.target.value)}
+                                className="font-mono"
+                              />
+                            </Field>
+                            <Field>
+                              <FieldLabel htmlFor="inv-title">Invoice Title</FieldLabel>
+                              <Input
+                                id="inv-title"
+                                type="text"
+                                required
+                                value={invTitle}
+                                onChange={(e) => setInvTitle(e.target.value)}
+                              />
+                            </Field>
+                            <Field>
+                              <FieldLabel htmlFor="inv-due">Due Date</FieldLabel>
+                              <Input
+                                id="inv-due"
+                                type="date"
+                                value={invDueDate}
+                                onChange={(e) => setInvDueDate(e.target.value)}
+                              />
+                            </Field>
+                          </div>
+                          <div>
+                            <Button type="submit" size="sm">
+                              Generate Student UPI QR Invoice
+                            </Button>
+                          </div>
+                        </form>
+                      </FramePanel>
+
+                      <FramePanel className="p-6 lg:col-span-5">
+                        <h3 className="text-base font-bold text-foreground">
+                          Institute UPI Merchant
+                        </h3>
+                        <form onSubmit={handleSaveUpiSettings} className="mt-4 flex flex-col gap-4">
+                          <Field>
+                            <FieldLabel htmlFor="upi-id">UPI VPA ID</FieldLabel>
+                            <Input
+                              id="upi-id"
+                              type="text"
+                              required
+                              value={upiIdInput}
+                              onChange={(e) => setUpiIdInput(e.target.value)}
+                              placeholder="d3v3ndraclasses@upi"
+                              className="font-mono"
+                            />
+                          </Field>
+                          <Field>
+                            <FieldLabel htmlFor="upi-name">Payee Display Name</FieldLabel>
+                            <Input
+                              id="upi-name"
+                              type="text"
+                              required
+                              value={upiNameInput}
+                              onChange={(e) => setUpiNameInput(e.target.value)}
+                            />
+                          </Field>
+                          <div>
+                            <Button type="submit" variant="outline" size="sm">
+                              Save UPI Merchant Details
+                            </Button>
+                          </div>
+                        </form>
+                      </FramePanel>
+                    </div>
+                  </Frame>
+
+                  {/* Full Invoices Ledger */}
+                  <Frame>
+                    <FrameHeader className="py-3.5">
+                      <FrameTitle>All Student Invoices</FrameTitle>
+                    </FrameHeader>
+                    <FramePanel className="overflow-hidden p-0">
+                      <Table>
+                        <TableHeader>
+                          <TableRow className="bg-muted/40 hover:bg-muted/40">
+                            <TableHead className="px-5">Student</TableHead>
+                            <TableHead className="px-5">Invoice</TableHead>
+                            <TableHead className="px-5 text-right">Amount</TableHead>
+                            <TableHead className="px-5">Status</TableHead>
+                            <TableHead className="px-5">UTR</TableHead>
+                            <TableHead className="px-5 text-right">QR</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {data.invoices.map((inv) => (
+                            <TableRow key={inv.id}>
+                              <TableCell className="px-5">
+                                <p className="font-semibold text-foreground">{inv.studentName}</p>
+                                <p className="text-xs text-muted-foreground">{inv.className}</p>
+                              </TableCell>
+                              <TableCell className="px-5">
+                                <p className="font-mono text-xs font-semibold text-foreground">
+                                  {inv.invoiceCode}
+                                </p>
+                                <p className="text-xs text-muted-foreground">{inv.title}</p>
+                              </TableCell>
+                              <TableCell className="px-5 text-right font-mono font-semibold text-foreground tabular-nums">
+                                {formatInr(inv.amountInr)}
+                              </TableCell>
+                              <TableCell className="px-5 text-xs font-semibold capitalize">
+                                <span
+                                  className={
+                                    inv.status === 'paid'
+                                      ? 'text-success-foreground'
+                                      : inv.status === 'pending_verification'
+                                        ? 'text-warning-foreground'
+                                        : inv.status === 'rejected'
+                                          ? 'text-destructive-foreground'
+                                          : 'text-info-foreground'
+                                  }
+                                >
+                                  {inv.status.replace('_', ' ')}
+                                </span>
+                              </TableCell>
+                              <TableCell className="px-5 font-mono text-xs text-muted-foreground">
+                                {inv.utrReference || '-'}
+                              </TableCell>
+                              <TableCell className="px-5 text-right">
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="xs"
+                                  onClick={() => setQrPreviewInvoice(inv)}
+                                  className="text-info-foreground"
+                                >
+                                  <QrCode aria-hidden="true" />
+                                  <span>Preview</span>
+                                </Button>
+                              </TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    </FramePanel>
+                  </Frame>
+                </>
+              )}
+
+              {/* ─── LIVE NOTIFICATIONS BROADCASTER ───────────────────────── */}
+              {section === 'notifications' && (
+                <>
+                  <Frame>
+                    <FrameHeader className="py-3.5">
+                      <FrameTitle>Broadcast Live Student Notification</FrameTitle>
+                      <FrameDescription>
+                        Appears instantly as a live notification toast on connected student phones
+                        and web portals.
+                      </FrameDescription>
+                    </FrameHeader>
+                    <FramePanel className="p-6">
+                      <form onSubmit={handleBroadcastNotice} className="flex flex-col gap-4">
+                        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                          <Field>
+                            <FieldLabel htmlFor="ann-title">Notification Headline</FieldLabel>
+                            <Input
+                              id="ann-title"
+                              type="text"
+                              required
+                              value={annTitle}
+                              onChange={(e) => setAnnTitle(e.target.value)}
+                              placeholder="e.g. Tomorrow's Physics Class Moved to 6:00 PM"
+                            />
+                          </Field>
+
+                          <div className="grid grid-cols-2 gap-3">
+                            <Field>
+                              <FieldLabel htmlFor="ann-audience">Audience</FieldLabel>
+                              <CossSelect
+                                id="ann-audience"
+                                value={annTargetType}
+                                onValueChange={(v) =>
+                                  setAnnTargetType(v as 'all' | 'class' | 'student')
+                                }
+                                items={[
+                                  { label: 'All Classes', value: 'all' },
+                                  { label: 'Specific Class', value: 'class' },
+                                  { label: 'Single Student', value: 'student' },
+                                ]}
+                              />
+                            </Field>
+
+                            <Field>
+                              <FieldLabel htmlFor="ann-priority">Priority</FieldLabel>
+                              <CossSelect
+                                id="ann-priority"
+                                value={annPriority}
+                                onValueChange={(v) => setAnnPriority(v as 'normal' | 'urgent')}
+                                items={[
+                                  { label: 'Standard Notice', value: 'normal' },
+                                  { label: 'Urgent Alert', value: 'urgent' },
+                                ]}
+                              />
+                            </Field>
+                          </div>
+                        </div>
+
+                        {annTargetType === 'class' && (
+                          <Field className="sm:w-80">
+                            <FieldLabel htmlFor="ann-class">Select Target Class</FieldLabel>
+                            <CossSelect
+                              id="ann-class"
+                              value={annClass}
+                              onValueChange={setAnnClass}
+                              items={classOptions}
+                            />
+                          </Field>
+                        )}
+
+                        {annTargetType === 'student' && (
+                          <Field className="sm:w-80">
+                            <FieldLabel htmlFor="ann-stu">Select Target Student</FieldLabel>
+                            <CossSelect
+                              id="ann-stu"
+                              value={annStudent}
+                              onValueChange={setAnnStudent}
+                              items={studentOptions}
+                            />
+                          </Field>
+                        )}
+
+                        <Field>
+                          <FieldLabel htmlFor="ann-body">Message Body</FieldLabel>
+                          <Textarea
+                            id="ann-body"
+                            rows={3}
+                            required
+                            value={annBody}
+                            onChange={(e) => setAnnBody(e.target.value)}
+                            placeholder="Write clear instructions for your students..."
+                          />
+                        </Field>
+
+                        <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
+                          <label className="inline-flex cursor-pointer items-center gap-2.5 text-xs font-medium text-foreground">
+                            <Switch
+                              checked={annPinned}
+                              onCheckedChange={(checked) => setAnnPinned(checked)}
+                            />
+                            <span>Pin to top of student dashboard</span>
+                          </label>
+
+                          <Button type="submit" loading={annSaving}>
+                            <Send aria-hidden="true" />
+                            <span>Broadcast Notification</span>
+                          </Button>
+                        </div>
+                      </form>
+                    </FramePanel>
+                  </Frame>
+
+                  <Frame>
+                    <FrameHeader className="py-3.5">
+                      <FrameTitle>Published Notices ({data.announcements.length})</FrameTitle>
+                    </FrameHeader>
+                    <div className="flex flex-col divide-y divide-border">
+                      {data.announcements.map((ann) => (
+                        <FramePanel
+                          key={ann.id}
+                          className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-start"
+                        >
+                          <div className="flex flex-col gap-1.5">
+                            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                              {ann.pinned && (
+                                <Pin aria-hidden="true" className="size-3.5 text-info" />
+                              )}
+                              <span>
+                                {ann.studentName
+                                  ? `Student: ${ann.studentName}`
+                                  : ann.className || 'All Classes'}
+                              </span>
+                              <span aria-hidden="true">·</span>
+                              <span>{formatShortDate(ann.createdAt)}</span>
+                            </div>
+                            <h3 className="text-base font-semibold text-foreground">{ann.title}</h3>
+                            <p className="text-sm text-muted-foreground">{ann.body}</p>
+                          </div>
+                          <div className="flex shrink-0 items-center gap-2">
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="xs"
+                              onClick={async () => {
+                                await apiRequest(`/api/admin/announcements/${ann.id}`, {
+                                  method: 'PATCH',
+                                  token,
+                                  body: { pinned: !ann.pinned },
+                                });
+                                fetchBootstrap();
+                              }}
+                            >
+                              {ann.pinned ? 'Unpin' : 'Pin'}
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon-xs"
+                              onClick={async () => {
+                                await apiRequest(`/api/admin/announcements/${ann.id}`, {
+                                  method: 'DELETE',
+                                  token,
+                                });
+                                notify('ok', 'Announcement deleted.');
+                                fetchBootstrap();
+                              }}
+                              aria-label={`Delete ${ann.title}`}
+                              className="text-destructive-foreground hover:text-destructive-foreground"
+                            >
+                              <Trash2 aria-hidden="true" />
+                            </Button>
+                          </div>
+                        </FramePanel>
+                      ))}
+                    </div>
+                  </Frame>
+                </>
+              )}
+
+              {/* ─── TELEGRAM BOT, EXTERNAL SUPABASE & PLAY STORE TWA ─────── */}
+              {section === 'telegram' && (
+                <>
+                  <Frame>
+                    <div className="grid grid-cols-1 divide-y divide-border lg:grid-cols-2 lg:divide-x lg:divide-y-0">
+                      <FramePanel className="flex flex-col gap-4 p-6">
+                        <h2 className="text-lg font-bold text-foreground">
+                          Telegram Bot Phone Upload Pipeline
+                        </h2>
+                        <p className="text-sm leading-relaxed text-muted-foreground">
+                          Send any PDF note directly from your phone to your D3V3NDRA Telegram Bot.
+                          The webhook stages the file, asks for Class, Subject, Title, and Downloads
+                          permission, and publishes it live to matching student dashboards.
+                        </p>
+                        <div className="flex flex-col gap-1.5 rounded-xl border bg-muted/40 p-4 font-mono text-xs text-foreground">
+                          <p className="text-muted-foreground">Webhook Endpoint</p>
+                          <p className="break-all">POST /api/telegram/webhook</p>
+                          <p className="pt-2 text-muted-foreground">Teacher Reply Format</p>
+                          <p>Class: Class 10</p>
+                          <p>Subject: Mathematics</p>
+                          <p>Title: Chapter 4 Notes</p>
+                          <p>Downloads: yes</p>
+                        </div>
+                      </FramePanel>
+
+                      <FramePanel className="flex flex-col gap-4 p-6">
+                        <h2 className="text-lg font-bold text-foreground">
+                          Google Play Protect TWA &amp; Supabase Deploy
+                        </h2>
+                        <p className="text-sm leading-relaxed text-muted-foreground">
+                          To publish your Android app on Google Play without Play Protect sideload
+                          warnings, deploy this portal to Vercel HTTPS, add your Supabase
+                          environment secrets, and build the signed Android App Bundle using the
+                          bundled Trusted Web Activity configuration.
+                        </p>
+                        <ol className="list-decimal space-y-2 ps-5 text-xs leading-relaxed text-foreground">
+                          <li>
+                            Run <span className="font-mono">supabase/schema.sql</span> in your
+                            Supabase SQL Editor and set{' '}
+                            <span className="font-mono">SUPABASE_URL</span>,{' '}
+                            <span className="font-mono">SUPABASE_ANON_KEY</span>, and{' '}
+                            <span className="font-mono">SUPABASE_SERVICE_ROLE_KEY</span> on Vercel.
+                          </li>
+                          <li>
+                            Update <span className="font-mono">twa/twa-manifest.json</span> with
+                            your Vercel domain and run{' '}
+                            <span className="font-mono">npx @bubblewrap/cli build</span>.
+                          </li>
+                          <li>
+                            Paste your Play App Signing SHA-256 fingerprint into{' '}
+                            <span className="font-mono">public/.well-known/assetlinks.json</span> so
+                            the Android app opens full-screen without an address bar and passes Play
+                            Protect automatically.
+                          </li>
+                        </ol>
+                      </FramePanel>
+                    </div>
+                  </Frame>
+
+                  <Frame>
+                    <FrameHeader className="py-3.5">
+                      <FrameTitle>Recent Telegram Upload Events</FrameTitle>
+                    </FrameHeader>
+                    <FramePanel className="divide-y p-0">
+                      {data.telegramLogs.map((log) => (
+                        <div
+                          key={log.id}
+                          className="flex flex-col justify-between gap-2 px-5 py-4 sm:flex-row sm:items-center"
+                        >
+                          <div>
+                            <p className="text-sm font-semibold text-foreground">
+                              {log.action} ·{' '}
+                              <span className="font-mono text-xs">{log.fileName}</span>
+                            </p>
+                            <p className="mt-0.5 text-xs text-muted-foreground">{log.summary}</p>
+                          </div>
+                          <span className="text-xs text-muted-foreground">
+                            {formatShortDate(log.createdAt)}
+                          </span>
+                        </div>
+                      ))}
+                    </FramePanel>
+                  </Frame>
+                </>
+              )}
+            </motion.div>
+          )}
+        </main>
+      </div>
+
+      {/* Document Preview Dialog */}
+      <DocumentViewerModal
+        material={previewMaterial}
+        token={token}
+        role="admin"
+        onClose={() => setPreviewMaterial(null)}
+      />
+
+      {/* Per-Document Reader Analytics Dialog */}
+      <Dialog
+        open={Boolean(analyticsModal)}
+        onOpenChange={(open) => {
+          if (!open) setAnalyticsModal(null);
+        }}
+      >
+        <DialogPopup className="max-w-lg">
+          {analyticsModal && (
+            <>
+              <DialogHeader>
+                <DialogTitle>Reader &amp; Download Log</DialogTitle>
+                <DialogDescription>{analyticsModal.material.title}</DialogDescription>
+              </DialogHeader>
+              <DialogPanel>
+                {analyticsModal.views.length === 0 ? (
+                  <p className="py-6 text-center text-sm text-muted-foreground">
+                    No student has opened this resource yet.
+                  </p>
+                ) : (
+                  <div className="divide-y">
+                    {analyticsModal.views.map((v) => (
+                      <div key={v.id} className="flex items-center justify-between py-3 text-xs">
+                        <div>
+                          <p className="font-semibold text-foreground">{v.studentName}</p>
+                          <p className="text-muted-foreground">{v.studentEmail}</p>
+                        </div>
+                        <div className="text-right">
+                          <p
+                            className={
+                              v.downloaded
+                                ? 'font-semibold text-info-foreground'
+                                : 'text-muted-foreground'
+                            }
+                          >
+                            {v.downloaded ? 'Downloaded PDF' : 'Viewed In-App'}
+                          </p>
+                          <p className="text-muted-foreground">{formatShortDate(v.viewedAt)}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </DialogPanel>
+              <DialogFooter>
+                <DialogClose render={<Button type="button" variant="ghost" />}>Close</DialogClose>
+              </DialogFooter>
+            </>
+          )}
+        </DialogPopup>
+      </Dialog>
+
+      {/* Invoice QR Preview Dialog */}
+      <Dialog
+        open={Boolean(qrPreviewInvoice)}
+        onOpenChange={(open) => {
+          if (!open) setQrPreviewInvoice(null);
+        }}
+      >
+        <DialogPopup className="max-w-sm">
+          {qrPreviewInvoice && (
+            <>
+              <DialogHeader>
+                <DialogTitle>{qrPreviewInvoice.studentName}</DialogTitle>
+                <DialogDescription className="font-mono">
+                  {qrPreviewInvoice.invoiceCode} · {qrPreviewInvoice.title}
+                </DialogDescription>
+              </DialogHeader>
+              <DialogPanel className="flex flex-col items-center gap-3 text-center">
+                <p className="font-mono text-2xl font-bold text-foreground tabular-nums">
+                  {formatInr(qrPreviewInvoice.amountInr)}
+                </p>
+                {qrPreviewInvoice.qrDataUrl && (
+                  <div className="rounded-xl border bg-background p-2.5 shadow-xs/5">
+                    <img
+                      src={qrPreviewInvoice.qrDataUrl}
+                      alt={`QR code for ${qrPreviewInvoice.invoiceCode}`}
+                      className="size-52 object-contain"
+                    />
+                  </div>
+                )}
+                <p className="font-mono text-xs text-muted-foreground">{qrPreviewInvoice.upiId}</p>
+              </DialogPanel>
+              <DialogFooter>
+                <DialogClose render={<Button type="button" variant="ghost" />}>Close</DialogClose>
+              </DialogFooter>
+            </>
+          )}
+        </DialogPopup>
+      </Dialog>
+    </div>
+  );
+};
