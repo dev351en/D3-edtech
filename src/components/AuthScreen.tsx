@@ -4,12 +4,7 @@ import { LandingHeader } from './landing/LandingHeader';
 import { LandingHero } from './landing/LandingHero';
 import { LandingClasses } from './landing/LandingClasses';
 import { LandingEducator, LandingPhilosophy, LandingTimeline } from './landing/LandingStory';
-import {
-  LandingAchievements,
-  LandingEvaluation,
-  LandingFacilities,
-  LandingMaterials,
-} from './landing/LandingOfferings';
+import { LandingHowWeTeach, LandingResults, LandingWhatYouGet } from './landing/LandingOfferings';
 import { LandingAdmissions, LandingFaq } from './landing/LandingAdmissions';
 import { LandingPortalAccess } from './landing/LandingPortalAccess';
 import { LandingFooter } from './landing/LandingFooter';
@@ -44,10 +39,9 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
         <LandingHero />
         <LandingClasses />
         <LandingEducator />
-        <LandingFacilities />
-        <LandingAchievements />
-        <LandingMaterials />
-        <LandingEvaluation />
+        <LandingHowWeTeach />
+        <LandingResults />
+        <LandingWhatYouGet />
         <LandingPhilosophy />
         <LandingTimeline />
         <LandingAdmissions />

@@ -4,8 +4,9 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
-  --font-heading: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Fraunces", "Georgia", serif;
+  --font-heading: "Fraunces", "Georgia", serif;
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
   --color-background: var(--background);
@@ -49,81 +50,112 @@
   --radius-2xl: calc(var(--radius) + 8px);
 }
 
-/* Ant Design Enterprise Corporate Learning Palette */
+/* ────────────────────────────────────────────────────────────── */
+/* Light mode — warm paper, deep ink, refined blue accent          */
+/* ────────────────────────────────────────────────────────────── */
 :root {
   color-scheme: light;
-  --radius: 0.5rem;
-  --background: #f5f7fa;
-  --foreground: #141e2e;
+  --radius: 0.625rem;
+
+  --background: #faf9f6;
+  --foreground: #1a1a2e;
   --card: #ffffff;
-  --card-foreground: #141e2e;
+  --card-foreground: #1a1a2e;
   --popover: #ffffff;
-  --popover-foreground: #141e2e;
-  --primary: #1677ff;
+  --popover-foreground: #1a1a2e;
+
+  --primary: #1e3a5f;
   --primary-foreground: #ffffff;
-  --secondary: #f0f4f8;
-  --secondary-foreground: #141e2e;
-  --muted: #f5f7fa;
-  --muted-foreground: #526075;
-  --accent: #e6f4ff;
-  --accent-foreground: #0958d9;
-  --border: #e6ebf2;
-  --input: #d9e0ea;
-  --ring: #1677ff;
-  --destructive: #dc2626;
-  --destructive-foreground: #b91c1c;
-  --info: #1677ff;
-  --info-foreground: #0958d9;
-  --success: #16a34a;
-  --success-foreground: #15803d;
-  --warning: #d97706;
-  --warning-foreground: #b45309;
+  --primary-hover: #162d4a;
+  --primary-light: #e8eef5;
+
+  --secondary: #f3f1ec;
+  --secondary-foreground: #1a1a2e;
+
+  --muted: #f3f1ec;
+  --muted-foreground: #6b6b7a;
+
+  --accent: #e8eef5;
+  --accent-foreground: #1e3a5f;
+
+  --destructive: #b91c1c;
+  --destructive-foreground: #fef2f2;
+
+  --success: #15803d;
+  --success-foreground: #dcfce7;
+
+  --warning: #b45309;
+  --warning-foreground: #fef3c7;
+
+  --info: #1e3a5f;
+  --info-foreground: #dbeafe;
+
+  --border: #e8e4dc;
+  --input: #e8e4dc;
+  --ring: #1e3a5f;
+
   --sidebar: #ffffff;
-  --sidebar-foreground: #334155;
-  --sidebar-primary: #1677ff;
+  --sidebar-foreground: #1a1a2e;
+  --sidebar-primary: #1e3a5f;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #e6f4ff;
-  --sidebar-accent-foreground: #1677ff;
-  --sidebar-border: #e6ebf2;
-  --sidebar-ring: #1677ff;
+  --sidebar-accent: #f3f1ec;
+  --sidebar-accent-foreground: #1e3a5f;
+  --sidebar-border: #e8e4dc;
+  --sidebar-ring: #1e3a5f;
 }
 
-/* Dark mode variables */
+/* ────────────────────────────────────────────────────────────── */
+/* Dark mode — deep charcoal, warm white, refined blue accent      */
+/* ────────────────────────────────────────────────────────────── */
 .dark {
   color-scheme: dark;
-  --background: #0b1220;
-  --foreground: #e8edf5;
-  --card: #111828;
-  --card-foreground: #e8edf5;
-  --popover: #111828;
-  --popover-foreground: #e8edf5;
-  --primary: #2563eb;
-  --primary-foreground: #ffffff;
-  --secondary: #151d30;
-  --secondary-foreground: #e8edf5;
-  --muted: #151d30;
-  --muted-foreground: #8a9ab8;
-  --accent: #172540;
-  --accent-foreground: #7aa3e8;
-  --border: #243048;
-  --input: #243048;
-  --ring: #2563eb;
-  --destructive: #dc2626;
-  --destructive-foreground: #fee2e2;
-  --info: #2563eb;
+  --radius: 0.625rem;
+
+  --background: #0c0e14;
+  --foreground: #f0efe8;
+  --card: #13161e;
+  --card-foreground: #f0efe8;
+  --popover: #13161e;
+  --popover-foreground: #f0efe8;
+
+  --primary: #3b82f6;
+  --primary-foreground: #0c0e14;
+  --primary-hover: #2563eb;
+  --primary-light: #1e2a3e;
+
+  --secondary: #1a1e28;
+  --secondary-foreground: #f0efe8;
+
+  --muted: #1a1e28;
+  --muted-foreground: #8a8a9a;
+
+  --accent: #1e2a3e;
+  --accent-foreground: #3b82f6;
+
+  --destructive: #ef4444;
+  --destructive-foreground: #fef2f2;
+
+  --success: #22c55e;
+  --success-foreground: #0c0e14;
+
+  --warning: #f59e0b;
+  --warning-foreground: #0c0e14;
+
+  --info: #3b82f6;
   --info-foreground: #dbeafe;
-  --success: #16a34a;
-  --success-foreground: #dcfce7;
-  --warning: #d97706;
-  --warning-foreground: #fef3c7;
-  --sidebar: #111828;
-  --sidebar-foreground: #d1dbe8;
-  --sidebar-primary: #2563eb;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #172540;
-  --sidebar-accent-foreground: #7aa3e8;
-  --sidebar-border: #243048;
-  --sidebar-ring: #2563eb;
+
+  --border: #2a2e3a;
+  --input: #2a2e3a;
+  --ring: #3b82f6;
+
+  --sidebar: #13161e;
+  --sidebar-foreground: #f0efe8;
+  --sidebar-primary: #3b82f6;
+  --sidebar-primary-foreground: #0c0e14;
+  --sidebar-accent: #1e2a3e;
+  --sidebar-accent-foreground: #3b82f6;
+  --sidebar-border: #2a2e3a;
+  --sidebar-ring: #3b82f6;
 }
 
 @layer base {
@@ -135,67 +167,159 @@
     font-family: var(--font-sans);
     scroll-behavior: smooth;
     -webkit-tap-highlight-color: transparent;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   body {
     @apply bg-background text-foreground antialiased;
     margin: 0;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
-  code,
-  kbd,
-  samp,
-  pre {
+  @font-face {
+    font-family: 'Fraunces';
+    src: url('https://fonts.gstatic.com/s/fraunces/v23/LDItaoyNOAY6Uewc665JcIzCKsKc.woff2') format('woff2');
+    font-weight: 400 900;
+    font-display: swap;
+    font-style: normal;
+  }
+
+  @font-face {
+    font-family: 'DM Sans';
+    src: url('https://fonts.gstatic.com/s/dmsans/v18/rP2Hp2ywxg089UriCZOIHT8.woff2') format('woff2');
+    font-weight: 400 700;
+    font-display: swap;
+    font-style: normal;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--foreground);
+  }
+
+  h1 { font-size: clamp(2.5rem, 5vw, 4rem); }
+  h2 { font-size: clamp(1.875rem, 3.5vw, 2.5rem); }
+  h3 { font-size: clamp(1.5rem, 2.5vw, 2rem); }
+  h4 { font-size: clamp(1.25rem, 2vw, 1.5rem); }
+
+  p {
+    line-height: 1.7;
+    color: var(--muted-foreground);
+  }
+
+  a {
+    color: var(--primary);
+    text-decoration: none;
+    transition: color 0.15s ease;
+  }
+
+  a:hover {
+    color: var(--primary-hover);
+  }
+
+  code, kbd, samp, pre {
     font-family: var(--font-mono);
   }
-}
 
-/* Ensure Ant Design icons render inline cleanly alongside Tailwind v4 preflight */
-.anticon svg {
-  display: inline-block;
-  vertical-align: baseline;
-}
+  ::selection {
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+  }
 
-/* Skip link for immediate keyboard access */
-.skip-link {
-  position: absolute;
-  left: 1rem;
-  top: -3.5rem;
-  z-index: 1000;
-  border-radius: 0.5rem;
-  background: #001529;
-  color: #ffffff;
-  padding: 0.5rem 0.875rem;
-  font-size: 0.875rem;
-  font-weight: 600;
-  transition: top 140ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.skip-link:focus {
-  top: 0.75rem;
-  outline: 2px solid #1677ff;
-  outline-offset: 2px;
-}
-
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
-}
-
-.exam-protected {
-  user-select: none;
-  -webkit-user-select: none;
-  -moz-user-select: none;
-  -ms-user-select: none;
-  -webkit-touch-callout: none;
-}
-
-@media print {
-  .exam-protected,
-  .no-print-surface {
-    display: none !important;
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
   }
 }
 
-.pb-safe {
-  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+/* ────────────────────────────────────────────────────────────── */
+/* Skip link                                                       */
+/* ────────────────────────────────────────────────────────────── */
+.skip-link {
+  position: absolute;
+  top: -100%;
+  left: 1rem;
+  padding: 0.75rem 1rem;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border-radius: var(--radius);
+  font-weight: 600;
+  z-index: 9999;
+  transition: top 0.2s ease;
 }
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* ────────────────────────────────────────────────────────────── */
+/* Utility: container                                              */
+/* ────────────────────────────────────────────────────────────── */
+.container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .container { padding: 0 2rem; }
+}
+
+@media (min-width: 1024px) {
+  .container { padding: 0 3rem; }
+}
+
+/* ────────────────────────────────────────────────────────────── */
+/* Section rhythm                                                  */
+/* ────────────────────────────────────────────────────────────── */
+section {
+  scroll-margin-top: 100px;
+}
+
+/* ────────────────────────────────────────────────────────────── */
+/* Animations                                                      */
+/* ────────────────────────────────────────────────────────────── */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes scale-in {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+[data-enter="fade-up"] { animation: fade-up 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+[data-enter="fade-in"] { animation: fade-in 0.5s ease-out forwards; }
+[data-enter="scale-in"] { animation: scale-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-enter] { animation: none !important; opacity: 1 !important; transform: none !important; }
+  * { transition-duration: 0.01ms !important; }
+}
+
+/* ────────────────────────────────────────────────────────────── */
+/* Ant Design icons                                                */
+/* ────────────────────────────────────────────────────────────── */
+.anticon svg {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+/* ────────────────────────────────────────────────────────────── */
+/* Scrollbar                                                       */
+/* ────────────────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--muted); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--muted-foreground); }
