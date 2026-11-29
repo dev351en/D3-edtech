@@ -732,7 +732,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                           </Tag>
                           <Tag className="m-0 font-mono">ID {profile.rollNumber}</Tag>
                         </Space>
-                        <Title level={3} className="!mb-1 !text-[#141e2e]">
+                        <Title level={1} className="!mb-1 !text-[22px] !leading-tight !text-foreground">
                           Welcome back, {profile.fullName}
                         </Title>
                         <Paragraph type="secondary" className="!mb-4 max-w-xl text-sm">

@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import type { PortalStatus, UserProfile } from '../types';
+import { installInPageNavigation } from '../lib/inPageNav';
 import { LandingHeader } from './landing/LandingHeader';
 import { LandingHero } from './landing/LandingHero';
 import { LandingClasses } from './landing/LandingClasses';
@@ -27,6 +28,13 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   onAuthenticated,
   onRefreshStatus,
 }) => {
+  /*
+   * One delegated handler for every same-page anchor. It closes any overlay
+   * first, then scrolls and moves focus — the fix for the mobile sheet links
+   * that used to set the hash without moving the page.
+   */
+  useEffect(() => installInPageNavigation(), []);
+
   return (
     <div className="min-h-screen bg-background text-foreground">
       <a href="#main-content" className="skip-link">
@@ -35,7 +43,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
 
       <LandingHeader />
 
-      <main id="main-content">
+      <main id="main-content" tabIndex={-1}>
         <LandingHero />
         <LandingClasses />
         <LandingEducator />

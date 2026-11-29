@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Tag } from 'antd';
 import type { FacilityId } from '../../lib/instituteContent';
 
 /* ------------------------------------------------------------------ */
@@ -78,6 +77,25 @@ export const AnimatedCounter: React.FC<AnimatedCounterProps> = ({
 };
 
 /* ------------------------------------------------------------------ */
+/* Eyebrow — small-caps label with a rule, used above every heading     */
+/* ------------------------------------------------------------------ */
+
+export const Eyebrow: React.FC<{
+  children: React.ReactNode;
+  align?: 'left' | 'center';
+  className?: string;
+}> = ({ children, align = 'left', className = '' }) => (
+  <span
+    className={`inline-flex items-center gap-2.5 text-[10.5px] font-semibold uppercase leading-none tracking-[0.18em] text-primary ${
+      align === 'center' ? 'justify-center' : ''
+    } ${className}`}
+  >
+    <span aria-hidden="true" className="h-px w-5 shrink-0 bg-primary/45" />
+    {children}
+  </span>
+);
+
+/* ------------------------------------------------------------------ */
 /* Section heading                                                     */
 /* ------------------------------------------------------------------ */
 
@@ -101,25 +119,18 @@ export const SectionHeading: React.FC<SectionHeadingProps> = ({
   const centered = align === 'center';
   return (
     <div
-      className={`flex flex-col gap-3 ${centered ? 'items-center text-center' : 'items-start'} ${className}`}
+      className={`flex flex-col gap-3.5 ${centered ? 'items-center text-center' : 'items-start'} ${className}`}
     >
-      {eyebrow && (
-        <Tag
-          color="blue"
-          className="!m-0 !rounded-full !border-0 !bg-primary/10 !px-3 !py-0.5 !text-[11px] !font-semibold !uppercase !tracking-[0.14em] !text-primary"
-        >
-          {eyebrow}
-        </Tag>
-      )}
+      {eyebrow && <Eyebrow align={align}>{eyebrow}</Eyebrow>}
       <h2
         id={id}
-        className="max-w-3xl font-heading text-[26px] font-bold leading-[1.15] tracking-tight text-foreground sm:text-[34px] lg:text-[38px]"
+        className="max-w-[34ch] font-heading text-[27px] font-bold leading-[1.12] tracking-[-0.022em] text-foreground sm:text-[34px] lg:text-[38px]"
       >
         {title}
       </h2>
       {description && (
         <p
-          className={`max-w-2xl text-[14px] leading-relaxed text-muted-foreground sm:text-[15px] ${
+          className={`max-w-[62ch] text-[14.5px] leading-[1.65] text-muted-foreground sm:text-[15px] ${
             centered ? 'mx-auto' : ''
           }`}
         >

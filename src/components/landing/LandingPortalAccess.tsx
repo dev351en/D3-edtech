@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Alert, Button, Card, Form, Input, Space, Tag, Typography } from 'antd';
+import { Alert, Button, Form, Input, Tag, Typography } from 'antd';
 import {
   ArrowRightOutlined,
   BarChartOutlined,
@@ -48,7 +48,6 @@ interface LandingPortalAccessProps {
 export const LandingPortalAccess: React.FC<LandingPortalAccessProps> = ({
   status,
   onAuthenticated,
-  onRefreshStatus,
 }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -84,20 +83,17 @@ export const LandingPortalAccess: React.FC<LandingPortalAccessProps> = ({
   };
 
   return (
-    <section
-      id="portal-access"
-      className="scroll-mt-24 border-b border-border bg-background py-16 sm:py-20 lg:py-24"
-    >
-      <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8">
-        <div className="grid gap-8 lg:grid-cols-[1fr_0.95fr] lg:items-start">
-          <div className="flex flex-col gap-5">
+    <section id="portal-access" className="bg-muted/40 py-16 sm:py-20 lg:py-24">
+      <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-12">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:items-start lg:gap-12">
+          <div className="flex flex-col gap-6">
             <SectionHeading
               eyebrow="Student & administrator portal"
               title="Already enrolled? Step into your workspace"
               description="Every learner receives a secure portal with the curriculum library, proctored assessments, performance analytics, and a verified UPI fee ledger."
             />
 
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               {PORTAL_MODULES.map((mod) => {
                 const Icon = mod.icon;
                 return (
@@ -105,14 +101,14 @@ export const LandingPortalAccess: React.FC<LandingPortalAccessProps> = ({
                     key={mod.title}
                     className="flex items-start gap-3 rounded-xl border border-border bg-card p-4 shadow-sm"
                   >
-                    <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                      <Icon className="text-base" />
-                    </div>
+                    <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                      <Icon className="text-[15px]" />
+                    </span>
                     <div className="min-w-0">
-                      <Text strong className="block !text-[13.5px] text-foreground">
+                      <Text strong className="block !text-[13px] text-foreground">
                         {mod.title}
                       </Text>
-                      <p className="mt-0.5 text-[12px] leading-relaxed text-muted-foreground">
+                      <p className="m-0 mt-0.5 text-[11.5px] leading-relaxed text-muted-foreground">
                         {mod.detail}
                       </p>
                     </div>
@@ -121,117 +117,108 @@ export const LandingPortalAccess: React.FC<LandingPortalAccessProps> = ({
               })}
             </div>
 
-            <Space size="middle" wrap className="text-xs text-muted-foreground">
-              <Space size={6}>
-                <CheckCircleOutlined className="text-success" />
-                <span>Structured batches</span>
-              </Space>
-              <Space size={6}>
-                <CheckCircleOutlined className="text-success" />
-                <span>Server-graded timed exams</span>
-              </Space>
-              <Space size={6}>
-                <CheckCircleOutlined className="text-success" />
-                <span>Verified UPI receipts</span>
-              </Space>
-            </Space>
+            <ul className="m-0 flex list-none flex-wrap gap-x-5 gap-y-2 p-0">
+              {['Structured batches', 'Server-graded timed exams', 'Verified UPI receipts'].map(
+                (item) => (
+                  <li key={item} className="inline-flex items-center gap-1.5 text-[12px] text-muted-foreground">
+                    <CheckCircleOutlined className="text-success" />
+                    {item}
+                  </li>
+                )
+              )}
+            </ul>
           </div>
 
-          <Card
-            className="border-border shadow-sm"
-            style={{ background: 'var(--card)' }}
-          >
-            <div className="p-5 sm:p-6">
-              <div className="mb-5">
-                <h3 className="m-0 font-heading text-lg font-bold text-foreground">
-                  Sign in to your workspace
-                </h3>
-                <Text type="secondary" className="mt-1 block text-sm">
-                  Enter the learner ID or email and password issued by D3V3NDRA Classes.
-                </Text>
-              </div>
-
-              <Form layout="vertical" onFinish={handleSubmit} requiredMark={false}>
-                <Form.Item label="Student ID or email" className="mb-4">
-                  <Input
-                    id="login-email"
-                    size="large"
-                    prefix={<UserOutlined className="text-muted-foreground" />}
-                    type="text"
-                    autoComplete="username"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="e.g. DSMG7@12 or student email"
-                    aria-label="Student ID or email"
-                  />
-                </Form.Item>
-
-                <Form.Item label="Password" className="mb-4">
-                  <Input.Password
-                    id="login-password"
-                    size="large"
-                    prefix={<LockOutlined className="text-muted-foreground" />}
-                    autoComplete="current-password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Enter password"
-                    aria-label="Password"
-                  />
-                </Form.Item>
-
-                {error && <Alert type="error" showIcon title={error} className="mb-4" />}
-
-                <Button
-                  type="primary"
-                  htmlType="submit"
-                  size="large"
-                  block
-                  loading={submitting}
-                  icon={<ArrowRightOutlined />}
-                  iconPlacement="end"
-                >
-                  Sign in
-                </Button>
-              </Form>
-
-              {/*
-                Public preview. The server only ever publishes the non-personal
-                demo account here — no real student's name, class or fees.
-              */}
-              {status?.previewStudents && status.previewStudents.length > 0 && (
-                <div className="flex flex-col gap-2 border-t border-border pt-4">
-                  <Text type="secondary" className="text-xs">
-                    Try the portal with the demo account · Password:{' '}
-                    <Text code className="text-xs">
-                      student123
-                    </Text>
-                  </Text>
-                  <div className="flex flex-col overflow-hidden rounded-lg border border-border">
-                    {status.previewStudents.map((stu) => (
-                      <button
-                        key={stu.email}
-                        type="button"
-                        onClick={() => quickFillStudent(stu.email)}
-                        className="flex w-full cursor-pointer items-center justify-between gap-3 bg-card px-3.5 py-2.5 text-left transition-colors duration-[var(--dur-fast)] ease-[var(--ease-smooth)] hover:bg-muted"
-                      >
-                        <div className="min-w-0">
-                          <Text strong className="block truncate !text-xs text-foreground">
-                            {stu.fullName}
-                          </Text>
-                          <Text type="secondary" className="block truncate text-xs">
-                            {stu.email} · {stu.className}
-                          </Text>
-                        </div>
-                        <Tag color="blue" className="m-0 font-mono">
-                          Demo
-                        </Tag>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
+          <div className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
+            <div>
+              <h3 className="m-0 font-heading text-[16px] font-bold text-foreground">
+                Sign in to your workspace
+              </h3>
+              <p className="m-0 mt-1 text-[13px] leading-relaxed text-muted-foreground">
+                Enter the learner ID or email and password issued by D3V3NDRA Classes.
+              </p>
             </div>
-          </Card>
+
+            <Form layout="vertical" onFinish={handleSubmit} requiredMark={false} className="mt-5">
+              <Form.Item label="Student ID or email" className="mb-4">
+                <Input
+                  id="login-email"
+                  size="large"
+                  prefix={<UserOutlined className="text-muted-foreground" />}
+                  type="text"
+                  autoComplete="username"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="e.g. DSMG7@12 or student email"
+                  aria-label="Student ID or email"
+                />
+              </Form.Item>
+
+              <Form.Item label="Password" className="mb-4">
+                <Input.Password
+                  id="login-password"
+                  size="large"
+                  prefix={<LockOutlined className="text-muted-foreground" />}
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Enter password"
+                  aria-label="Password"
+                />
+              </Form.Item>
+
+              {error && <Alert type="error" showIcon title={error} className="mb-4" />}
+
+              <Button
+                type="primary"
+                htmlType="submit"
+                size="large"
+                block
+                loading={submitting}
+                icon={<ArrowRightOutlined />}
+                iconPlacement="end"
+              >
+                Sign in
+              </Button>
+            </Form>
+
+            {/*
+              Public preview. The server only ever publishes the non-personal
+              demo account here — no real student's name, class or fees.
+            */}
+            {status?.previewStudents && status.previewStudents.length > 0 && (
+              <div className="mt-5 flex flex-col gap-2 border-t border-border pt-4">
+                <p className="m-0 text-[11.5px] text-muted-foreground">
+                  Try the portal with the demo account · Password:{' '}
+                  <Text code className="text-[11px]">
+                    student123
+                  </Text>
+                </p>
+                <div className="flex flex-col overflow-hidden rounded-lg border border-border">
+                  {status.previewStudents.map((stu) => (
+                    <button
+                      key={stu.email}
+                      type="button"
+                      onClick={() => quickFillStudent(stu.email)}
+                      className="pressable flex w-full cursor-pointer items-center justify-between gap-3 bg-card px-3.5 py-2.5 text-left hover:bg-muted"
+                    >
+                      <span className="min-w-0">
+                        <Text strong className="block truncate !text-[12px] text-foreground">
+                          {stu.fullName}
+                        </Text>
+                        <Text type="secondary" className="block truncate text-[11.5px]">
+                          {stu.email} · {stu.className}
+                        </Text>
+                      </span>
+                      <Tag color="blue" className="m-0 font-mono text-[10px]">
+                        Demo
+                      </Tag>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </section>

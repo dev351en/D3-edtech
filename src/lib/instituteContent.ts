@@ -29,14 +29,36 @@ export const BRAND = {
 } as const;
 
 export const HERO = {
-  eyebrow: 'Admissions open · 2026 academic session',
-  title:
-    'Chemistry, Physics and Maths coaching in Gandhinagar, taught by an IIT Gandhinagar postgraduate',
-  subtitle:
-    'I am Devendra Dubey. I teach at home, one-on-one and in small groups — concepts explained properly, practice that actually tests understanding, and honest feedback after every test.',
+  eyebrow: 'Admissions open · 2026 session',
+  /** Short enough to hold two or three lines at display size. */
+  title: 'Chemistry, Physics and Maths coaching in Gandhinagar.',
+  lead:
+    "I'm Devendra Dubey. I teach at a student's home, one-on-one, and in small groups — and I hold an M.Sc. in Chemistry from IIT Gandhinagar.",
   support:
-    'You always know where the student stands, because every chapter ends in an assessment and every assessment ends in a plan for what we do next.',
+    'Every chapter ends in an assessment, and every assessment ends in a plan for what we do next.',
+  primaryAction: 'Start an admission enquiry',
+  secondaryAction: 'Meet Devendra Dubey',
 } as const;
+
+/**
+ * Primary navigation. `wide` links only appear once the header has room for
+ * them (xl and up); below that they stay in the sheet and the footer.
+ */
+export interface NavLink {
+  href: string;
+  label: string;
+  wide?: boolean;
+}
+
+export const NAV_LINKS: NavLink[] = [
+  { href: '#classes', label: 'Classes' },
+  { href: '#educator', label: 'Educator' },
+  { href: '#how-we-teach', label: 'How We Teach' },
+  { href: '#results', label: 'Results' },
+  { href: '#what-you-get', label: 'What You Get', wide: true },
+  { href: '#admissions', label: 'Admissions' },
+  { href: '#faq', label: 'FAQ', wide: true },
+];
 
 export const METRICS = {
   /** Students taught across the first two academic years. */
@@ -96,7 +118,12 @@ export const STATS = [
 
 export interface CourseClass {
   grade: number;
+  /** Card title. Kept identical to the matching enquiry option. */
   name: string;
+  /** One-line descriptor shown under the title. */
+  track: string;
+  /** Must exist in `CLASS_OPTIONS` so a card can prefill the form. */
+  formValue: string;
   focus: string;
   subjects: string[];
 }
@@ -106,25 +133,33 @@ export const COURSE_CATALOGUE: CourseClass[] = [
   {
     grade: 2,
     name: 'Class 2',
-    focus: 'Early foundations',
+    track: 'Early foundations',
+    formValue: 'Class 2',
+    focus: 'Number sense, reading confidence and the habit of asking why.',
     subjects: ['Maths'],
   },
   {
     grade: 7,
-    name: 'Class 7th',
-    focus: 'Middle-school foundations',
+    name: 'Class 7',
+    track: 'Middle-school foundations',
+    formValue: 'Class 7',
+    focus: 'The year the three sciences start to separate. We keep them connected.',
     subjects: ['Maths', 'Physics', 'Chemistry'],
   },
   {
     grade: 10,
-    name: 'Class 10 Board Foundation',
-    focus: 'Board examination readiness',
+    name: 'Class 10',
+    track: 'Board foundation',
+    formValue: 'Class 10',
+    focus: 'Board examination readiness, built on understanding rather than recall.',
     subjects: ['Mathematics', 'Science', 'English'],
   },
   {
     grade: 12,
-    name: 'Class 12 Science & JEE',
-    focus: 'Boards + competitive preparation',
+    name: 'Class 12 Science',
+    track: 'Boards + JEE / NEET',
+    formValue: 'Class 12 Science',
+    focus: 'Boards and competitive preparation taught as one programme, not two.',
     subjects: ['Physics', 'Calculus & Algebra', 'Chemistry'],
   },
 ];
@@ -477,14 +512,24 @@ export const SEO = {
 } as const;
 
 /**
- * Lightweight cross-section intent: a facility card can ask the admissions
- * form to preselect its tuition type without prop-drilling through the page.
+ * Lightweight cross-section intent: a card can ask the admissions form to
+ * preselect a class or tuition format without prop-drilling through the page.
  */
-export const TUITION_SELECT_EVENT = 'd3v:select-tuition';
+export const ENQUIRY_PREFILL_EVENT = 'd3v:prefill-enquiry';
 
-export function requestTuitionSelection(id: FacilityId): void {
+export interface EnquiryPrefill {
+  studentClass?: string;
+  tuitionType?: FacilityId;
+}
+
+export function requestEnquiryPrefill(prefill: EnquiryPrefill): void {
   if (typeof window === 'undefined') return;
-  window.dispatchEvent(new CustomEvent(TUITION_SELECT_EVENT, { detail: id }));
+  window.dispatchEvent(new CustomEvent<EnquiryPrefill>(ENQUIRY_PREFILL_EVENT, { detail: prefill }));
+}
+
+/** @deprecated Use `requestEnquiryPrefill({ tuitionType })`. */
+export function requestTuitionSelection(id: FacilityId): void {
+  requestEnquiryPrefill({ tuitionType: id });
 }
 
 /** Prefill a WhatsApp message with the enquiry details, for the user to send. */

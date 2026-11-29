@@ -201,11 +201,30 @@
 
   html {
     font-family: var(--font-sans);
-    scroll-behavior: smooth;
     -webkit-tap-highlight-color: transparent;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  /*
+   * Smooth scrolling is a motion preference, not a default. Turning it off
+   * here means the scroll itself respects `prefers-reduced-motion`; the
+   * navigation helper in `src/lib/inPageNav.ts` reads the same query.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+  }
+
+  /*
+   * Scroll lock for the mobile sheet. Applied to the root element by the
+   * header, and removed synchronously before an in-page scroll begins — the
+   * default fragment jump cannot move a document whose overflow is hidden.
+   */
+  html.d3v-nav-open,
+  html.d3v-nav-open body {
+    overflow: hidden;
+    overscroll-behavior: none;
   }
 
   body {
@@ -297,7 +316,8 @@
 /* ────────────────────────────────────────────────────────────── */
 /* Section rhythm                                                  */
 /* ────────────────────────────────────────────────────────────── */
-section {
+section,
+main {
   scroll-margin-top: 100px;
 }
 
@@ -324,8 +344,87 @@ section {
 [data-enter="scale-in"] { animation: scale-in var(--dur-enter) var(--ease-smooth) forwards; }
 
 @media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
   [data-enter] { animation: none !important; opacity: 1 !important; transform: none !important; }
-  * { transition-duration: 0.01ms !important; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ────────────────────────────────────────────────────────────── */
+/* Interaction components                                          */
+/* ────────────────────────────────────────────────────────────── */
+@layer components {
+  /*
+   * Press feedback. The transform lands on pointer-down rather than on
+   * release, so the control answers the finger instead of the click.
+   */
+  .pressable {
+    transition:
+      transform 120ms var(--ease-snappy),
+      box-shadow 240ms var(--ease-smooth),
+      background-color var(--dur-fast) var(--ease-smooth),
+      border-color var(--dur-fast) var(--ease-smooth),
+      color var(--dur-fast) var(--ease-smooth);
+  }
+  .pressable:active {
+    transform: scale(0.97);
+  }
+
+  /* A card lifts on hover and settles back on press. */
+  .lift {
+    transition:
+      transform 320ms var(--ease-smooth),
+      box-shadow 320ms var(--ease-smooth),
+      border-color 240ms var(--ease-smooth);
+  }
+  .lift:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 20px 44px -26px rgb(7 26 54 / 0.4);
+  }
+  .lift:active {
+    transform: translateY(-1px) scale(0.995);
+  }
+
+  /*
+   * Floating chrome. Content scrolls underneath a translucent layer; the
+   * saturate keeps the blue reading as blue rather than as grey blur.
+   */
+  .material {
+    background-color: color-mix(in oklab, var(--background) 78%, transparent);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+  }
+}
+
+/*
+ * Sections receive focus after in-page navigation. The scroll position is the
+ * indicator, so the ring would only add noise on a full-width landmark.
+ */
+main[tabindex='-1']:focus,
+section[tabindex='-1']:focus,
+footer[tabindex='-1']:focus {
+  outline: none;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .material {
+    background-color: var(--background);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .material {
+    background-color: var(--background);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-bottom: 1px solid var(--border);
+  }
 }
 
 /* ────────────────────────────────────────────────────────────── */
