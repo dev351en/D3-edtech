@@ -31,13 +31,13 @@ export const BRAND = {
 export const HERO = {
   eyebrow: '',
   /** Short enough to hold two or three lines at display size. */
-  title: 'Learn from an IITian',
+  title: 'Maths & Science tuition in Gandhinagar, taught personally.',
   lead:
-    'I teach for all classes from 1–12th, NEET, JEE, Olympiads in subjects: Maths, Science, Social Sciences.',
+    'Home tuition · Individual · Small groups · Classes 1–12 · Boards · NEET · JEE · Olympiads.',
   support:
-    'Every chapter ends in an assessment, and every assessment ends in a plan for what we do next.',
-  primaryAction: 'Start an admission enquiry',
-  secondaryAction: 'Meet Devendra Dubey',
+    'Clear explanation. Practice. Feedback after each chapter. Schedule confirmed on enquiry.',
+  primaryAction: 'Ask about a class',
+  secondaryAction: 'Call the educator',
 } as const;
 
 /**
@@ -52,12 +52,10 @@ export interface NavLink {
 
 export const NAV_LINKS: NavLink[] = [
   { href: '#classes', label: 'Classes' },
-  { href: '#educator', label: 'Educator' },
-  { href: '#how-we-teach', label: 'How We Teach' },
+  { href: '#how-we-teach', label: 'Tuition Options' },
+  { href: '#educator', label: 'About' },
   { href: '#results', label: 'Results' },
-  { href: '#what-you-get', label: 'What You Get', wide: true },
-  { href: '#admissions', label: 'Admissions' },
-  { href: '#faq', label: 'FAQ', wide: true },
+  { href: '#admissions', label: 'Enquire' },
 ];
 
 export const METRICS = {
@@ -470,36 +468,28 @@ export const ACADEMIC_GOAL_OPTIONS = [
 
 export const FAQS = [
   {
-    q: 'Who teaches at the institute?',
-    a: 'I do. I am Devendra Dubey — M.Sc. Chemistry from IIT Gandhinagar (CGPA 8.45), a bachelor\'s degree from DSPM\'s K. V. Pendharkar College, University of Mumbai (CGPA 9.95), and IIT JAM All India Rank 403. Every class here is taught by me.',
+    q: 'Who teaches the classes?',
+    a: 'I do — Devendra Dubey, M.Sc. Chemistry from IIT Gandhinagar (CGPA 8.45), IIT JAM AIR 403. Every class is taught by me personally; there are no other teachers.',
   },
   {
-    q: 'How many students have been taught?',
-    a: `More than ${METRICS.taughtFirstTwoYears} students in my first two academic years, and ${METRICS.enrolled2026} students are enrolled with me in the 2026 session. That is my third year of teaching.`,
+    q: 'Which classes and subjects do you teach?',
+    a: 'Classes 1–12. Maths, Science (Physics, Chemistry, Biology), Social Sciences, English. JEE Main, JEE Advanced, NEET, and Olympiad preparation for Classes 11–12.',
   },
   {
-    q: 'Which tuition facilities are available?',
-    a: 'I take three formats: home tuition at your house, one-on-one individual tuition, and group tuition for a handful of students. Tell me what the student needs and I will recommend the one that fits.',
+    q: 'How does tuition work — home, individual, or group?',
+    a: 'Three formats: I come to your home, teach one-on-one, or teach a small group (3–5 students). Same teaching method and materials in each. We agree the format during the enquiry.',
   },
   {
-    q: 'Are study materials included?',
-    a: 'Yes. Notes, worksheets, formula sheets, practice sets and mock assessments are prepared by me and included in the programme — there is nothing extra to buy for the coaching part.',
+    q: 'Are study materials and tests included?',
+    a: 'Yes. Notes, worksheets, formula sheets, practice sets, and chapter tests are prepared by me and included. No extra coaching books to buy.',
   },
   {
-    q: 'Do students need additional coaching books?',
-    a: 'Not for the programme I prescribe. School-mandated textbooks and exam registration fees are separate, but you do not need a third-party coaching package to follow my classes.',
+    q: 'What are the fees and how do I enrol?',
+    a: 'Fees depend on class, subject, format, and schedule. We discuss them after I check availability for your location and timing. Start with an enquiry — I will call you back.',
   },
   {
-    q: 'Are tests conducted regularly?',
-    a: 'After every chapter, and often after a single topic when a concept is tricky. I mark the tests myself and use the result to decide what we revise next — that is the whole point of testing.',
-  },
-  {
-    q: 'Does the institute offer competitive examination preparation?',
-    a: 'Yes — JEE Main, JEE Advanced, NEET and Olympiad preparation sit inside the class 11–12 programmes. During the enquiry I will tell you honestly whether I think I can help with a specific goal, and I will say so if I cannot.',
-  },
-  {
-    q: 'How can parents contact the institute?',
-    a: `Call or WhatsApp ${CONTACT.phoneDisplay}, or send the enquiry form on this page. Either way the details reach me directly — there is no call centre in between.`,
+    q: 'How can I contact you?',
+    a: `Call or WhatsApp ${CONTACT.phoneDisplay}. The enquiry form on this page also reaches me directly — no call centre in between.`,
   },
 ] as const;
 

@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Alert, Button, Typography } from 'antd';
+import React, { useState, useEffect, FormEvent } from 'react';
+import { Alert, Typography } from 'antd';
 import { ArrowRightOutlined, LockOutlined, UserOutlined, LoadingOutlined } from '@ant-design/icons';
 import { apiRequest } from '../lib/api';
 import type { UserProfile } from '../types';
@@ -23,8 +23,8 @@ export const SignIn: React.FC<SignInProps> = ({ onAuthenticated, onBackToHome })
 
   useEffect(() => installInPageNavigation(), []);
 
-  const handleLogin = async () => {
-    console.log('handleLogin called', { email, password: password ? '***' : '' });
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
     setError(null);
 
     if (!email.trim() || !password) {
@@ -38,10 +38,8 @@ export const SignIn: React.FC<SignInProps> = ({ onAuthenticated, onBackToHome })
         method: 'POST',
         body: { email: email.trim(), password },
       });
-      console.log('Login success', res);
       onAuthenticated(res.token, res.user);
     } catch (err) {
-      console.error('Login error', err);
       setError(err instanceof Error ? err.message : 'Unable to sign in.');
     } finally {
       setSubmitting(false);
@@ -87,7 +85,7 @@ export const SignIn: React.FC<SignInProps> = ({ onAuthenticated, onBackToHome })
               </p>
             </div>
 
-            <div className="space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label htmlFor="login-email" className="block text-sm font-medium text-foreground mb-1.5">
                   Student ID or email
@@ -132,24 +130,29 @@ export const SignIn: React.FC<SignInProps> = ({ onAuthenticated, onBackToHome })
                 <Alert
                   type="error"
                   showIcon
-                  message={error}
+                  title={error}
                   className="mb-2"
                 />
               )}
 
-              <Button
-                type="button"
-                onClick={handleLogin}
-                size="large"
-                block
-                loading={submitting}
-                icon={submitting ? <LoadingOutlined spin /> : <ArrowRightOutlined />}
-                iconPlacement="end"
-                className="h-12 text-lg"
+              <button
+                type="submit"
+                className="pressable w-full h-12 text-lg rounded-xl bg-primary text-primary-foreground font-semibold flex items-center justify-center gap-2 disabled:opacity-50"
+                disabled={submitting}
               >
-                {submitting ? 'Signing in...' : 'Sign in'}
-              </Button>
-            </div>
+                {submitting ? (
+                  <>
+                    <LoadingOutlined spin className="size-5" />
+                    Signing in...
+                  </>
+                ) : (
+                  <>
+                    Sign in
+                    <ArrowRightOutlined className="size-5" />
+                  </>
+                )}
+              </button>
+            </form>
 
             {/* Demo account */}
             <div className="mt-6 flex flex-col gap-2 border-t border-border pt-4">

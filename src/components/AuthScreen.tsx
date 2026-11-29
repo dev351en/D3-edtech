@@ -4,8 +4,9 @@ import { installInPageNavigation } from '../lib/inPageNav';
 import { LandingHeader } from './landing/LandingHeader';
 import { LandingHero } from './landing/LandingHero';
 import { LandingClasses } from './landing/LandingClasses';
-import { LandingEducator, LandingPhilosophy, LandingTimeline } from './landing/LandingStory';
-import { LandingHowWeTeach, LandingResults, LandingWhatYouGet } from './landing/LandingOfferings';
+import { LandingLessonPractice } from './landing/LandingLessonPractice';
+import { LandingEducator } from './landing/LandingEducator';
+import { LandingResults } from './landing/LandingResults';
 import { LandingAdmissions, LandingFaq } from './landing/LandingAdmissions';
 import { LandingPortalAccess } from './landing/LandingPortalAccess';
 import { LandingFooter } from './landing/LandingFooter';
@@ -20,9 +21,8 @@ interface AuthScreenProps {
 /**
  * Public marketing landing page for D3V3NDRA Classes.
  *
- * The page doubles as the unauthenticated entry point: it presents the
- * institute's academic offering, achievements and admissions form, and
- * embeds the learner/administrator sign-in card for existing portal users.
+ * The page presents the institute's academic offering, achievements and admissions form,
+ * and embeds a link to the learner/administrator sign-in page for existing portal users.
  */
 export const AuthScreen: React.FC<AuthScreenProps> = ({
   status,
@@ -69,18 +69,11 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
       <main id="main-content" tabIndex={-1}>
         <LandingHero />
         <LandingClasses />
+        <LandingLessonPractice />
         <LandingEducator />
-        <LandingHowWeTeach />
         <LandingResults />
-        <LandingWhatYouGet />
-        <LandingPhilosophy />
-        <LandingTimeline />
         <LandingAdmissions />
-        <LandingPortalAccess
-          status={status}
-          onAuthenticated={onAuthenticated}
-          onRefreshStatus={onRefreshStatus}
-        />
+        <LandingPortalAccess />
         <LandingFaq />
       </main>
 

@@ -344,7 +344,16 @@ async function startServer() {
   });
 
   // ─── FIRST-RUN ADMIN SETUP / CLAIM ─────────────────────────────────────────
+  // DISABLED in production — only available when ADMIN_CLAIM_SECRET is set
+  // and matches the provided secret. This prevents unauthorized public admin takeover.
   app.post('/api/auth/claim-admin', (req, res) => {
+    const claimSecret = process.env.ADMIN_CLAIM_SECRET?.trim();
+    const providedSecret = String(req.body?.claimSecret || '').trim();
+    if (!claimSecret || claimSecret !== providedSecret) {
+      res.status(403).json({ error: 'Admin claim is disabled in this environment.' });
+      return;
+    }
+
     const store = getStore();
     const envPass = process.env.ADMIN_PASSWORD?.trim();
     if (envPass) {

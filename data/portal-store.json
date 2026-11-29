@@ -7,18 +7,6 @@
   },
   "classes": [
     {
-      "id": "cls-10",
-      "name": "Class 10 Board Foundation",
-      "grade": 10,
-      "createdAt": "2026-08-30T18:10:38.984Z"
-    },
-    {
-      "id": "cls-12",
-      "name": "Class 12 Science & JEE",
-      "grade": 12,
-      "createdAt": "2026-08-30T18:10:38.984Z"
-    },
-    {
       "id": "cls-2",
       "name": "Class 2",
       "grade": 2,
@@ -29,9 +17,41 @@
       "name": "Class 7th",
       "grade": 7,
       "createdAt": "2026-09-01T00:00:00.000Z"
+    },
+    {
+      "id": "cls-10",
+      "name": "Class 10 Board Foundation",
+      "grade": 10,
+      "createdAt": "2026-08-31T18:43:11.640Z"
+    },
+    {
+      "id": "cls-12",
+      "name": "Class 12 Science & JEE",
+      "grade": 12,
+      "createdAt": "2026-08-31T18:43:11.640Z"
     }
   ],
   "subjects": [
+    {
+      "id": "sub-2-math",
+      "name": "Maths",
+      "classId": "cls-2"
+    },
+    {
+      "id": "sub-7-math",
+      "name": "Maths",
+      "classId": "cls-7"
+    },
+    {
+      "id": "sub-7-phy",
+      "name": "Physics",
+      "classId": "cls-7"
+    },
+    {
+      "id": "sub-7-chem",
+      "name": "Chemistry",
+      "classId": "cls-7"
+    },
     {
       "id": "sub-10-math",
       "name": "Mathematics",
@@ -61,33 +81,13 @@
       "id": "sub-12-chem",
       "name": "Chemistry",
       "classId": "cls-12"
-    },
-    {
-      "id": "sub-2-math",
-      "name": "Maths",
-      "classId": "cls-2"
-    },
-    {
-      "id": "sub-7-math",
-      "name": "Maths",
-      "classId": "cls-7"
-    },
-    {
-      "id": "sub-7-phy",
-      "name": "Physics",
-      "classId": "cls-7"
-    },
-    {
-      "id": "sub-7-chem",
-      "name": "Chemistry",
-      "classId": "cls-7"
     }
   ],
   "users": [
     {
       "id": "stu-aarav",
       "email": "aarav@d3v3ndra.edu",
-      "passwordHash": "725b084f81d41ac240098e95e79d5c49:7c6ef29eab049c34938748a3f079cc85066101ff2434da713d28e136d8e7ce54130f35f5ab1d41aef8e7c60af8be5ef68dc2f6d9a98330f24987f639207afd91",
+      "passwordHash": "f26a4cdee6f010dc846d1ba492539741:1c98b5fd7b759586c9a19a0e6121236eb7ddec812b0cd3f251749ba33c8ba16e7c4d43e95591b5e6692c95f2aed1a59adeb7acbba7363dc60d183e6690132eab",
       "fullName": "Aarav Sharma",
       "role": "student",
       "classId": "cls-10",
@@ -97,12 +97,12 @@
       "guardianPhone": "+91 98112 40910",
       "monthlyFee": 4500,
       "approved": true,
-      "createdAt": "2026-09-29T18:10:38.984Z"
+      "createdAt": "2026-09-30T18:43:11.640Z"
     },
     {
       "id": "stu-ananya",
       "email": "ananya@d3v3ndra.edu",
-      "passwordHash": "725b084f81d41ac240098e95e79d5c49:7c6ef29eab049c34938748a3f079cc85066101ff2434da713d28e136d8e7ce54130f35f5ab1d41aef8e7c60af8be5ef68dc2f6d9a98330f24987f639207afd91",
+      "passwordHash": "f26a4cdee6f010dc846d1ba492539741:1c98b5fd7b759586c9a19a0e6121236eb7ddec812b0cd3f251749ba33c8ba16e7c4d43e95591b5e6692c95f2aed1a59adeb7acbba7363dc60d183e6690132eab",
       "fullName": "Ananya Verma",
       "role": "student",
       "classId": "cls-12",
@@ -112,12 +112,12 @@
       "guardianPhone": "+91 98204 77100",
       "monthlyFee": 6200,
       "approved": true,
-      "createdAt": "2026-10-05T18:10:38.984Z"
+      "createdAt": "2026-10-06T18:43:11.640Z"
     },
     {
       "id": "stu-rohan",
       "email": "rohan@d3v3ndra.edu",
-      "passwordHash": "725b084f81d41ac240098e95e79d5c49:7c6ef29eab049c34938748a3f079cc85066101ff2434da713d28e136d8e7ce54130f35f5ab1d41aef8e7c60af8be5ef68dc2f6d9a98330f24987f639207afd91",
+      "passwordHash": "f26a4cdee6f010dc846d1ba492539741:1c98b5fd7b759586c9a19a0e6121236eb7ddec812b0cd3f251749ba33c8ba16e7c4d43e95591b5e6692c95f2aed1a59adeb7acbba7363dc60d183e6690132eab",
       "fullName": "Rohan Deshmukh",
       "role": "student",
       "classId": "cls-10",
@@ -127,12 +127,12 @@
       "guardianPhone": "+91 97655 31800",
       "monthlyFee": 4800,
       "approved": true,
-      "createdAt": "2026-10-14T18:10:38.984Z"
+      "createdAt": "2026-10-15T18:43:11.640Z"
     },
     {
       "id": "stu-meera",
       "email": "meera@d3v3ndra.edu",
-      "passwordHash": "32247e4066bf7bb140fcbfde0acd1833:eb3229d472099c4dc7594d1fa2086120fa6b35e7e333ca77e2cafd31da17e5794418199eeca300e40c1d0c3f8905e5ff24d61ec622357aeefc60e7218c077066",
+      "passwordHash": "f26a4cdee6f010dc846d1ba492539741:1c98b5fd7b759586c9a19a0e6121236eb7ddec812b0cd3f251749ba33c8ba16e7c4d43e95591b5e6692c95f2aed1a59adeb7acbba7363dc60d183e6690132eab",
       "fullName": "Meera Nair",
       "role": "student",
       "classId": "cls-10",
@@ -142,12 +142,12 @@
       "guardianPhone": "+91 98450 22300",
       "monthlyFee": 4500,
       "approved": true,
-      "createdAt": "2026-10-01T18:31:12.848Z"
+      "createdAt": "2026-10-02T18:43:11.640Z"
     },
     {
       "id": "stu-kabir",
       "email": "kabir@d3v3ndra.edu",
-      "passwordHash": "32247e4066bf7bb140fcbfde0acd1833:eb3229d472099c4dc7594d1fa2086120fa6b35e7e333ca77e2cafd31da17e5794418199eeca300e40c1d0c3f8905e5ff24d61ec622357aeefc60e7218c077066",
+      "passwordHash": "f26a4cdee6f010dc846d1ba492539741:1c98b5fd7b759586c9a19a0e6121236eb7ddec812b0cd3f251749ba33c8ba16e7c4d43e95591b5e6692c95f2aed1a59adeb7acbba7363dc60d183e6690132eab",
       "fullName": "Kabir Malhotra",
       "role": "student",
       "classId": "cls-12",
@@ -157,12 +157,12 @@
       "guardianPhone": "+91 98119 54200",
       "monthlyFee": 6200,
       "approved": true,
-      "createdAt": "2026-10-09T18:31:12.848Z"
+      "createdAt": "2026-10-10T18:43:11.640Z"
     },
     {
       "id": "stu-arjun-mayank",
       "email": "DSMG7@12",
-      "passwordHash": "a5d2afc4f3c1f990f102675193559cb6:4e64ae25640d52a3f18203c6b60b2cbdb91611ac312d8c58359becd2e38110f68d755b50709995d202bca9d099c6bca94e8529bd0d61209fc2ff1fabc0760f32",
+      "passwordHash": "bdde3ae91b7f574ac18a707f4c7b6deb:f7373de25030702d97f9b023a90354b88b5cc8d3292c15490173e975ba5535e7a227cc9d85dba24f4d1f0ba40f777d25dc7ba2dae23e4676ecd0024ec38ea85f",
       "fullName": "Arjun Mayank",
       "role": "student",
       "classId": "cls-7",
@@ -177,7 +177,7 @@
     {
       "id": "stu-aryansh-mayank",
       "email": "DSMG2@01",
-      "passwordHash": "d919d6f2d8dcde205decd40c02ef3f8e:d6f7c104fd6b501b9c883b376098381f9ac6008280df11b406e03fd1d0e91d266e0d6b407b3c9c80fb9aa8157b30c435d52374fe294da3b21de63b263a7c6461",
+      "passwordHash": "e34c4a73d0dbc9bd58cc47008d7414c7:901f3ed5d8ad965087f31f8b2cd9ffe4379043f9cc23ce7e02a54e23b8384329661d8e7f6553a405e303efe321aa5fee0fd620437799bd0051953dbd0bf34e06",
       "fullName": "Aryansh Mayank",
       "role": "student",
       "classId": "cls-2",
@@ -192,7 +192,7 @@
     {
       "id": "stu-demo",
       "email": "demo.student",
-      "passwordHash": "3154185e41a1120105fd996e77288c14:716dc4d306e5338d55508be6ab58cbbce461a0c2270a4504762129e95d6308237028c022516ad24301c3f2342db2567d5a7944695205f0183e7b45763d38e3c1",
+      "passwordHash": "f26a4cdee6f010dc846d1ba492539741:1c98b5fd7b759586c9a19a0e6121236eb7ddec812b0cd3f251749ba33c8ba16e7c4d43e95591b5e6692c95f2aed1a59adeb7acbba7363dc60d183e6690132eab",
       "fullName": "Demo Student",
       "role": "student",
       "classId": "cls-10",
@@ -202,7 +202,7 @@
       "guardianPhone": "",
       "monthlyFee": 0,
       "approved": true,
-      "createdAt": "2026-11-27T23:00:40.527Z"
+      "createdAt": "2026-11-28T18:43:11.640Z"
     }
   ],
   "materials": [
@@ -218,7 +218,7 @@
       "filePath": "class10-quadratic-equations-handbook.pdf",
       "downloadEnabled": true,
       "uploadedVia": "web",
-      "createdAt": "2026-11-28T10:10:38.984Z"
+      "createdAt": "2026-11-29T10:43:11.640Z"
     },
     {
       "id": "mat-2",
@@ -232,7 +232,7 @@
       "filePath": "class10-light-reflection-refraction.pdf",
       "downloadEnabled": false,
       "uploadedVia": "telegram",
-      "createdAt": "2026-11-27T20:10:38.984Z"
+      "createdAt": "2026-11-28T20:43:11.640Z"
     },
     {
       "id": "mat-3",
@@ -245,7 +245,7 @@
       "externalUrl": "https://www.youtube.com/embed/M7lc1UVf-VE?rel=0&modestbranding=1",
       "downloadEnabled": false,
       "uploadedVia": "web",
-      "createdAt": "2026-11-26T18:10:38.984Z"
+      "createdAt": "2026-11-27T18:43:11.640Z"
     },
     {
       "id": "mat-4",
@@ -259,7 +259,7 @@
       "filePath": "aarav-remedial-trigonometry-sheet.pdf",
       "downloadEnabled": true,
       "uploadedVia": "web",
-      "createdAt": "2026-11-28T04:10:38.984Z"
+      "createdAt": "2026-11-29T04:43:11.640Z"
     },
     {
       "id": "mat-5",
@@ -273,7 +273,7 @@
       "filePath": "class12-electrostatics-gauss-law.pdf",
       "downloadEnabled": true,
       "uploadedVia": "telegram",
-      "createdAt": "2026-11-28T08:10:38.984Z"
+      "createdAt": "2026-11-29T08:43:11.640Z"
     },
     {
       "id": "mat-6",
@@ -286,7 +286,7 @@
       "externalUrl": "https://www.youtube.com/embed/M7lc1UVf-VE?rel=0&modestbranding=1",
       "downloadEnabled": false,
       "uploadedVia": "web",
-      "createdAt": "2026-11-25T18:10:38.984Z"
+      "createdAt": "2026-11-26T18:43:11.640Z"
     },
     {
       "id": "mat-7-math",
@@ -300,7 +300,7 @@
       "filePath": "class7-maths-integers-simple-equations.pdf",
       "downloadEnabled": true,
       "uploadedVia": "web",
-      "createdAt": "2026-11-26T21:26:57.969Z"
+      "createdAt": "2026-11-27T18:43:11.640Z"
     },
     {
       "id": "mat-7-phy",
@@ -314,7 +314,7 @@
       "filePath": "class7-physics-motion-time-heat.pdf",
       "downloadEnabled": true,
       "uploadedVia": "web",
-      "createdAt": "2026-11-26T21:26:57.969Z"
+      "createdAt": "2026-11-27T18:43:11.640Z"
     },
     {
       "id": "mat-7-chem",
@@ -328,7 +328,7 @@
       "filePath": "class7-chemistry-acids-bases-physical-changes.pdf",
       "downloadEnabled": true,
       "uploadedVia": "web",
-      "createdAt": "2026-11-27T21:26:57.969Z"
+      "createdAt": "2026-11-28T18:43:11.640Z"
     },
     {
       "id": "mat-2-math",
@@ -342,80 +342,17 @@
       "filePath": "class2-maths-addition-subtraction-tables.pdf",
       "downloadEnabled": true,
       "uploadedVia": "web",
-      "createdAt": "2026-11-27T21:26:58.104Z"
+      "createdAt": "2026-11-28T18:43:11.640Z"
     }
   ],
   "documentViews": [
-    {
-      "id": "view-1d57718ac5c6",
-      "documentId": "mat-3",
-      "studentId": "stu-demo",
-      "studentName": "Demo Student",
-      "studentEmail": "demo.student",
-      "viewedAt": "2026-11-29T15:48:49.025Z",
-      "downloaded": false
-    },
-    {
-      "id": "view-067fa4231b7e",
-      "documentId": "mat-1",
-      "studentId": "stu-demo",
-      "studentName": "Demo Student",
-      "studentEmail": "demo.student",
-      "viewedAt": "2026-11-29T15:48:42.775Z",
-      "downloaded": false
-    },
-    {
-      "id": "view-e9b75c1aa298",
-      "documentId": "mat-2",
-      "studentId": "stu-demo",
-      "studentName": "Demo Student",
-      "studentEmail": "demo.student",
-      "viewedAt": "2026-11-29T15:48:36.387Z",
-      "downloaded": false
-    },
-    {
-      "id": "view-3516994d4550",
-      "documentId": "mat-1",
-      "studentId": "stu-demo",
-      "studentName": "Demo Student",
-      "studentEmail": "demo.student",
-      "viewedAt": "2026-11-29T15:42:49.086Z",
-      "downloaded": false
-    },
-    {
-      "id": "view-e786fac51e1e",
-      "documentId": "mat-1",
-      "studentId": "stu-aarav",
-      "studentName": "Aarav Sharma",
-      "studentEmail": "aarav@d3v3ndra.edu",
-      "viewedAt": "2026-11-28T18:35:18.071Z",
-      "downloaded": false
-    },
-    {
-      "id": "view-5c944c5ba9cd",
-      "documentId": "mat-1",
-      "studentId": "stu-aarav",
-      "studentName": "Aarav Sharma",
-      "studentEmail": "aarav@d3v3ndra.edu",
-      "viewedAt": "2026-11-28T18:34:03.442Z",
-      "downloaded": false
-    },
-    {
-      "id": "view-a1b389ad96bc",
-      "documentId": "mat-1",
-      "studentId": "stu-aarav",
-      "studentName": "Aarav Sharma",
-      "studentEmail": "aarav@d3v3ndra.edu",
-      "viewedAt": "2026-11-28T18:33:12.435Z",
-      "downloaded": false
-    },
     {
       "id": "view-1",
       "documentId": "mat-1",
       "studentId": "stu-rohan",
       "studentName": "Rohan Deshmukh",
       "studentEmail": "rohan@d3v3ndra.edu",
-      "viewedAt": "2026-11-28T13:10:38.984Z",
+      "viewedAt": "2026-11-29T13:43:11.640Z",
       "downloaded": true
     },
     {
@@ -424,7 +361,7 @@
       "studentId": "stu-ananya",
       "studentName": "Ananya Verma",
       "studentEmail": "ananya@d3v3ndra.edu",
-      "viewedAt": "2026-11-28T15:10:38.984Z",
+      "viewedAt": "2026-11-29T15:43:11.640Z",
       "downloaded": false
     }
   ],
@@ -437,7 +374,7 @@
       "studentId": null,
       "priority": "urgent",
       "pinned": true,
-      "createdAt": "2026-11-28T14:10:38.984Z"
+      "createdAt": "2026-11-29T14:43:11.640Z"
     },
     {
       "id": "ann-2",
@@ -447,7 +384,7 @@
       "studentId": null,
       "priority": "normal",
       "pinned": false,
-      "createdAt": "2026-11-28T00:10:38.984Z"
+      "createdAt": "2026-11-29T00:43:11.640Z"
     },
     {
       "id": "ann-3",
@@ -457,7 +394,7 @@
       "studentId": null,
       "priority": "normal",
       "pinned": true,
-      "createdAt": "2026-11-28T07:10:38.984Z"
+      "createdAt": "2026-11-29T07:43:11.640Z"
     },
     {
       "id": "ann-7-welcome",
@@ -467,7 +404,7 @@
       "studentId": null,
       "priority": "normal",
       "pinned": true,
-      "createdAt": "2026-11-28T15:26:57.969Z"
+      "createdAt": "2026-11-29T12:43:11.640Z"
     },
     {
       "id": "ann-2-welcome",
@@ -477,7 +414,7 @@
       "studentId": null,
       "priority": "normal",
       "pinned": true,
-      "createdAt": "2026-11-28T16:26:58.104Z"
+      "createdAt": "2026-11-29T13:43:11.640Z"
     }
   ],
   "announcementReads": {},
@@ -499,7 +436,7 @@
       "submittedAt": null,
       "verifiedAt": null,
       "adminRemarks": null,
-      "createdAt": "2026-11-16T18:10:38.984Z"
+      "createdAt": "2026-11-17T18:43:11.640Z"
     },
     {
       "id": "inv-aarav-oct",
@@ -515,10 +452,10 @@
       "status": "paid",
       "utrReference": "428910394812",
       "paymentNote": "Paid via GPay",
-      "submittedAt": "2026-10-11T18:10:38.984Z",
-      "verifiedAt": "2026-10-12T18:10:38.984Z",
+      "submittedAt": "2026-10-12T18:43:11.640Z",
+      "verifiedAt": "2026-10-13T18:43:11.640Z",
       "adminRemarks": null,
-      "createdAt": "2026-11-16T18:10:38.984Z"
+      "createdAt": "2026-11-17T18:43:11.640Z"
     },
     {
       "id": "inv-ananya-nov",
@@ -537,7 +474,7 @@
       "submittedAt": null,
       "verifiedAt": null,
       "adminRemarks": null,
-      "createdAt": "2026-11-16T18:10:38.984Z"
+      "createdAt": "2026-11-17T18:43:11.640Z"
     },
     {
       "id": "inv-ananya-lab",
@@ -553,10 +490,10 @@
       "status": "pending_verification",
       "utrReference": "432819402811",
       "paymentNote": "Paid via PhonePe",
-      "submittedAt": "2026-11-28T12:10:38.984Z",
+      "submittedAt": "2026-11-29T12:43:11.640Z",
       "verifiedAt": null,
       "adminRemarks": null,
-      "createdAt": "2026-11-16T18:10:38.984Z"
+      "createdAt": "2026-11-17T18:43:11.640Z"
     },
     {
       "id": "inv-rohan-nov",
@@ -572,10 +509,10 @@
       "status": "pending_verification",
       "utrReference": "432910482715",
       "paymentNote": "Paid from father UPI",
-      "submittedAt": "2026-11-28T09:10:38.984Z",
+      "submittedAt": "2026-11-29T09:43:11.640Z",
       "verifiedAt": null,
       "adminRemarks": null,
-      "createdAt": "2026-11-16T18:10:38.984Z"
+      "createdAt": "2026-11-17T18:43:11.640Z"
     }
   ],
   "tests": [
@@ -589,7 +526,7 @@
       "passingPercent": 50,
       "maxViolations": 3,
       "isPublished": true,
-      "createdAt": "2026-11-26T18:10:38.984Z",
+      "createdAt": "2026-11-27T18:43:11.640Z",
       "questions": [
         {
           "id": "q-10-1",
@@ -668,7 +605,7 @@
       "passingPercent": 50,
       "maxViolations": 3,
       "isPublished": true,
-      "createdAt": "2026-11-27T18:10:38.984Z",
+      "createdAt": "2026-11-28T18:43:11.640Z",
       "questions": [
         {
           "id": "q-12-1",
@@ -721,7 +658,7 @@
       "passingPercent": 50,
       "maxViolations": 3,
       "isPublished": true,
-      "createdAt": "2026-11-27T21:26:57.969Z",
+      "createdAt": "2026-11-28T18:43:11.640Z",
       "questions": [
         {
           "id": "q-7-1",
@@ -787,7 +724,7 @@
       "passingPercent": 50,
       "maxViolations": 3,
       "isPublished": true,
-      "createdAt": "2026-11-27T21:26:58.104Z",
+      "createdAt": "2026-11-28T18:43:11.640Z",
       "questions": [
         {
           "id": "q-2-1",
@@ -844,152 +781,9 @@
       ]
     }
   ],
-  "attempts": [
-    {
-      "id": "att-1953a2103f40",
-      "testId": "tst-10-math",
-      "testTitle": "Class 10 Mathematics — Quadratic Equations & Trigonometry Unit Test",
-      "subjectName": "Mathematics",
-      "studentId": "stu-aarav",
-      "studentName": "Aarav Sharma",
-      "marksScored": 8,
-      "marksTotal": 10,
-      "percentage": 80,
-      "passed": true,
-      "violationsCount": 0,
-      "autoSubmitted": false,
-      "submissionReason": "manual",
-      "timeSpentSeconds": 127,
-      "questionResults": [
-        {
-          "questionId": "q-10-1",
-          "prompt": "If the quadratic equation 2x² + kx + 3 = 0 has two equal real roots, what is the value of k²?",
-          "topic": "Discriminant & Nature of Roots",
-          "marks": 2,
-          "earnedMarks": 2,
-          "correct": true,
-          "unanswered": false
-        },
-        {
-          "questionId": "q-10-2",
-          "prompt": "For ax² + bx + c = 0 (a ≠ 0), the sum of roots α + β equals:",
-          "topic": "Roots & Coefficients Relations",
-          "marks": 2,
-          "earnedMarks": 2,
-          "correct": true,
-          "unanswered": false
-        },
-        {
-          "questionId": "q-10-3",
-          "prompt": "What is the value of 9 sec²A − 9 tan²A for any acute angle A?",
-          "topic": "Trigonometric Identities",
-          "marks": 2,
-          "earnedMarks": 2,
-          "correct": true,
-          "unanswered": false
-        },
-        {
-          "questionId": "q-10-4",
-          "prompt": "If sin θ = 3/5 and θ is acute, then cos θ equals:",
-          "topic": "Trigonometric Ratios",
-          "marks": 2,
-          "earnedMarks": 2,
-          "correct": true,
-          "unanswered": false
-        },
-        {
-          "questionId": "q-10-5",
-          "prompt": "When the discriminant D = b² − 4ac is strictly negative (D < 0), the quadratic equation has:",
-          "topic": "Discriminant & Nature of Roots",
-          "marks": 2,
-          "earnedMarks": 0,
-          "correct": false,
-          "unanswered": false
-        }
-      ],
-      "submittedAt": "2026-11-28T18:35:21.485Z"
-    },
-    {
-      "id": "att-24cbb35ea59e",
-      "testId": "tst-10-math",
-      "testTitle": "Class 10 Mathematics — Quadratic Equations & Trigonometry Unit Test",
-      "subjectName": "Mathematics",
-      "studentId": "stu-aarav",
-      "studentName": "Aarav Sharma",
-      "marksScored": 6,
-      "marksTotal": 10,
-      "percentage": 60,
-      "passed": true,
-      "violationsCount": 0,
-      "autoSubmitted": true,
-      "submissionReason": "time_expired",
-      "timeSpentSeconds": 900,
-      "submittedAt": "2026-11-28T18:21:59.273Z"
-    },
-    {
-      "id": "att-10a69008e9e3",
-      "testId": "tst-10-math",
-      "testTitle": "Class 10 Mathematics — Quadratic Equations & Trigonometry Unit Test",
-      "subjectName": "Mathematics",
-      "studentId": "stu-aarav",
-      "studentName": "Aarav Sharma",
-      "marksScored": 4,
-      "marksTotal": 10,
-      "percentage": 40,
-      "passed": false,
-      "violationsCount": 0,
-      "autoSubmitted": true,
-      "submissionReason": "time_expired",
-      "timeSpentSeconds": 900,
-      "submittedAt": "2026-11-28T18:20:03.029Z"
-    }
-  ],
+  "activeExamSessions": {},
+  "attempts": [],
   "scores": [
-    {
-      "id": "scr-8e7f9a9a97cf",
-      "studentId": "stu-aarav",
-      "studentName": "Aarav Sharma",
-      "studentEmail": "aarav@d3v3ndra.edu",
-      "className": "Class 10 Board Foundation",
-      "testId": "tst-10-math",
-      "subjectName": "Mathematics",
-      "testName": "Class 10 Mathematics — Quadratic Equations & Trigonometry Unit Test",
-      "marksScored": 8,
-      "marksTotal": 10,
-      "percentage": 80,
-      "remarks": "Passed proctored assessment cleanly.",
-      "gradedAt": "2026-11-28T18:35:21.485Z"
-    },
-    {
-      "id": "scr-656859c10efa",
-      "studentId": "stu-aarav",
-      "studentName": "Aarav Sharma",
-      "studentEmail": "aarav@d3v3ndra.edu",
-      "className": "Class 10 Board Foundation",
-      "testId": "tst-10-math",
-      "subjectName": "Mathematics",
-      "testName": "Class 10 Mathematics — Quadratic Equations & Trigonometry Unit Test",
-      "marksScored": 6,
-      "marksTotal": 10,
-      "percentage": 60,
-      "remarks": "Auto-submitted when exam timer expired.",
-      "gradedAt": "2026-11-28T18:21:59.273Z"
-    },
-    {
-      "id": "scr-883a90e097f8",
-      "studentId": "stu-aarav",
-      "studentName": "Aarav Sharma",
-      "studentEmail": "aarav@d3v3ndra.edu",
-      "className": "Class 10 Board Foundation",
-      "testId": "tst-10-math",
-      "subjectName": "Mathematics",
-      "testName": "Class 10 Mathematics — Quadratic Equations & Trigonometry Unit Test",
-      "marksScored": 4,
-      "marksTotal": 10,
-      "percentage": 40,
-      "remarks": "Auto-submitted when exam timer expired.",
-      "gradedAt": "2026-11-28T18:20:03.029Z"
-    },
     {
       "id": "scr-1",
       "studentId": "stu-aarav",
@@ -1000,7 +794,7 @@
       "marksTotal": 25,
       "percentage": 88,
       "remarks": "Strong algebraic accuracy; keep revising word problems.",
-      "gradedAt": "2026-11-14T18:10:38.984Z"
+      "gradedAt": "2026-11-15T18:43:11.640Z"
     },
     {
       "id": "scr-2",
@@ -1012,19 +806,7 @@
       "marksTotal": 25,
       "percentage": 76,
       "remarks": "Good balancing steps; memorize redox definitions.",
-      "gradedAt": "2026-11-21T18:10:38.984Z"
-    },
-    {
-      "id": "scr-3",
-      "studentId": "stu-ananya",
-      "testId": null,
-      "subjectName": "Physics",
-      "testName": "Coulomb Law & Superposition JEE Drill",
-      "marksScored": 36,
-      "marksTotal": 40,
-      "percentage": 90,
-      "remarks": "Excellent vector decomposition speed.",
-      "gradedAt": "2026-11-23T18:10:38.984Z"
+      "gradedAt": "2026-11-22T18:43:11.640Z"
     },
     {
       "id": "scr-peer-rohan-1",
@@ -1036,7 +818,7 @@
       "marksTotal": 25,
       "percentage": 68,
       "remarks": "Revise factorization signs and graph slopes.",
-      "gradedAt": "2026-11-14T18:31:12.848Z"
+      "gradedAt": "2026-11-15T18:43:11.640Z"
     },
     {
       "id": "scr-peer-rohan-2",
@@ -1048,7 +830,7 @@
       "marksTotal": 25,
       "percentage": 64,
       "remarks": "Practice displacement reaction equations.",
-      "gradedAt": "2026-11-21T18:31:12.848Z"
+      "gradedAt": "2026-11-22T18:43:11.640Z"
     },
     {
       "id": "scr-peer-rohan-3",
@@ -1060,7 +842,7 @@
       "marksTotal": 10,
       "percentage": 60,
       "remarks": "Passed proctored assessment cleanly.",
-      "gradedAt": "2026-11-26T18:31:12.848Z"
+      "gradedAt": "2026-11-27T18:43:11.640Z"
     },
     {
       "id": "scr-peer-meera-1",
@@ -1072,7 +854,7 @@
       "marksTotal": 25,
       "percentage": 96,
       "remarks": "Outstanding board precision across all steps.",
-      "gradedAt": "2026-11-14T18:31:12.848Z"
+      "gradedAt": "2026-11-15T18:43:11.640Z"
     },
     {
       "id": "scr-peer-meera-2",
@@ -1084,7 +866,7 @@
       "marksTotal": 25,
       "percentage": 88,
       "remarks": "Clear explanations and balanced equations.",
-      "gradedAt": "2026-11-21T18:31:12.848Z"
+      "gradedAt": "2026-11-22T18:43:11.640Z"
     },
     {
       "id": "scr-peer-meera-3",
@@ -1096,7 +878,19 @@
       "marksTotal": 10,
       "percentage": 80,
       "remarks": "Passed proctored assessment cleanly.",
-      "gradedAt": "2026-11-26T18:31:12.848Z"
+      "gradedAt": "2026-11-27T18:43:11.640Z"
+    },
+    {
+      "id": "scr-3",
+      "studentId": "stu-ananya",
+      "testId": null,
+      "subjectName": "Physics",
+      "testName": "Coulomb Law & Superposition JEE Drill",
+      "marksScored": 36,
+      "marksTotal": 40,
+      "percentage": 90,
+      "remarks": "Excellent vector decomposition speed.",
+      "gradedAt": "2026-11-24T18:43:11.640Z"
     },
     {
       "id": "scr-peer-kabir-1",
@@ -1108,7 +902,7 @@
       "marksTotal": 40,
       "percentage": 75,
       "remarks": "Solid fundamentals; watch unit conversions.",
-      "gradedAt": "2026-11-23T18:31:12.848Z"
+      "gradedAt": "2026-11-24T18:43:11.640Z"
     },
     {
       "id": "scr-peer-kabir-2",
@@ -1120,7 +914,7 @@
       "marksTotal": 12,
       "percentage": 66.67,
       "remarks": "Passed proctored assessment cleanly.",
-      "gradedAt": "2026-11-27T18:31:12.848Z"
+      "gradedAt": "2026-11-28T18:43:11.640Z"
     }
   ],
   "telegramSessions": {},
@@ -1132,7 +926,7 @@
       "fileName": "class10-light-reflection-refraction.pdf",
       "status": "published",
       "summary": "Published to Class 10 Board Foundation · Science (Downloads: Off)",
-      "createdAt": "2026-11-27T20:10:38.984Z"
+      "createdAt": "2026-11-28T20:43:11.640Z"
     },
     {
       "id": "tg-log-2",
@@ -1141,9 +935,8 @@
       "fileName": "class12-electrostatics-gauss-law.pdf",
       "status": "published",
       "summary": "Published to Class 12 Science & JEE · Physics (Downloads: On)",
-      "createdAt": "2026-11-28T08:10:38.984Z"
+      "createdAt": "2026-11-29T08:43:11.640Z"
     }
   ],
-  "activeExamSessions": {},
   "enquiries": []
 }

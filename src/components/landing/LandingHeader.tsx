@@ -13,12 +13,9 @@ import { PWAInstallButton } from '../PWAInstallButton';
 const SECTION_IDS = [
   'overview',
   'classes',
-  'educator',
   'how-we-teach',
+  'educator',
   'results',
-  'what-you-get',
-  'philosophy',
-  'journey',
   'admissions',
   'faq',
 ];
@@ -202,7 +199,7 @@ export const LandingHeader: React.FC = () => {
             <ThemeToggle />
 
             <a
-              href="/signin"
+              href="/#signin"
               className="pressable hidden items-center gap-1.5 rounded-lg px-3 py-2 text-[13px] font-semibold text-foreground hover:bg-muted lg:inline-flex"
             >
               <LogIn className="size-3.5" aria-hidden="true" />
@@ -305,7 +302,7 @@ export const LandingHeader: React.FC = () => {
               </a>
               <div className="grid grid-cols-2 gap-2.5">
                 <a
-                  href="/signin"
+                  href="/#signin"
                   onClick={closeMenu}
                   className="pressable flex min-h-12 items-center justify-center rounded-xl border border-border bg-card px-4 py-3 text-[14px] font-semibold text-foreground"
                 >
