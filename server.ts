@@ -254,13 +254,11 @@ async function startServer() {
       appUrl: process.env.APP_URL || '',
       previewStudents: !supabaseActive
         ? store.users
-            .filter((u) => u.role === 'student' && u.email.endsWith('@d3v3ndra.edu'))
-            .slice(0, 3)
+            .filter((u) => u.id === 'stu-demo')
             .map((u) => ({
               email: u.email,
               fullName: u.fullName,
               className: store.classes.find((c) => c.id === u.classId)?.name || 'Class',
-              monthlyFee: u.monthlyFee,
             }))
         : undefined,
     };
@@ -290,8 +288,12 @@ async function startServer() {
     const academicGoal = readText('academicGoal', 80);
     const message = readText('message', 500);
 
-    if (studentName.length < 2 || guardianName.length < 2) {
-      res.status(400).json({ error: "Enter the student's name and parent/guardian name." });
+    if (studentName.length < 2) {
+      res.status(400).json({ error: "Enter the student's name." });
+      return;
+    }
+    if (guardianName.length > 0 && guardianName.length < 2) {
+      res.status(400).json({ error: "Enter the parent's or guardian's name, or leave it blank." });
       return;
     }
     if (!/^[6-9]\d{9}$/.test(contactNumber)) {
@@ -308,7 +310,7 @@ async function startServer() {
       res.status(400).json({ error: 'Select a subject of interest.' });
       return;
     }
-    if (!TUITION_TYPE_OPTIONS.some((option) => option.value === tuitionType)) {
+    if (tuitionType.length > 0 && !TUITION_TYPE_OPTIONS.some((option) => option.value === tuitionType)) {
       res.status(400).json({ error: 'Select a preferred tuition type.' });
       return;
     }

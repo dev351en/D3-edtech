@@ -276,11 +276,14 @@ export interface PortalStatus {
   instituteUpiName: string;
   telegramConfigured: boolean;
   appUrl: string;
+  /**
+   * Public preview accounts. Only non-personal demo records may ever be
+   * listed here — never a real student's name, class or fees.
+   */
   previewStudents?: Array<{
     email: string;
     fullName: string;
     className: string;
-    monthlyFee: number;
   }>;
 }
 

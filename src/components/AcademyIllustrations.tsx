@@ -154,11 +154,12 @@ export const ClassShieldCrest: React.FC<ClassShieldCrestProps> = ({
 
   return (
     <div
-      className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden border border-[#0D2347] bg-[#071A36] select-none ${dims} ${className || ''}`}
+      className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden border border-primary/40 bg-[var(--brand-deep)] select-none ${dims} ${className || ''}`}
       title={label}
+      role="img"
       aria-label={label}
     >
-      <svg viewBox="0 0 80 90" className="size-full">
+      <svg viewBox="0 0 80 90" className="size-full" aria-hidden="true">
         <path
           d="M40 12 L65 21 V48 C65 65 54 76 40 82 C26 76 15 65 15 48 V21 Z"
           fill="#1447B8"
@@ -172,7 +173,7 @@ export const ClassShieldCrest: React.FC<ClassShieldCrestProps> = ({
           fill="#DBEAFE"
           fontSize="9.5"
           fontWeight="700"
-          fontFamily="Bricolage Grotesque, Plus Jakarta Sans, sans-serif"
+          fontFamily="Fraunces, Georgia, serif"
           letterSpacing="0.8"
         >
           {topWord}
@@ -184,7 +185,7 @@ export const ClassShieldCrest: React.FC<ClassShieldCrestProps> = ({
           fill="#FFFFFF"
           fontSize="26"
           fontWeight="800"
-          fontFamily="Bricolage Grotesque, Plus Jakarta Sans, sans-serif"
+          fontFamily="Fraunces, Georgia, serif"
         >
           {displayNum}
         </text>

@@ -127,6 +127,12 @@ import { Tabs, TabsList, TabsTab } from './ui/tabs';
 import { Textarea } from './ui/textarea';
 import { toastManager } from './ui/toast';
 
+const TUITION_TYPE_LABELS: Record<string, string> = {
+  home: 'Home Tuition',
+  individual: 'Individual Tuition',
+  group: 'Group Tuition',
+};
+
 interface AdminBootstrapData {
   stats: AdminOverviewStats;
   classes: ClassGroup[];
@@ -1160,8 +1166,8 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                                 <span
                                   className={
                                     stu.approved
-                                      ? 'text-success-foreground'
-                                      : 'text-warning-foreground'
+                                      ? 'text-success'
+                                      : 'text-warning'
                                   }
                                 >
                                   {stu.approved ? 'Active' : 'Paused'}
@@ -1896,12 +1902,12 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                                 <span
                                   className={
                                     inv.status === 'paid'
-                                      ? 'text-success-foreground'
+                                      ? 'text-success'
                                       : inv.status === 'pending_verification'
-                                        ? 'text-warning-foreground'
+                                        ? 'text-warning'
                                         : inv.status === 'rejected'
-                                          ? 'text-destructive-foreground'
-                                          : 'text-info-foreground'
+                                          ? 'text-destructive'
+                                          : 'text-info'
                                   }
                                 >
                                   {inv.status.replace('_', ' ')}
@@ -2259,7 +2265,7 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                               <p className="text-muted-foreground">
                                 Parent/Guardian:{' '}
                                 <span className="font-medium text-foreground">
-                                  {enquiry.guardianName}
+                                  {enquiry.guardianName || 'Not provided'}
                                 </span>
                               </p>
                               <p className="text-muted-foreground">
@@ -2274,7 +2280,9 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                               <p className="text-muted-foreground">
                                 Tuition type:{' '}
                                 <span className="font-medium text-foreground">
-                                  {enquiry.tuitionType}
+                                  {enquiry.tuitionType
+                                    ? TUITION_TYPE_LABELS[enquiry.tuitionType] ?? enquiry.tuitionType
+                                    : 'Not specified'}
                                 </span>
                               </p>
                               <p className="text-muted-foreground">

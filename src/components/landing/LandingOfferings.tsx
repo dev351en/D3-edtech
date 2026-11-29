@@ -24,8 +24,8 @@ export const LandingHowWeTeach: React.FC = () => (
     <div className="mx-auto max-w-[1200px] px-5 sm:px-8 lg:px-12">
       <SectionHeading
         eyebrow="How we teach"
-        title="Three formats. One standard. Continuous evaluation."
-        description="Choose the format that fits. All include regular assessments, feedback, and structured progress tracking."
+        title="Three ways to learn with me. The same standard in each."
+        description="Pick the format that fits the student. Every option comes with the same assessments, the same honest feedback, and the same progress tracking."
       />
 
       <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
@@ -48,7 +48,7 @@ export const LandingHowWeTeach: React.FC = () => (
               <ul className="flex flex-col gap-2" role="list">
                 {facility.features.slice(0, 4).map((feature) => (
                   <li key={feature} className="flex items-start gap-2 text-[13px] text-foreground/80">
-                    <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-500" aria-hidden="true" />
+                    <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true" />
                     {feature}
                   </li>
                 ))}
@@ -71,18 +71,23 @@ export const LandingHowWeTeach: React.FC = () => (
 
       {/* Evaluation workflow — inline, not separate section */}
       <div className="mt-14 rounded-2xl border border-primary/20 bg-primary/5 p-5 sm:p-6">
-        <div className="flex items-center justify-between gap-4 mb-5">
-          <h3 className="font-display text-lg font-bold text-foreground">How progress is measured</h3>
-          <span className="rounded-full bg-primary/10 px-2.5 py-1 font-mono text-[11px] font-semibold text-primary">{EVALUATION.workflow.length} steps</span>
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <h3 className="font-display text-lg font-bold text-foreground">How I measure progress</h3>
+          <span className="rounded-full bg-primary/10 px-2.5 py-1 font-mono text-[11px] font-semibold text-primary">
+            {EVALUATION.workflow.length} steps
+          </span>
         </div>
-        <ol className="grid grid-cols-2 gap-2.5 sm:grid-cols-5" role="list">
+        <ol className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5" role="list">
           {EVALUATION.workflow.map((step, index) => (
-            <li key={step} className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/20 text-white">
-                <span className="font-mono text-base font-bold">{index + 1}</span>
+            <li
+              key={step}
+              className="flex items-center gap-2.5 rounded-xl border border-border bg-card px-3 py-2.5"
+            >
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/15 font-mono text-base font-bold text-primary">
+                {index + 1}
               </span>
               <div className="min-w-0">
-                <p className="truncate font-display text-[13.5px] font-bold text-white">{step}</p>
+                <p className="truncate font-display text-[13.5px] font-bold text-foreground">{step}</p>
               </div>
             </li>
           ))}
@@ -105,8 +110,8 @@ export const LandingResults: React.FC = () => (
     <div className="mx-auto max-w-[1200px] px-5 sm:px-8 lg:px-12">
       <SectionHeading
         eyebrow="Student results"
-        title="Our students. Their achievements."
-        description="Historical student achievements reflect dedication, disciplined preparation, and consistent academic effort."
+        title="Results from the students I have taught"
+        description="Historical outcomes from the last two academic years. They describe what happened to these students — they are not a promise about what will happen to yours."
       />
 
       <div className="mt-10 grid gap-5 md:grid-cols-3">
@@ -124,7 +129,7 @@ export const LandingResults: React.FC = () => (
               <span className="rounded-full border border-border bg-card px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">{achievement.exam}</span>
             </div>
             <p className="mt-6 font-mono text-[52px] font-bold leading-none text-foreground tabular-nums">
-              <AnimatedCounter value={achievement.count} />
+              <AnimatedCounter value={achievement.count} label={achievement.title} />
             </p>
             <h3 className="mt-3 font-display text-base font-bold text-foreground">{achievement.title}</h3>
             <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">{achievement.description}</p>
@@ -159,12 +164,12 @@ export const LandingWhatYouGet: React.FC = () => (
           />
 
           <div className="rounded-2xl border border-primary/25 bg-primary/5 p-5">
-            <h4 className="font-display text-sm font-bold text-foreground">{STUDY_MATERIALS.commitmentTitle}</h4>
+            <h3 className="font-display text-sm font-bold text-foreground">{STUDY_MATERIALS.commitmentTitle}</h3>
             <p className="mt-2 text-[13.5px] leading-relaxed text-foreground/85">{STUDY_MATERIALS.commitment}</p>
           </div>
 
           <div>
-            <h4 className="font-display text-sm font-bold text-foreground">Curated with competitive excellence in mind</h4>
+            <h3 className="font-display text-sm font-bold text-foreground">Why I choose these resources</h3>
             <p className="mt-2 text-[13.5px] leading-relaxed text-muted-foreground">{STUDY_MATERIALS.curated}</p>
           </div>
 
@@ -178,20 +183,20 @@ export const LandingWhatYouGet: React.FC = () => (
 
         <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
           <div className="mb-5 flex items-center justify-between">
-            <h4 className="font-display text-sm font-bold text-foreground">What every programme includes</h4>
+            <h3 className="font-display text-sm font-bold text-foreground">What every programme includes</h3>
             <span className="rounded-full bg-primary/10 px-2.5 py-1 font-mono text-[11px] font-semibold text-primary">{STUDY_MATERIALS.resources.length} resource types</span>
           </div>
           <ul className="grid gap-2 sm:grid-cols-2" role="list">
             {STUDY_MATERIALS.resources.map((resource) => (
               <li key={resource} className="flex items-start gap-2 rounded-lg border border-border bg-muted/30 px-3 py-2.5 text-[13px] leading-snug text-foreground/85">
-                <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-500" aria-hidden="true" />
+                <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true" />
                 {resource}
               </li>
             ))}
           </ul>
           <div className="mt-5 flex items-center gap-2 rounded-xl border border-dashed border-border px-4 py-3 text-[12px] text-muted-foreground">
-            <span className="size-2 rounded-full bg-emerald-500" aria-hidden="true" />
-            Focus your energy on learning — the coaching resources are prepared for you.
+            <span className="size-2 rounded-full bg-success" aria-hidden="true" />
+            Spend your energy on learning — the coaching resources are already prepared for you.
           </div>
         </div>
       </div>

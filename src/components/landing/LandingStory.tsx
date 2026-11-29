@@ -4,7 +4,7 @@ import { Card, Divider, Tag, Typography } from 'antd';
 import { EDUCATOR, PHILOSOPHY, TIMELINE, BRAND, METRICS } from '../../lib/instituteContent';
 import { SectionHeading } from './LandingPrimitives';
 
-const { Title, Text, Paragraph } = Typography;
+const { Text, Paragraph } = Typography;
 
 /* ------------------------------------------------------------------ */
 /* Academic emblem — symbolic, not a portrait                          */
@@ -66,7 +66,7 @@ export const LandingEducator: React.FC = () => {
         <SectionHeading
           eyebrow="Meet your educator"
           title="Devendra Dubey — M.Sc. Chemistry, IIT Gandhinagar"
-          description="An educator with a strong academic background in chemistry and a commitment to conceptual, student-centred teaching."
+          description={EDUCATOR.intro}
         />
 
         <div className="mt-10 grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-start">
@@ -81,9 +81,9 @@ export const LandingEducator: React.FC = () => {
               </div>
 
               <div className="text-center">
-                <Title level={4} className="!m-0 font-heading text-lg font-bold text-foreground">
+                <h3 className="m-0 font-heading text-lg font-bold text-foreground">
                   {BRAND.founderName}
-                </Title>
+                </h3>
                 <div className="mt-2 flex items-center justify-center gap-1.5 text-sm text-muted-foreground">
                   <MapPin className="size-4" aria-hidden="true" />
                   <span>{BRAND.location}</span>
@@ -97,16 +97,22 @@ export const LandingEducator: React.FC = () => {
 
               <div className="grid grid-cols-3 divide-x divide-border text-center">
                 <div className="px-2 py-2">
-                  <Title level={3} className="!m-0 font-mono text-2xl font-bold text-foreground">9.95</Title>
-                  <Text type="secondary" className="!mt-1 !block !text-[11px] !font-medium !uppercase !tracking-[0.1em] !text-muted-foreground">UG CGPA</Text>
+                  <p className="m-0 font-mono text-2xl font-bold text-foreground">9.95</p>
+                  <Text type="secondary" className="!mt-1 !block !text-[11px] !font-medium !uppercase !tracking-[0.1em] !text-muted-foreground">
+                    UG CGPA
+                  </Text>
                 </div>
                 <div className="px-2 py-2">
-                  <Title level={3} className="!m-0 font-mono text-2xl font-bold text-foreground">8.45</Title>
-                  <Text type="secondary" className="!mt-1 !block !text-[11px] !font-medium !uppercase !tracking-[0.1em] !text-muted-foreground">PG CGPA</Text>
+                  <p className="m-0 font-mono text-2xl font-bold text-foreground">8.45</p>
+                  <Text type="secondary" className="!mt-1 !block !text-[11px] !font-medium !uppercase !tracking-[0.1em] !text-muted-foreground">
+                    PG CGPA
+                  </Text>
                 </div>
                 <div className="px-2 py-2">
-                  <Title level={3} className="!m-0 font-mono text-2xl font-bold text-primary">403</Title>
-                  <Text type="secondary" className="!mt-1 !block !text-[11px] !font-medium !uppercase !tracking-[0.1em] !text-muted-foreground">IIT JAM AIR</Text>
+                  <p className="m-0 font-mono text-2xl font-bold text-primary">403</p>
+                  <Text type="secondary" className="!mt-1 !block !text-[11px] !font-medium !uppercase !tracking-[0.1em] !text-muted-foreground">
+                    IIT JAM AIR
+                  </Text>
                 </div>
               </div>
 
@@ -141,9 +147,9 @@ export const LandingEducator: React.FC = () => {
                       <QualificationIcon index={index} />
                     </div>
                     <div className="min-w-0">
-                      <Title level={5} className="!m-0 font-heading text-sm font-bold leading-snug text-foreground">
+                      <h4 className="m-0 font-heading text-sm font-bold leading-snug text-foreground">
                         {qual.title}
-                      </Title>
+                      </h4>
                       <Text type="secondary" className="!mt-1 !block !text-xs !leading-relaxed !text-muted-foreground">
                         {qual.institution}
                         {qual.affiliation ? ` · ${qual.affiliation}` : ''}
@@ -167,7 +173,7 @@ export const LandingEducator: React.FC = () => {
               <div className="p-5">
                 <div className="mb-3 flex items-center gap-2">
                   <FlaskConical className="size-4 text-primary" aria-hidden="true" />
-                  <Title level={5} className="!m-0 font-heading text-sm font-bold text-foreground">Biography</Title>
+                  <h4 className="m-0 font-heading text-sm font-bold text-foreground">Biography</h4>
                 </div>
                 <div className="space-y-2.5 text-[14px] leading-relaxed text-muted-foreground">
                   {visibleBio.map((paragraph) => (
@@ -221,7 +227,7 @@ export const LandingPhilosophy: React.FC = () => (
           </ul>
         </div>
 
-        <figure className="relative overflow-hidden rounded-2xl border border-border bg-gradient-to-br from-[#071A36] via-[#0A2347] to-[#071A36] p-7 sm:p-9 text-white shadow-xl">
+        <figure className="relative overflow-hidden rounded-2xl border border-border bg-[linear-gradient(135deg,var(--brand-deep-2)_0%,var(--brand-deep)_100%)] p-7 text-white shadow-xl sm:p-9">
           <Quote className="absolute right-6 top-6 size-16 text-white/10" aria-hidden="true" />
           <div className="relative flex flex-col gap-4">
             <span className="inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/70">
@@ -253,7 +259,7 @@ export const LandingTimeline: React.FC = () => (
       <SectionHeading
         eyebrow="Our third year · 2026"
         title={TIMELINE.heading}
-        description="A transparent look at the students we have supported, the cohort we are teaching today, and the standard we continue to hold."
+        description="The students I have taught so far, the cohort I am teaching right now, and the standard I am holding to in year three."
         align="center"
       />
 

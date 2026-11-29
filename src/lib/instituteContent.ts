@@ -24,19 +24,18 @@ export const BRAND = {
   legalName: 'D3V3NDRA Edtech Solutions',
   tagline: 'Learn · Practice · Grow',
   logoSrc: '/assets/aistudio/image_b4e16012.png',
-  heroBanner: '/assets/aistudio/hero_banner_055d520e.png',
-  heroScene: '/assets/aistudio/image_d4d6d81d.png',
   founderName: 'Devendra Dubey',
   location: 'Gandhinagar, Gujarat',
 } as const;
 
 export const HERO = {
   eyebrow: 'Admissions open · 2026 academic session',
-  title: 'Empowering Students Through Knowledge, Guidance & Excellence',
+  title:
+    'Chemistry, Physics and Maths coaching in Gandhinagar, taught by an IIT Gandhinagar postgraduate',
   subtitle:
-    'Expert academic mentorship from an IIT Gandhinagar postgraduate, combining strong conceptual foundations, personalised teaching, regular evaluations, and comprehensive learning resources.',
+    'I am Devendra Dubey. I teach at home, one-on-one and in small groups — concepts explained properly, practice that actually tests understanding, and honest feedback after every test.',
   support:
-    'We believe every student deserves access to high-quality education, regardless of their preferred learning environment. Our institute provides flexible tuition arrangements and structured academic support for students pursuing school-level and competitive examination preparation.',
+    'You always know where the student stands, because every chapter ends in an assessment and every assessment ends in a plan for what we do next.',
 } as const;
 
 export const METRICS = {
@@ -142,7 +141,7 @@ export interface EducatorQualification {
 export const EDUCATOR = {
   heading: 'Meet Your Educator',
   intro:
-    'The institute is guided by Devendra Dubey, an educator with a strong academic background in chemistry and a commitment to conceptual, student-centred teaching.',
+    'I am Devendra Dubey. I hold an M.Sc. in Chemistry from IIT Gandhinagar and an undergraduate degree from DSPM’s K. V. Pendharkar College, University of Mumbai. I teach by explaining the reasoning first, then checking whether it actually stuck.',
   qualifications: [
     {
       title: 'Master of Science in Chemistry',
@@ -175,9 +174,9 @@ export const EDUCATOR = {
     'My academic preparation helped me achieve All India Rank 403 in the prestigious IIT Joint Admission Test for Masters (IIT JAM).',
     'I subsequently pursued my Master of Science in Chemistry at the Indian Institute of Technology Gandhinagar, graduating with a CGPA of 8.45.',
     'My experience in higher education strengthened my interest in scientific reasoning, analytical thinking, conceptual understanding, and effective problem-solving.',
-    'Through my teaching, I aim to make these qualities accessible to students at different stages of their academic journeys.',
-    'I believe that learning should not be limited to memorising answers or completing a syllabus. Students should understand the reasoning behind concepts, develop confidence in applying them, and become independent learners.',
-    'My goal is to provide students with high-quality education, meaningful academic guidance, and thoughtfully prepared learning resources.',
+    'Teaching is how I keep that discipline alive. A student who cannot explain an idea back to me in their own words has not understood it yet — and that single rule shapes every class I take.',
+    'Learning should not stop at memorising answers or completing a syllabus. I want students to understand the reasoning behind concepts, apply them with confidence, and keep learning independently once they leave my classroom.',
+    'My goal is to give every student high-quality teaching, honest academic guidance, and learning resources I have prepared myself.',
   ],
 } as const;
 
@@ -196,26 +195,26 @@ export const FACILITIES: Facility[] = [
   {
     id: 'home',
     title: 'Home Tuition',
-    subtitle: 'Personalised Education at Your Doorstep',
+    subtitle: 'I teach at the student’s home',
     description:
-      'Our home tuition facility allows students to receive academic instruction in the comfort of their own homes. This format is suitable for students and families who prefer a convenient and familiar learning environment.',
+      'I come to your house and teach the student there, without a commute, a classroom, or a group to keep up with. It suits younger students and anyone who learns better in a familiar room.',
     features: [
-      "Teaching at the student's home",
+      'Teaching at the student’s home',
       'Concept-based explanations',
       'Guided problem-solving',
       'Regular evaluations',
       'Comprehensive study resources',
       'Progress monitoring',
-      "Academic support based on the student's requirements",
+      'Academic support based on the student’s requirements',
     ],
     note: 'Availability depends on location, schedule, and programme arrangements.',
   },
   {
     id: 'individual',
     title: 'Individual Tuition',
-    subtitle: 'Focused One-on-One Academic Mentorship',
+    subtitle: 'One-on-one, at the student’s pace',
     description:
-      'Individual tuition provides direct interaction between the student and educator, allowing instruction to be adapted to the learner’s pace and academic requirements.',
+      'Just the student and me. I can slow down on the part that is not landing, spend extra time on the chapter that is blocking progress, and change the plan the moment the assessment says I should.',
     features: [
       'One-on-one teaching sessions',
       'Individual attention',
@@ -230,9 +229,9 @@ export const FACILITIES: Facility[] = [
   {
     id: 'group',
     title: 'Group Tuition',
-    subtitle: 'Collaborative Learning. Stronger Academic Foundations.',
+    subtitle: 'A small table, shared working',
     description:
-      'Group tuition creates a structured environment where students learn alongside peers through guided teaching, shared discussions, and regular assessments.',
+      'A handful of students working through the same chapter with me. They explain their approach out loud, compare solutions, and find out early that a doubt was not unusual.',
     features: [
       'Interactive teaching sessions',
       'Collaborative problem-solving',
@@ -253,8 +252,8 @@ export const ACHIEVEMENTS = [
     title: 'Students Qualified NEET',
     exam: 'NEET',
     description:
-      'Celebrating the efforts of students who successfully qualified the National Eligibility cum Entrance Test.',
-    accent: 'from-emerald-500/15 to-emerald-500/5',
+      'Qualified the National Eligibility cum Entrance Test while studying with the institute.',
+    accent: 'from-primary/14 to-primary/2',
     icon: 'medical' as const,
   },
   {
@@ -263,8 +262,8 @@ export const ACHIEVEMENTS = [
     title: 'Students Qualified JEE Main',
     exam: 'JEE Main',
     description:
-      'Recognising students who successfully qualified the national engineering entrance examination.',
-    accent: 'from-sky-500/15 to-sky-500/5',
+      'Qualified the national engineering entrance examination while studying with the institute.',
+    accent: 'from-primary/10 to-primary/2',
     icon: 'engineering' as const,
   },
   {
@@ -273,19 +272,19 @@ export const ACHIEVEMENTS = [
     title: 'Students Qualified JEE Advanced',
     exam: 'JEE Advanced',
     description:
-      'Celebrating students who qualified one of India’s most challenging engineering entrance examinations.',
-    accent: 'from-indigo-500/15 to-indigo-500/5',
+      'Qualified one of India’s most competitive engineering entrance examinations while studying with the institute.',
+    accent: 'from-primary/18 to-primary/4',
     icon: 'iit' as const,
   },
 ] as const;
 
 export const STUDY_MATERIALS = {
-  heading: 'Everything You Need to Learn, All in One Place.',
+  heading: 'The notes, worksheets and question sets come from me.',
   intro:
-    'At our institute, we believe students should focus their energy on learning and practising, not searching for additional books and coaching resources. We carefully develop, select, and curate comprehensive study materials to support each prescribed academic programme.',
-  commitmentTitle: 'Our Educational Resource Commitment',
+    'I write the notes, worksheets, formula sheets and practice sets my students work from, so you are not left hunting for extra books. Below is what a student actually gets in the programme.',
+  commitmentTitle: 'No extra coaching package to buy',
   commitment:
-    'Students do not need to purchase additional third-party coaching modules, question banks, or preparation packages to complete our prescribed academic programme.',
+    'Students do not need to purchase additional third-party coaching modules, question banks, or preparation packages to complete the programme I prescribe.',
   resources: [
     'Chapter-wise conceptual notes',
     'Detailed explanations',
@@ -301,91 +300,91 @@ export const STUDY_MATERIALS = {
     'Supplementary learning materials where appropriate',
   ],
   curated:
-    'Resources are selected with attention to conceptual depth, syllabus relevance, examination patterns, and problem-solving quality. For IIT-oriented preparation, materials support strong conceptual foundations and appropriately challenging practice.',
+    'I choose each resource for conceptual depth, syllabus relevance, examination pattern and problem-solving quality. For IIT-oriented preparation, the material is deliberately harder than the exam so the exam feels familiar.',
   policy:
-    'This commitment applies to the coaching resources prescribed by our institute. School-mandated textbooks, external examination registration fees, and materials required by independent authorities may be separate.',
+    'This commitment applies to the coaching resources prescribed by the institute. School-mandated textbooks, external examination registration fees, and materials required by independent authorities may be separate.',
 } as const;
 
 export const EVALUATION = {
-  heading: 'Consistent Evaluation. Continuous Improvement.',
+  heading: 'How I know whether it is working',
   intro:
-    'Our teaching methodology is built around regular evaluation and meaningful academic feedback. Students are assessed throughout their learning journey so that weaknesses can be identified and addressed progressively.',
+    'Teaching without testing is guesswork. I test after every chapter so a weak concept is caught while it is still cheap to fix.',
   features: [
     {
       title: 'Topic-Wise Assessments',
-      detail: 'Measure understanding immediately after important concepts are taught.',
+      detail: 'I check understanding immediately after an important concept is taught.',
     },
     {
       title: 'Chapter-Wise Tests',
-      detail: "Evaluate the student's ability to apply knowledge across an entire chapter.",
+      detail: 'The student applies what was learnt across a whole chapter, not one formula.',
     },
     {
       title: 'Periodic Progress Reviews',
-      detail: 'Review academic performance and identify areas requiring revision.',
+      detail: 'We review performance together and agree what needs revision.',
     },
     {
       title: 'Practice Assignments',
-      detail: 'Provide structured opportunities for independent problem-solving.',
+      detail: 'Structured work for independent problem-solving between sessions.',
     },
     {
       title: 'Revision Assessments',
-      detail: 'Revisit earlier topics to strengthen long-term understanding.',
+      detail: 'Earlier topics come back, so understanding does not fade after a month.',
     },
     {
       title: 'Competitive Examination Practice',
       detail:
-        'Introduce examination-style questions and timed assessments where relevant to the enrolled programme.',
+        'Examination-style questions and timed papers where the enrolled programme calls for it.',
     },
     {
       title: 'Targeted Improvement Support',
       detail:
-        'Use evaluation results to guide revision, explain difficult topics, and improve preparation strategies.',
+        'The test result decides the next step — what we revise, what we re-explain, and what we drop.',
     },
   ],
   workflow: ['Learn', 'Practise', 'Evaluate', 'Analyse', 'Improve'],
 } as const;
 
 export const PHILOSOPHY = {
-  heading: 'Beyond Memorisation. Towards Understanding.',
+  heading: 'I would rather explain it twice than let a student memorise it once.',
   intro:
-    'We believe that excellent education develops the ability to think, analyse, question, and solve problems independently.',
+    'These are the rules I hold myself to in every class, whether it is at a student’s home, one-on-one, or around a table with a few others.',
   principles: [
-    'Developing strong conceptual foundations',
-    'Encouraging curiosity and scientific thinking',
-    'Strengthening mathematical and analytical reasoning',
-    'Building confidence through guided practice',
-    'Promoting disciplined study habits',
-    'Helping students recognise and improve their weaknesses',
-    'Preparing students for examinations through structured learning',
-    'Supporting individual academic development',
+    'I explain the reasoning, not just the answer',
+    'I ask students to attempt a question before I show the method',
+    'I correct the misconception, not the symptom',
+    'I keep the group small enough to notice who has drifted',
+    'I test after every chapter so nothing piles up',
+    'I tell a student plainly when they are behind',
+    'I keep the syllabus honest — no topic skipped to save time',
+    'I set practice harder than the exam, so the exam feels familiar',
   ],
   founderMessage:
-    'Education should not be limited to completing textbooks or memorising answers. My goal is to help every student develop the conceptual understanding, confidence, discipline, and problem-solving ability needed to succeed academically. With the right guidance, continuous effort, and high-quality learning resources, students can make meaningful progress towards their ambitions.',
+    'I started teaching because the subject I love was being taught badly. I could not accept that a student who understood the chemistry was still losing marks because the method had never been practised properly. So I built my teaching around one rule: if a student cannot explain the idea back to me in their own words, we have not finished teaching it. That is still how I run a class today — at a student’s home, one-on-one, or around a table with a few others. Bring me a chapter, a doubt, or a rank you are not happy with, and we will start there.',
 } as const;
 
 export const TIMELINE = {
-  heading: 'Growing Together Through Education',
+  heading: 'Three years in, still the same standard.',
   milestones: [
     {
       label: 'First Two Academic Years',
       value: `${METRICS.taughtFirstTwoYears}+`,
       unit: 'Students Taught',
       detail:
-        'Two years of teaching experience, developing academic resources, supporting students, and refining teaching methodologies.',
+        'Two years of teaching in Gandhinagar, building the resource library I teach from and refining what actually works in a classroom.',
     },
     {
       label: 'Current Academic Session — 2026',
       value: `${METRICS.enrolled2026}`,
       unit: 'Students Enrolled',
       detail:
-        'Now entering our third year, we continue our focus on personalised academic guidance, comprehensive study resources, and consistent student improvement.',
+        'My third year, with 21 students currently learning with me across home, one-on-one and group formats.',
     },
     {
       label: 'Our Continuing Commitment',
       value: '3rd',
       unit: 'Teaching Year',
       detail:
-        'Maintain high-quality teaching, regular evaluations, conceptual clarity, and a supportive academic environment.',
+        'The same promise as year one: concepts explained properly, evaluations marked honestly, and a clear plan after every test.',
     },
   ],
 } as const;
@@ -426,35 +425,35 @@ export const ACADEMIC_GOAL_OPTIONS = [
 export const FAQS = [
   {
     q: 'Who teaches at the institute?',
-    a: 'Our institute is guided by an M.Sc. Chemistry graduate from IIT Gandhinagar, with a bachelor’s degree from DSPM’s K. V. Pendharkar College, University of Mumbai, an undergraduate CGPA of 9.95, a postgraduate CGPA of 8.45, and IIT JAM All India Rank 403.',
+    a: 'I do. I am Devendra Dubey — M.Sc. Chemistry from IIT Gandhinagar (CGPA 8.45), a bachelor’s degree from DSPM’s K. V. Pendharkar College, University of Mumbai (CGPA 9.95), and IIT JAM All India Rank 403. Every class here is taught by me.',
   },
   {
     q: 'How many students have been taught?',
-    a: `More than ${METRICS.taughtFirstTwoYears} students were taught in the first two academic years. Another ${METRICS.enrolled2026} students are enrolled in the current 2026 session.`,
+    a: `More than ${METRICS.taughtFirstTwoYears} students in my first two academic years, and ${METRICS.enrolled2026} students are enrolled with me in the 2026 session. That is my third year of teaching.`,
   },
   {
     q: 'Which tuition facilities are available?',
-    a: 'We offer home tuition, individual one-on-one tuition, and group tuition.',
+    a: 'I take three formats: home tuition at your house, one-on-one individual tuition, and group tuition for a handful of students. Tell me what the student needs and I will recommend the one that fits.',
   },
   {
     q: 'Are study materials included?',
-    a: 'Yes. Comprehensive institute-prescribed coaching resources are provided as part of our academic programmes.',
+    a: 'Yes. Notes, worksheets, formula sheets, practice sets and mock assessments are prepared by me and included in the programme — there is nothing extra to buy for the coaching part.',
   },
   {
     q: 'Do students need additional coaching books?',
-    a: 'Our programmes are designed to include the necessary coaching materials, reducing the need for separate third-party preparation packages.',
+    a: 'Not for the programme I prescribe. School-mandated textbooks and exam registration fees are separate, but you do not need a third-party coaching package to follow my classes.',
   },
   {
     q: 'Are tests conducted regularly?',
-    a: 'Yes. Regular evaluations, practice assignments, and performance reviews are part of our teaching methodology.',
+    a: 'After every chapter, and often after a single topic when a concept is tricky. I mark the tests myself and use the result to decide what we revise next — that is the whole point of testing.',
   },
   {
     q: 'Does the institute offer competitive examination preparation?',
-    a: 'Our teaching approach supports competitive examination skills, including conceptual understanding and analytical problem-solving. Specific programme availability should be confirmed during admission enquiries.',
+    a: 'Yes — JEE Main, JEE Advanced and NEET preparation sit inside the class 12 and board programmes. During the enquiry I will tell you honestly whether I think I can help with a specific goal, and I will say so if I cannot.',
   },
   {
     q: 'How can parents contact the institute?',
-    a: `Call ${CONTACT.phoneDisplay} or use the website’s enquiry form.`,
+    a: `Call or WhatsApp ${CONTACT.phoneDisplay}, or send the enquiry form on this page. Either way the details reach me directly — there is no call centre in between.`,
   },
 ] as const;
 

@@ -31,6 +31,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       }
       setResolvedTheme(resolved);
       document.documentElement.classList.toggle('dark', resolved === 'dark');
+
+      // Keep the PWA / browser chrome colour in step with the active theme.
+      const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+      themeColorMeta?.setAttribute('content', resolved === 'dark' ? '#0c0e14' : '#faf9f6');
     };
 
     updateResolvedTheme();

@@ -11,6 +11,8 @@ interface AnimatedCounterProps {
   suffix?: string;
   durationMs?: number;
   className?: string;
+  /** Spoken label for screen readers, e.g. "students qualified NEET". */
+  label?: string;
 }
 
 export const AnimatedCounter: React.FC<AnimatedCounterProps> = ({
@@ -18,6 +20,7 @@ export const AnimatedCounter: React.FC<AnimatedCounterProps> = ({
   suffix = '',
   durationMs = 1400,
   className = '',
+  label,
 }) => {
   const ref = useRef<HTMLSpanElement>(null);
   const started = useRef(false);
@@ -60,10 +63,15 @@ export const AnimatedCounter: React.FC<AnimatedCounterProps> = ({
   }, [value, durationMs]);
 
   return (
-    <span ref={ref} className={className} aria-label={`${value}${suffix}`}>
+    <span ref={ref} className={className}>
+      {/* The animated digits are hidden from assistive tech; a stable text
+          equivalent is exposed instead. */}
       <span aria-hidden="true">
         {display}
         {suffix}
+      </span>
+      <span className="sr-only">
+        {label ? `${value}${suffix} ${label}` : `${value}${suffix}`}
       </span>
     </span>
   );
@@ -126,8 +134,7 @@ export const SectionHeading: React.FC<SectionHeadingProps> = ({
 /* Decorative dot grid                                                 */
 /* ------------------------------------------------------------------ */
 
-export const DotGrid: React.FC<{ className?: string }> = ({ className = '' }) => (
-  <div
+export const DotGrid: React.FC<{ className?: string }> = ({ className = '' }) => (  <div
     aria-hidden="true"
     className={`pointer-events-none absolute inset-0 opacity-[0.35] ${className}`}
     style={{
@@ -160,7 +167,9 @@ const IllustrationDefs: React.FC<{ id: string }> = ({ id }) => (
 const Base = ({ children, className }: { children: React.ReactNode; className?: string }) => (
   <svg
     viewBox="0 0 320 210"
-    role="img"
+    role="presentation"
+    aria-hidden="true"
+    focusable="false"
     className={`h-auto w-full ${className || ''}`}
     fill="none"
     xmlns="http://www.w3.org/2000/svg"

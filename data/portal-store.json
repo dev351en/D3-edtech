@@ -188,6 +188,21 @@
       "monthlyFee": 2500,
       "approved": true,
       "createdAt": "2026-11-10T00:00:00.000Z"
+    },
+    {
+      "id": "stu-demo",
+      "email": "demo.student",
+      "passwordHash": "3154185e41a1120105fd996e77288c14:716dc4d306e5338d55508be6ab58cbbce461a0c2270a4504762129e95d6308237028c022516ad24301c3f2342db2567d5a7944695205f0183e7b45763d38e3c1",
+      "fullName": "Demo Student",
+      "role": "student",
+      "classId": "cls-10",
+      "rollNumber": "DEMO-10-001",
+      "phone": "",
+      "guardianName": "",
+      "guardianPhone": "",
+      "monthlyFee": 0,
+      "approved": true,
+      "createdAt": "2026-11-27T23:00:40.527Z"
     }
   ],
   "materials": [
@@ -1094,45 +1109,5 @@
     }
   ],
   "activeExamSessions": {},
-  "enquiries": [
-    {
-      "id": "enq-ca0f6d3e1466",
-      "studentName": "Test Student",
-      "guardianName": "Test Guardian",
-      "contactNumber": "+91 98765 43210",
-      "studentClass": "Class 10",
-      "subject": "Mathematics",
-      "tuitionType": "individual",
-      "academicGoal": "School Academic Improvement",
-      "message": "Verification enquiry",
-      "status": "new",
-      "createdAt": "2026-11-28T21:30:32.871Z"
-    },
-    {
-      "id": "enq-13b2845eee63",
-      "studentName": "Test Student",
-      "guardianName": "Test Guardian",
-      "contactNumber": "+91 98765 43210",
-      "studentClass": "Class 10",
-      "subject": "Mathematics",
-      "tuitionType": "individual",
-      "academicGoal": "School Academic Improvement",
-      "message": "Verification after updates",
-      "status": "new",
-      "createdAt": "2026-11-28T21:40:24.178Z"
-    },
-    {
-      "id": "enq-e1a0b373f241",
-      "studentName": "Test Student",
-      "guardianName": "Test Guardian",
-      "contactNumber": "+91 98765 43210",
-      "studentClass": "Class 10",
-      "subject": "Mathematics",
-      "tuitionType": "individual",
-      "academicGoal": "School Academic Improvement",
-      "message": "Final verification",
-      "status": "new",
-      "createdAt": "2026-11-28T21:48:34.515Z"
-    }
-  ]
+  "enquiries": []
 }

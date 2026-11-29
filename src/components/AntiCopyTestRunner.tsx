@@ -390,8 +390,8 @@ export const AntiCopyTestRunner: React.FC<AntiCopyTestRunnerProps> = ({
               <div
                 className={`flex size-11 shrink-0 items-center justify-center rounded-xl border ${
                   result.passed
-                    ? 'border-success/24 bg-success/8 text-success-foreground'
-                    : 'border-warning/24 bg-warning/8 text-warning-foreground'
+                    ? 'border-success/24 bg-success/8 text-success'
+                    : 'border-warning/24 bg-warning/8 text-warning'
                 }`}
               >
                 {resolvedReason === 'time_expired' ? (
@@ -490,9 +490,9 @@ export const AntiCopyTestRunner: React.FC<AntiCopyTestRunnerProps> = ({
 
   const timerBadgeClasses =
     timerPhase === 'expired' || timerPhase === 'critical'
-      ? 'border-destructive/40 bg-destructive/10 text-destructive-foreground'
+      ? 'border-destructive/40 bg-destructive/10 text-destructive'
       : timerPhase === 'warning'
-        ? 'border-warning/40 bg-warning/12 text-warning-foreground'
+        ? 'border-warning/40 bg-warning/12 text-warning'
         : 'bg-muted/60 text-foreground';
 
   const progressBarColor =
@@ -560,7 +560,7 @@ export const AntiCopyTestRunner: React.FC<AntiCopyTestRunnerProps> = ({
           <div
             className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 font-mono text-xs font-semibold tabular-nums ${
               violations > 0
-                ? 'border-warning/32 bg-warning/10 text-warning-foreground'
+                ? 'border-warning/32 bg-warning/10 text-warning'
                 : 'bg-muted/60 text-muted-foreground'
             }`}
           >
@@ -771,7 +771,7 @@ export const AntiCopyTestRunner: React.FC<AntiCopyTestRunnerProps> = ({
                         isCurrent
                           ? 'border-primary bg-primary text-primary-foreground'
                           : isAnswered
-                            ? 'border-info/36 bg-info/8 text-info-foreground'
+                            ? 'border-info/36 bg-info/8 text-info'
                             : 'bg-muted/50 text-muted-foreground hover:bg-accent'
                       }`}
                     >

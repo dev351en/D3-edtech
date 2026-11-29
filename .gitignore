@@ -6,3 +6,7 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Raw upstream clones used by the skill installer. The individual skills are
+# vendored under .agents/skills/<name>/ and pinned in skills-lock.json.
+.agents/skills/emilkowalski-skills/

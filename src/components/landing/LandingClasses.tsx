@@ -5,15 +5,16 @@ import { ClassShieldCrest } from '../AcademyIllustrations';
 import { SectionHeading } from './LandingPrimitives';
 
 /**
- * Classes — clean 4-card grid, one screen.
- * Colored accent cards with shield badges, no external images.
+ * Classes — a clean card grid, one screen.
+ * Blue-dominant accent tints with shield crests, no external images.
  */
 export const LandingClasses: React.FC = () => {
-  const classTheme: Record<number, { bg: string; border: string; icon: string }> = {
-    2: { bg: 'bg-emerald-500/10', border: 'border-emerald-500/20', icon: '🌱' },
-    7: { bg: 'bg-sky-500/10', border: 'border-sky-500/20', icon: '📐' },
-    10: { bg: 'bg-amber-500/10', border: 'border-amber-500/20', icon: '📚' },
-    12: { bg: 'bg-indigo-500/10', border: 'border-indigo-500/20', icon: '⚛️' },
+  // Blue stays dominant: each crest gets a different depth of the brand tint.
+  const classTheme: Record<number, { bg: string; border: string }> = {
+    2: { bg: 'bg-primary/6', border: 'border-primary/15' },
+    7: { bg: 'bg-primary/9', border: 'border-primary/20' },
+    10: { bg: 'bg-primary/12', border: 'border-primary/25' },
+    12: { bg: 'bg-primary/16', border: 'border-primary/30' },
   };
 
   return (
@@ -24,12 +25,12 @@ export const LandingClasses: React.FC = () => {
     >
       <div className="mx-auto max-w-[1200px] px-5 sm:px-8 lg:px-12">
         <SectionHeading
-          eyebrow="Our programmes"
-          title="Structured courses for school and competitive preparation"
-          description="Every programme combines concept-first teaching with curated resources and regular evaluation."
+          eyebrow="The classes I teach"
+          title="School preparation and competitive exams, in the classes I actually run"
+          description="I keep every programme on the same three rails: the concept explained properly, the resources prepared by me, and a test after each chapter."
         />
 
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {COURSE_CATALOGUE.map((course) => {
             const theme = classTheme[course.grade];
             return (
@@ -41,7 +42,7 @@ export const LandingClasses: React.FC = () => {
               >
                 <figure className="relative aspect-[4/3] overflow-hidden">
                   <div
-                    className={`h-full w-full flex items-center justify-center ${theme.bg} ${theme.border}`}
+                    className={`flex h-full w-full items-center justify-center ${theme.bg} ${theme.border}`}
                     aria-hidden="true"
                   >
                     <ClassShieldCrest

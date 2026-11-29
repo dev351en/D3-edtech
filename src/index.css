@@ -1,3 +1,13 @@
+/* ────────────────────────────────────────────────────────────── */
+/* Cascade layer order                                            */
+/* Ant Design injects its runtime CSS unlayered, which outranks   */
+/* every named layer — including Tailwind's utilities. Wrapping   */
+/* Ant's styles in `@layer antd` and declaring the order below     */
+/* keeps the library below Tailwind so utility classes win.        */
+/* The statement must stay above the imports to fix the order.     */
+/* ────────────────────────────────────────────────────────────── */
+@layer theme, base, antd, components, utilities;
+
 @import "tailwindcss";
 @import "tw-animate-css";
 
@@ -81,7 +91,7 @@
   --destructive: #b91c1c;
   --destructive-foreground: #fef2f2;
 
-  --success: #15803d;
+  --success: #166534;
   --success-foreground: #dcfce7;
 
   --warning: #b45309;
@@ -102,6 +112,20 @@
   --sidebar-accent-foreground: #1e3a5f;
   --sidebar-border: #e8e4dc;
   --sidebar-ring: #1e3a5f;
+
+  /* Deep brand blue — dark surfaces that sit outside the light/dark pair */
+  --brand-deep: #071a36;
+  --brand-deep-2: #0a2347;
+  /* WhatsApp brand green, readable on the deep blue footer */
+  --brand-whatsapp: #25d366;
+
+  /* ── Motion tokens ─────────────────────────────────────────────── */
+  /* One easing personality for every transition in the product.      */
+  --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-snappy: cubic-bezier(0.2, 0.6, 0.3, 1);
+  --dur-fast: 150ms;
+  --dur-enter: 500ms;
+  --dur-enter-slow: 700ms;
 }
 
 /* ────────────────────────────────────────────────────────────── */
@@ -118,9 +142,9 @@
   --popover: #13161e;
   --popover-foreground: #f0efe8;
 
-  --primary: #3b82f6;
+  --primary: #60a5fa;
   --primary-foreground: #0c0e14;
-  --primary-hover: #2563eb;
+  --primary-hover: #3b82f6;
   --primary-light: #1e2a3e;
 
   --secondary: #1a1e28;
@@ -141,21 +165,33 @@
   --warning: #f59e0b;
   --warning-foreground: #0c0e14;
 
-  --info: #3b82f6;
+  --info: #60a5fa;
   --info-foreground: #dbeafe;
 
   --border: #2a2e3a;
   --input: #2a2e3a;
-  --ring: #3b82f6;
+  --ring: #60a5fa;
 
   --sidebar: #13161e;
   --sidebar-foreground: #f0efe8;
-  --sidebar-primary: #3b82f6;
+  --sidebar-primary: #60a5fa;
   --sidebar-primary-foreground: #0c0e14;
   --sidebar-accent: #1e2a3e;
-  --sidebar-accent-foreground: #3b82f6;
+  --sidebar-accent-foreground: #60a5fa;
   --sidebar-border: #2a2e3a;
-  --sidebar-ring: #3b82f6;
+  --sidebar-ring: #60a5fa;
+
+  /* Dark surfaces use the same deep brand blue as light mode. */
+  --brand-deep: #071a36;
+  --brand-deep-2: #0a2347;
+  --brand-whatsapp: #25d366;
+
+  /* Motion tokens are shared across themes. */
+  --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-snappy: cubic-bezier(0.2, 0.6, 0.3, 1);
+  --dur-fast: 150ms;
+  --dur-enter: 500ms;
+  --dur-enter-slow: 700ms;
 }
 
 @layer base {
@@ -176,22 +212,6 @@
     @apply bg-background text-foreground antialiased;
     margin: 0;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-  }
-
-  @font-face {
-    font-family: 'Fraunces';
-    src: url('https://fonts.gstatic.com/s/fraunces/v23/LDItaoyNOAY6Uewc665JcIzCKsKc.woff2') format('woff2');
-    font-weight: 400 900;
-    font-display: swap;
-    font-style: normal;
-  }
-
-  @font-face {
-    font-family: 'DM Sans';
-    src: url('https://fonts.gstatic.com/s/dmsans/v18/rP2Hp2ywxg089UriCZOIHT8.woff2') format('woff2');
-    font-weight: 400 700;
-    font-display: swap;
-    font-style: normal;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -215,7 +235,7 @@
   a {
     color: var(--primary);
     text-decoration: none;
-    transition: color 0.15s ease;
+    transition: color var(--dur-fast) var(--ease-smooth);
   }
 
   a:hover {
@@ -250,7 +270,7 @@
   border-radius: var(--radius);
   font-weight: 600;
   z-index: 9999;
-  transition: top 0.2s ease;
+  transition: top var(--dur-enter) var(--ease-smooth);
 }
 .skip-link:focus {
   top: 1rem;
@@ -299,9 +319,9 @@ section {
   to { opacity: 1; transform: scale(1); }
 }
 
-[data-enter="fade-up"] { animation: fade-up 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-[data-enter="fade-in"] { animation: fade-in 0.5s ease-out forwards; }
-[data-enter="scale-in"] { animation: scale-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+[data-enter="fade-up"] { animation: fade-up var(--dur-enter-slow) var(--ease-smooth) forwards; }
+[data-enter="fade-in"] { animation: fade-in var(--dur-enter) var(--ease-smooth) forwards; }
+[data-enter="scale-in"] { animation: scale-in var(--dur-enter) var(--ease-smooth) forwards; }
 
 @media (prefers-reduced-motion: reduce) {
   [data-enter] { animation: none !important; opacity: 1 !important; transform: none !important; }
@@ -314,6 +334,23 @@ section {
 .anticon svg {
   display: inline-block;
   vertical-align: middle;
+}
+
+/* ────────────────────────────────────────────────────────────── */
+/* Ant Design solid brand surfaces                                */
+/* ────────────────────────────────────────────────────────────── */
+/* Ant derives its dark-mode primary to a light blue, so the label  */
+/* on a solid brand button has to be the dark brand foreground      */
+/* instead of Ant's default white — otherwise it fails AA at 3.3:1.  */
+.dark .d3v-antd {
+  --ant-color-text-light-solid: var(--primary-foreground);
+}
+
+/* Button component tokens are resolved to literal colours at build  */
+/* time, so they need the same treatment as the global alias token.  */
+.dark .d3v-antd.ant-btn {
+  --ant-button-primary-color: var(--primary-foreground);
+  --ant-button-danger-color: var(--primary-foreground);
 }
 
 /* ────────────────────────────────────────────────────────────── */

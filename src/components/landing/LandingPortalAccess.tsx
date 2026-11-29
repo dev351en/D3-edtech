@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Alert, Button, Card, Divider, Form, Input, Space, Tag, Typography } from 'antd';
+import { Alert, Button, Card, Form, Input, Space, Tag, Typography } from 'antd';
 import {
   ArrowRightOutlined,
   BarChartOutlined,
@@ -11,7 +11,6 @@ import {
   UserOutlined,
 } from '@ant-design/icons';
 import { apiRequest } from '../../lib/api';
-import { formatInr } from '../../lib/portalLogic';
 import type { PortalStatus, UserProfile } from '../../types';
 import { SectionHeading } from './LandingPrimitives';
 
@@ -124,15 +123,15 @@ export const LandingPortalAccess: React.FC<LandingPortalAccessProps> = ({
 
             <Space size="middle" wrap className="text-xs text-muted-foreground">
               <Space size={6}>
-                <CheckCircleOutlined className="text-emerald-500" />
+                <CheckCircleOutlined className="text-success" />
                 <span>Structured batches</span>
               </Space>
               <Space size={6}>
-                <CheckCircleOutlined className="text-emerald-500" />
+                <CheckCircleOutlined className="text-success" />
                 <span>Server-graded timed exams</span>
               </Space>
               <Space size={6}>
-                <CheckCircleOutlined className="text-emerald-500" />
+                <CheckCircleOutlined className="text-success" />
                 <span>Verified UPI receipts</span>
               </Space>
             </Space>
@@ -195,40 +194,41 @@ export const LandingPortalAccess: React.FC<LandingPortalAccessProps> = ({
                 </Button>
               </Form>
 
+              {/*
+                Public preview. The server only ever publishes the non-personal
+                demo account here — no real student's name, class or fees.
+              */}
               {status?.previewStudents && status.previewStudents.length > 0 && (
-                <>
-                  <Divider className="!my-4" />
-                  <div className="flex flex-col gap-2">
-                    <Text type="secondary" className="text-xs">
-                      Quick preview accounts · Password:{' '}
-                      <Text code className="text-xs">
-                        student123
-                      </Text>
+                <div className="flex flex-col gap-2 border-t border-border pt-4">
+                  <Text type="secondary" className="text-xs">
+                    Try the portal with the demo account · Password:{' '}
+                    <Text code className="text-xs">
+                      student123
                     </Text>
-                    <div className="flex flex-col divide-y divide-border overflow-hidden rounded-lg border border-border">
-                      {status.previewStudents.map((stu) => (
-                        <button
-                          key={stu.email}
-                          type="button"
-                          onClick={() => quickFillStudent(stu.email)}
-                          className="flex w-full cursor-pointer items-center justify-between gap-3 bg-card px-3.5 py-2.5 text-left transition-colors hover:bg-muted"
-                        >
-                          <div className="min-w-0">
-                            <Text strong className="block truncate !text-xs text-foreground">
-                              {stu.fullName}
-                            </Text>
-                            <Text type="secondary" className="block truncate text-xs">
-                              {stu.email} · {stu.className}
-                            </Text>
-                          </div>
-                          <Tag color="blue" className="m-0 font-mono">
-                            {formatInr(stu.monthlyFee)}/mo
-                          </Tag>
-                        </button>
-                      ))}
-                    </div>
+                  </Text>
+                  <div className="flex flex-col overflow-hidden rounded-lg border border-border">
+                    {status.previewStudents.map((stu) => (
+                      <button
+                        key={stu.email}
+                        type="button"
+                        onClick={() => quickFillStudent(stu.email)}
+                        className="flex w-full cursor-pointer items-center justify-between gap-3 bg-card px-3.5 py-2.5 text-left transition-colors duration-[var(--dur-fast)] ease-[var(--ease-smooth)] hover:bg-muted"
+                      >
+                        <div className="min-w-0">
+                          <Text strong className="block truncate !text-xs text-foreground">
+                            {stu.fullName}
+                          </Text>
+                          <Text type="secondary" className="block truncate text-xs">
+                            {stu.email} · {stu.className}
+                          </Text>
+                        </div>
+                        <Tag color="blue" className="m-0 font-mono">
+                          Demo
+                        </Tag>
+                      </button>
+                    ))}
                   </div>
-                </>
+                </div>
               )}
             </div>
           </Card>
