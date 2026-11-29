@@ -77,31 +77,11 @@ export const AnimatedCounter: React.FC<AnimatedCounterProps> = ({
 };
 
 /* ------------------------------------------------------------------ */
-/* Eyebrow — small-caps label with a rule, used above every heading     */
-/* ------------------------------------------------------------------ */
-
-export const Eyebrow: React.FC<{
-  children: React.ReactNode;
-  align?: 'left' | 'center';
-  className?: string;
-}> = ({ children, align = 'left', className = '' }) => (
-  <span
-    className={`inline-flex items-center gap-2.5 text-[10.5px] font-semibold uppercase leading-none tracking-[0.18em] text-primary ${
-      align === 'center' ? 'justify-center' : ''
-    } ${className}`}
-  >
-    <span aria-hidden="true" className="h-px w-5 shrink-0 bg-primary/45" />
-    {children}
-  </span>
-);
-
-/* ------------------------------------------------------------------ */
-/* Section heading                                                     */
+/* Section heading (no eyebrow by default — clean headings)           */
 /* ------------------------------------------------------------------ */
 
 interface SectionHeadingProps {
   id?: string;
-  eyebrow?: string;
   title: React.ReactNode;
   description?: React.ReactNode;
   align?: 'left' | 'center';
@@ -110,7 +90,6 @@ interface SectionHeadingProps {
 
 export const SectionHeading: React.FC<SectionHeadingProps> = ({
   id,
-  eyebrow,
   title,
   description,
   align = 'left',
@@ -121,7 +100,6 @@ export const SectionHeading: React.FC<SectionHeadingProps> = ({
     <div
       className={`flex flex-col gap-3.5 ${centered ? 'items-center text-center' : 'items-start'} ${className}`}
     >
-      {eyebrow && <Eyebrow align={align}>{eyebrow}</Eyebrow>}
       <h2
         id={id}
         className="max-w-[34ch] font-heading text-[27px] font-bold leading-[1.12] tracking-[-0.022em] text-foreground sm:text-[34px] lg:text-[38px]"
@@ -145,7 +123,8 @@ export const SectionHeading: React.FC<SectionHeadingProps> = ({
 /* Decorative dot grid                                                 */
 /* ------------------------------------------------------------------ */
 
-export const DotGrid: React.FC<{ className?: string }> = ({ className = '' }) => (  <div
+export const DotGrid: React.FC<{ className?: string }> = ({ className = '' }) => (
+  <div
     aria-hidden="true"
     className={`pointer-events-none absolute inset-0 opacity-[0.35] ${className}`}
     style={{

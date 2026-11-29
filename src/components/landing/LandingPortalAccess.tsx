@@ -88,7 +88,6 @@ export const LandingPortalAccess: React.FC<LandingPortalAccessProps> = ({
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:items-start lg:gap-12">
           <div className="flex flex-col gap-6">
             <SectionHeading
-              eyebrow="Student & administrator portal"
               title="Already enrolled? Step into your workspace"
               description="Every learner receives a secure portal with the curriculum library, proctored assessments, performance analytics, and a verified UPI fee ledger."
             />

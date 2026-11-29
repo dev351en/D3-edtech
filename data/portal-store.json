@@ -347,6 +347,42 @@
   ],
   "documentViews": [
     {
+      "id": "view-1d57718ac5c6",
+      "documentId": "mat-3",
+      "studentId": "stu-demo",
+      "studentName": "Demo Student",
+      "studentEmail": "demo.student",
+      "viewedAt": "2026-11-29T15:48:49.025Z",
+      "downloaded": false
+    },
+    {
+      "id": "view-067fa4231b7e",
+      "documentId": "mat-1",
+      "studentId": "stu-demo",
+      "studentName": "Demo Student",
+      "studentEmail": "demo.student",
+      "viewedAt": "2026-11-29T15:48:42.775Z",
+      "downloaded": false
+    },
+    {
+      "id": "view-e9b75c1aa298",
+      "documentId": "mat-2",
+      "studentId": "stu-demo",
+      "studentName": "Demo Student",
+      "studentEmail": "demo.student",
+      "viewedAt": "2026-11-29T15:48:36.387Z",
+      "downloaded": false
+    },
+    {
+      "id": "view-3516994d4550",
+      "documentId": "mat-1",
+      "studentId": "stu-demo",
+      "studentName": "Demo Student",
+      "studentEmail": "demo.student",
+      "viewedAt": "2026-11-29T15:42:49.086Z",
+      "downloaded": false
+    },
+    {
       "id": "view-e786fac51e1e",
       "documentId": "mat-1",
       "studentId": "stu-aarav",

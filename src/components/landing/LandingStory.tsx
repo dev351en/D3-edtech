@@ -101,7 +101,6 @@ export const LandingEducator: React.FC = () => {
     <section id="educator" className="bg-background py-16 sm:py-20 lg:py-24">
       <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-12">
         <SectionHeading
-          eyebrow="Meet your educator"
           title="Devendra Dubey — M.Sc. Chemistry, IIT Gandhinagar"
           description={EDUCATOR.intro}
         />
@@ -239,7 +238,6 @@ export const LandingPhilosophy: React.FC = () => (
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:items-start lg:gap-14">
         <div className="flex flex-col gap-7">
           <SectionHeading
-            eyebrow="Teaching philosophy"
             title={PHILOSOPHY.heading}
             description={PHILOSOPHY.intro}
           />
@@ -291,7 +289,6 @@ export const LandingTimeline: React.FC = () => (
   <section id="journey" className="bg-background py-16 sm:py-20 lg:py-24">
     <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-12">
       <SectionHeading
-        eyebrow="Our third year · 2026"
         title={TIMELINE.heading}
         description="The students I have taught so far, the cohort I am teaching right now, and the standard I am holding to in year three."
         align="center"

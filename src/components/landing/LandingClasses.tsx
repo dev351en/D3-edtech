@@ -14,11 +14,19 @@ import { SectionHeading } from './LandingPrimitives';
  * "Enquire about this class" can preselect it instead of dropping the reader
  * into an empty dropdown.
  */
+
+// Images from Unsplash for each class level
+const CLASS_IMAGES = {
+  1: 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=400&h=250&fit=crop&auto=format', // Primary school
+  6: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=400&h=250&fit=crop&auto=format', // Middle school
+  9: 'https://images.unsplash.com/photo-1509062522246-3755977927d7?w=400&h=250&fit=crop&auto=format', // High school
+  11: 'https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?w=400&h=250&fit=crop&auto=format', // Senior secondary
+} as const;
+
 export const LandingClasses: React.FC = () => (
   <section id="classes" className="bg-muted/40 py-16 sm:py-20 lg:py-24" data-enter="fade-up">
     <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-12">
       <SectionHeading
-        eyebrow="The classes I teach"
         title="School preparation and competitive exams, in the classes I actually run"
         description="Every programme runs on the same three rails: the concept explained properly, the resources prepared by me, and a test after each chapter."
       />
@@ -31,13 +39,25 @@ export const LandingClasses: React.FC = () => (
             data-enter="fade-up"
             style={{ animationDelay: `${index * 70}ms` }}
           >
-            <div className="flex items-center justify-center border-b border-border/70 bg-primary/6 px-4 py-7">
-              <ClassShieldCrest
-                classNumber={course.grade}
-                classLabel={course.name}
-                size="lg"
-                className="drop-shadow-md"
+            <div className="relative aspect-[16/10] overflow-hidden">
+              <img
+                src={CLASS_IMAGES[course.grade as keyof typeof CLASS_IMAGES]}
+                alt={`${course.name} students learning`}
+                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                loading="lazy"
               />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
+              <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between">
+                <ClassShieldCrest
+                  classNumber={course.grade}
+                  classLabel={course.name}
+                  size="lg"
+                  className="drop-shadow-md"
+                />
+                <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/90 bg-black/40 backdrop-blur-sm px-2 py-1 rounded">
+                  {course.track}
+                </span>
+              </div>
             </div>
 
             <div className="flex flex-1 flex-col gap-3 p-5">
@@ -45,9 +65,6 @@ export const LandingClasses: React.FC = () => (
                 <h3 className="m-0 font-heading text-[17px] font-bold leading-tight tracking-[-0.015em] text-foreground">
                   {course.name}
                 </h3>
-                <p className="m-0 mt-1 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-primary">
-                  {course.track}
-                </p>
               </div>
 
               <p className="m-0 text-[13px] leading-relaxed text-muted-foreground">

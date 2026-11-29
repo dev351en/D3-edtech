@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import type { PortalStatus, UserProfile } from '../types';
 import { installInPageNavigation } from '../lib/inPageNav';
 import { LandingHeader } from './landing/LandingHeader';
@@ -9,6 +9,7 @@ import { LandingHowWeTeach, LandingResults, LandingWhatYouGet } from './landing/
 import { LandingAdmissions, LandingFaq } from './landing/LandingAdmissions';
 import { LandingPortalAccess } from './landing/LandingPortalAccess';
 import { LandingFooter } from './landing/LandingFooter';
+import { SignIn } from './SignIn';
 
 interface AuthScreenProps {
   status: PortalStatus | null;
@@ -28,12 +29,34 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   onAuthenticated,
   onRefreshStatus,
 }) => {
-  /*
-   * One delegated handler for every same-page anchor. It closes any overlay
-   * first, then scrolls and moves focus — the fix for the mobile sheet links
-   * that used to set the hash without moving the page.
-   */
+  const [showSignIn, setShowSignIn] = useState(false);
+
+  // Handle hash-based routing for signin page
+  useEffect(() => {
+    const checkHash = () => {
+      setShowSignIn(window.location.hash === '#signin');
+    };
+    checkHash();
+    window.addEventListener('hashchange', checkHash);
+    return () => window.removeEventListener('hashchange', checkHash);
+  }, []);
+
+  // Single delegated handler for every same-page anchor.
   useEffect(() => installInPageNavigation(), []);
+
+  const handleBackToHome = () => {
+    window.location.hash = '';
+    setShowSignIn(false);
+  };
+
+  if (showSignIn) {
+    return (
+      <SignIn
+        onAuthenticated={onAuthenticated}
+        onBackToHome={handleBackToHome}
+      />
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background text-foreground">

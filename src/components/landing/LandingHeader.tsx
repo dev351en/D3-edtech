@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowRight, ArrowUpRight, Menu as MenuIcon, Phone, X } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Menu as MenuIcon, Phone, X, LogIn } from 'lucide-react';
 import { BRAND, CONTACT, NAV_LINKS, type NavLink } from '../../lib/instituteContent';
 import { CLOSE_OVERLAYS_EVENT } from '../../lib/inPageNav';
 import { ThemeToggle } from '../ui/theme-toggle';
@@ -20,7 +20,6 @@ const SECTION_IDS = [
   'philosophy',
   'journey',
   'admissions',
-  'portal-access',
   'faq',
 ];
 
@@ -190,7 +189,7 @@ export const LandingHeader: React.FC = () => {
             </span>
           </nav>
 
-          <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
+          <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
             <a
               href={CONTACT.telHref}
               aria-label={`Call ${CONTACT.phoneDisplay}`}
@@ -203,9 +202,10 @@ export const LandingHeader: React.FC = () => {
             <ThemeToggle />
 
             <a
-              href="#portal-access"
-              className="pressable hidden rounded-lg px-3 py-2 text-[13px] font-semibold text-foreground hover:bg-muted lg:inline-flex"
+              href="/signin"
+              className="pressable hidden items-center gap-1.5 rounded-lg px-3 py-2 text-[13px] font-semibold text-foreground hover:bg-muted lg:inline-flex"
             >
+              <LogIn className="size-3.5" aria-hidden="true" />
               Sign In
             </a>
 
@@ -305,11 +305,12 @@ export const LandingHeader: React.FC = () => {
               </a>
               <div className="grid grid-cols-2 gap-2.5">
                 <a
-                  href="#portal-access"
+                  href="/signin"
                   onClick={closeMenu}
                   className="pressable flex min-h-12 items-center justify-center rounded-xl border border-border bg-card px-4 py-3 text-[14px] font-semibold text-foreground"
                 >
-                  Portal sign in
+                  <LogIn className="size-4 mr-2" aria-hidden="true" />
+                  Sign In
                 </a>
                 <a
                   href={CONTACT.telHref}

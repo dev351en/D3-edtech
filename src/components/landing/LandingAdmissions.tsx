@@ -132,7 +132,6 @@ export const LandingAdmissions: React.FC = () => {
     <section id="admissions" className="bg-background py-16 sm:py-20 lg:py-24">
       <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-12">
         <SectionHeading
-          eyebrow="Admissions & enquiry"
           title="Tell me what the student needs"
           description="Home tuition, one-on-one mentorship or a small group — five details are enough to start, and I will call you back to agree the rest."
         />
@@ -445,7 +444,6 @@ export const LandingFaq: React.FC = () => {
     <section id="faq" className="bg-muted/40 py-16 sm:py-20 lg:py-24">
       <div className="mx-auto w-full max-w-[880px] px-5 sm:px-8">
         <SectionHeading
-          eyebrow="Frequently asked questions"
           title="Answers for parents and students"
           description="Everything worth knowing before you send an enquiry. If your question is not here, call me directly."
           align="center"

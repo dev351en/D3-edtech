@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, CheckCircle2 } from 'lucide-react';
+import { ArrowRight, CheckCircle2, BookOpen, FlaskConical, Users, Home, User, Award } from 'lucide-react';
 import {
   FACILITIES,
   ACHIEVEMENTS,
@@ -22,71 +22,77 @@ export const LandingHowWeTeach: React.FC = () => (
   <section id="how-we-teach" className="bg-background py-16 sm:py-20 lg:py-24" data-enter="fade-up">
     <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-12">
       <SectionHeading
-        eyebrow="How we teach"
         title="Three ways to learn with me. The same standard in each."
         description="Pick the format that fits the student. Every option comes with the same assessments, the same honest feedback, and the same progress tracking."
       />
 
       <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {FACILITIES.map((facility, index) => (
-          <article
-            key={facility.id}
-            className="lift group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm hover:border-primary/30"
-            data-enter="fade-up"
-            style={{ animationDelay: `${index * 70}ms` }}
-          >
-            <div className="border-b border-border/70 bg-muted/40 p-3">
-              <div className="aspect-[4/3]">
-                <FacilityIllustration variant={facility.id} className="h-full w-full" />
-              </div>
-            </div>
-
-            <div className="flex flex-1 flex-col gap-4 p-5">
-              <div>
-                <h3 className="m-0 font-heading text-[17px] font-bold leading-tight tracking-[-0.015em] text-foreground">
-                  {facility.title}
-                </h3>
-                <p className="m-0 mt-1 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-primary">
-                  {facility.subtitle}
-                </p>
+        {FACILITIES.map((facility, index) => {
+          const FacilityIcon = facility.id === 'home' ? Home : facility.id === 'individual' ? User : Users;
+          return (
+            <article
+              key={facility.id}
+              className="lift group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm hover:border-primary/30"
+              data-enter="fade-up"
+              style={{ animationDelay: `${index * 70}ms` }}
+            >
+              <div className="relative aspect-[4/3] overflow-hidden">
+                <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-primary/10" />
+                <FacilityIllustration variant={facility.id} className="h-full w-full relative z-10" />
+                <div className="absolute top-3 left-3 flex items-center justify-center">
+                  <span className="flex size-10 items-center justify-center rounded-xl bg-white/90 dark:bg-[#071a36]/90 backdrop-blur-sm shadow-sm">
+                    <FacilityIcon className="size-5 text-primary" aria-hidden="true" />
+                  </span>
+                </div>
               </div>
 
-              <p className="m-0 text-[13.5px] leading-relaxed text-muted-foreground">
-                {facility.description}
-              </p>
+              <div className="flex flex-1 flex-col gap-4 p-5">
+                <div>
+                  <h3 className="m-0 font-heading text-[17px] font-bold leading-tight tracking-[-0.015em] text-foreground">
+                    {facility.title}
+                  </h3>
+                  <p className="m-0 mt-1 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-primary">
+                    {facility.subtitle}
+                  </p>
+                </div>
 
-              <ul className="m-0 flex list-none flex-col gap-2 p-0" role="list">
-                {facility.features.slice(0, 4).map((feature) => (
-                  <li
-                    key={feature}
-                    className="flex items-start gap-2 text-[13px] leading-snug text-foreground/80"
-                  >
-                    <CheckCircle2
-                      className="mt-0.5 size-4 shrink-0 text-success"
-                      aria-hidden="true"
-                    />
-                    {feature}
-                  </li>
-                ))}
-              </ul>
-
-              {facility.note && (
-                <p className="m-0 rounded-lg bg-muted/60 px-3 py-2 text-[11.5px] leading-relaxed text-muted-foreground">
-                  {facility.note}
+                <p className="m-0 text-[13.5px] leading-relaxed text-muted-foreground">
+                  {facility.description}
                 </p>
-              )}
 
-              <a
-                href="#admissions"
-                onClick={() => requestEnquiryPrefill({ tuitionType: facility.id })}
-                className="pressable mt-auto inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-[13.5px] font-semibold text-primary-foreground hover:bg-[var(--primary-hover)]"
-              >
-                Enquire about {facility.title.toLowerCase()}
-                <ArrowRight className="size-4" aria-hidden="true" />
-              </a>
-            </div>
-          </article>
-        ))}
+                <ul className="m-0 flex list-none flex-col gap-2 p-0" role="list">
+                  {facility.features.slice(0, 4).map((feature) => (
+                    <li
+                      key={feature}
+                      className="flex items-start gap-2 text-[13px] leading-snug text-foreground/80"
+                    >
+                      <CheckCircle2
+                        className="mt-0.5 size-4 shrink-0 text-success"
+                        aria-hidden="true"
+                      />
+                      {feature}
+                    </li>
+                  ))}
+                </ul>
+
+                {facility.note && (
+                  <p className="m-0 rounded-lg bg-muted/60 px-3 py-2 text-[11.5px] leading-relaxed text-muted-foreground">
+                    {facility.note}
+                  </p>
+                )}
+
+                <a
+                  href="#admissions"
+                  onClick={() => requestEnquiryPrefill({ tuitionType: facility.id })}
+                  className="pressable mt-auto inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-[13.5px] font-semibold text-primary-foreground hover:bg-[var(--primary-hover)]"
+                >
+                  Enquire about {facility.title.toLowerCase()}
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </a>
+              </div>
+            </article>
+          );
+        })}
       </div>
 
       {/* Evaluation workflow — one line, five steps, no card grid needed. */}
@@ -132,7 +138,6 @@ export const LandingResults: React.FC = () => (
   <section id="results" className="bg-muted/40 py-16 sm:py-20 lg:py-24" data-enter="fade-up">
     <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-12">
       <SectionHeading
-        eyebrow="Student results"
         title="Results from the students I have taught"
         description="Historical outcomes from the last two academic years. They describe what happened to these students — they are not a promise about what will happen to yours."
       />
@@ -187,7 +192,6 @@ export const LandingWhatYouGet: React.FC = () => (
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:items-start lg:gap-14">
         <div className="flex flex-col gap-5">
           <SectionHeading
-            eyebrow="What you get"
             title={STUDY_MATERIALS.heading}
             description={STUDY_MATERIALS.intro}
           />

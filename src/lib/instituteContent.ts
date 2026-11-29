@@ -22,18 +22,18 @@ export const CONTACT = {
 export const BRAND = {
   name: 'D3V3NDRA Classes',
   legalName: 'D3V3NDRA Edtech Solutions',
-  tagline: 'Learn · Practice · Grow',
+  tagline: 'Learn from an IITian',
   logoSrc: '/assets/aistudio/image_b4e16012.png',
   founderName: 'Devendra Dubey',
   location: 'Gandhinagar, Gujarat',
 } as const;
 
 export const HERO = {
-  eyebrow: 'Admissions open · 2026 session',
+  eyebrow: '',
   /** Short enough to hold two or three lines at display size. */
-  title: 'Chemistry, Physics and Maths coaching in Gandhinagar.',
+  title: 'Learn from an IITian',
   lead:
-    "I'm Devendra Dubey. I teach at a student's home, one-on-one, and in small groups — and I hold an M.Sc. in Chemistry from IIT Gandhinagar.",
+    'I teach for all classes from 1–12th, NEET, JEE, Olympiads in subjects: Maths, Science, Social Sciences.',
   support:
     'Every chapter ends in an assessment, and every assessment ends in a plan for what we do next.',
   primaryAction: 'Start an admission enquiry',
@@ -105,14 +105,14 @@ export const STATS = [
     value: METRICS.jeeAdvancedQualified,
     suffix: '',
     label: 'JEE Advanced Qualified',
-    detail: 'One of India’s toughest exams',
+    detail: 'One of India\'s toughest exams',
   },
   {
     key: 'jam',
     value: METRICS.iitJamRank,
     suffix: '',
     label: 'IIT JAM All India Rank',
-    detail: 'Educator’s own achievement',
+    detail: 'Educator\'s own achievement',
   },
 ] as const;
 
@@ -131,36 +131,36 @@ export interface CourseClass {
 /** Mirrors the verified course catalogue used by the portal. */
 export const COURSE_CATALOGUE: CourseClass[] = [
   {
-    grade: 2,
-    name: 'Class 2',
-    track: 'Early foundations',
+    grade: 1,
+    name: 'Classes 1–5',
+    track: 'Primary foundations',
     formValue: 'Class 2',
-    focus: 'Number sense, reading confidence and the habit of asking why.',
-    subjects: ['Maths'],
+    focus: 'Number sense, reading confidence, curiosity about the world.',
+    subjects: ['Maths', 'Science', 'English', 'Social Studies'],
   },
   {
-    grade: 7,
-    name: 'Class 7',
+    grade: 6,
+    name: 'Classes 6–8',
     track: 'Middle-school foundations',
     formValue: 'Class 7',
-    focus: 'The year the three sciences start to separate. We keep them connected.',
-    subjects: ['Maths', 'Physics', 'Chemistry'],
+    focus: 'The three sciences start to separate. We keep them connected.',
+    subjects: ['Maths', 'Physics', 'Chemistry', 'Biology', 'Social Sciences'],
   },
   {
-    grade: 10,
-    name: 'Class 10',
+    grade: 9,
+    name: 'Classes 9–10',
     track: 'Board foundation',
     formValue: 'Class 10',
     focus: 'Board examination readiness, built on understanding rather than recall.',
-    subjects: ['Mathematics', 'Science', 'English'],
+    subjects: ['Mathematics', 'Science', 'English', 'Social Sciences'],
   },
   {
-    grade: 12,
-    name: 'Class 12 Science',
+    grade: 11,
+    name: 'Classes 11–12',
     track: 'Boards + JEE / NEET',
     formValue: 'Class 12 Science',
     focus: 'Boards and competitive preparation taught as one programme, not two.',
-    subjects: ['Physics', 'Calculus & Algebra', 'Chemistry'],
+    subjects: ['Physics', 'Calculus & Algebra', 'Chemistry', 'Biology'],
   },
 ];
 
@@ -176,7 +176,7 @@ export interface EducatorQualification {
 export const EDUCATOR = {
   heading: 'Meet Your Educator',
   intro:
-    'I am Devendra Dubey. I hold an M.Sc. in Chemistry from IIT Gandhinagar and an undergraduate degree from DSPM’s K. V. Pendharkar College, University of Mumbai. I teach by explaining the reasoning first, then checking whether it actually stuck.',
+    'I am Devendra Dubey. I hold an M.Sc. in Chemistry from IIT Gandhinagar and an undergraduate degree from DSPM\'s K. V. Pendharkar College, University of Mumbai. I teach by explaining the reasoning first, then checking whether it actually stuck.',
   qualifications: [
     {
       title: 'Master of Science in Chemistry',
@@ -230,24 +230,24 @@ export const FACILITIES: Facility[] = [
   {
     id: 'home',
     title: 'Home Tuition',
-    subtitle: 'I teach at the student’s home',
+    subtitle: 'I teach at the student\'s home',
     description:
       'I come to your house and teach the student there, without a commute, a classroom, or a group to keep up with. It suits younger students and anyone who learns better in a familiar room.',
     features: [
-      'Teaching at the student’s home',
+      'Teaching at the student\'s home',
       'Concept-based explanations',
       'Guided problem-solving',
       'Regular evaluations',
       'Comprehensive study resources',
       'Progress monitoring',
-      'Academic support based on the student’s requirements',
+      'Academic support based on the student\'s requirements',
     ],
     note: 'Availability depends on location, schedule, and programme arrangements.',
   },
   {
     id: 'individual',
     title: 'Individual Tuition',
-    subtitle: 'One-on-one, at the student’s pace',
+    subtitle: 'One-on-one, at the student\'s pace',
     description:
       'Just the student and me. I can slow down on the part that is not landing, spend extra time on the chapter that is blocking progress, and change the plan the moment the assessment says I should.',
     features: [
@@ -307,7 +307,7 @@ export const ACHIEVEMENTS = [
     title: 'Students Qualified JEE Advanced',
     exam: 'JEE Advanced',
     description:
-      'Qualified one of India’s most competitive engineering entrance examinations while studying with the institute.',
+      'Qualified one of India\'s most competitive engineering entrance examinations while studying with the institute.',
     accent: 'from-primary/18 to-primary/4',
     icon: 'iit' as const,
   },
@@ -382,7 +382,7 @@ export const EVALUATION = {
 export const PHILOSOPHY = {
   heading: 'I would rather explain it twice than let a student memorise it once.',
   intro:
-    'These are the rules I hold myself to in every class, whether it is at a student’s home, one-on-one, or around a table with a few others.',
+    'These are the rules I hold myself to in every class, whether it is at a student\'s home, one-on-one, or around a table with a few others.',
   principles: [
     'I explain the reasoning, not just the answer',
     'I ask students to attempt a question before I show the method',
@@ -394,7 +394,7 @@ export const PHILOSOPHY = {
     'I set practice harder than the exam, so the exam feels familiar',
   ],
   founderMessage:
-    'I started teaching because the subject I love was being taught badly. I could not accept that a student who understood the chemistry was still losing marks because the method had never been practised properly. So I built my teaching around one rule: if a student cannot explain the idea back to me in their own words, we have not finished teaching it. That is still how I run a class today — at a student’s home, one-on-one, or around a table with a few others. Bring me a chapter, a doubt, or a rank you are not happy with, and we will start there.',
+    'I started teaching because the subject I love was being taught badly. I could not accept that a student who understood the chemistry was still losing marks because the method had never been practised properly. So I built my teaching around one rule: if a student cannot explain the idea back to me in their own words, we have not finished teaching it. That is still how I run a class today — at a student\'s home, one-on-one, or around a table with a few others. Bring me a chapter, a doubt, or a rank you are not happy with, and we will start there.',
 } as const;
 
 export const TIMELINE = {
@@ -425,9 +425,17 @@ export const TIMELINE = {
 } as const;
 
 export const CLASS_OPTIONS = [
+  'Class 1',
   'Class 2',
+  'Class 3',
+  'Class 4',
+  'Class 5',
+  'Class 6',
   'Class 7',
+  'Class 8',
+  'Class 9',
   'Class 10',
+  'Class 11',
   'Class 12 Science',
   'Other / Not sure',
 ] as const;
@@ -436,8 +444,10 @@ export const SUBJECT_OPTIONS = [
   'Mathematics',
   'Science',
   'English',
+  'Social Sciences',
   'Physics',
   'Chemistry',
+  'Biology',
   'Calculus & Algebra',
   'Multiple subjects',
 ] as const;
@@ -453,6 +463,7 @@ export const ACADEMIC_GOAL_OPTIONS = [
   'JEE Main Preparation',
   'JEE Advanced Preparation',
   'NEET Preparation',
+  'Olympiad Preparation',
   'General Academic Support',
   'Other',
 ] as const;
@@ -460,7 +471,7 @@ export const ACADEMIC_GOAL_OPTIONS = [
 export const FAQS = [
   {
     q: 'Who teaches at the institute?',
-    a: 'I do. I am Devendra Dubey — M.Sc. Chemistry from IIT Gandhinagar (CGPA 8.45), a bachelor’s degree from DSPM’s K. V. Pendharkar College, University of Mumbai (CGPA 9.95), and IIT JAM All India Rank 403. Every class here is taught by me.',
+    a: 'I do. I am Devendra Dubey — M.Sc. Chemistry from IIT Gandhinagar (CGPA 8.45), a bachelor\'s degree from DSPM\'s K. V. Pendharkar College, University of Mumbai (CGPA 9.95), and IIT JAM All India Rank 403. Every class here is taught by me.',
   },
   {
     q: 'How many students have been taught?',
@@ -484,7 +495,7 @@ export const FAQS = [
   },
   {
     q: 'Does the institute offer competitive examination preparation?',
-    a: 'Yes — JEE Main, JEE Advanced and NEET preparation sit inside the class 12 and board programmes. During the enquiry I will tell you honestly whether I think I can help with a specific goal, and I will say so if I cannot.',
+    a: 'Yes — JEE Main, JEE Advanced, NEET and Olympiad preparation sit inside the class 11–12 programmes. During the enquiry I will tell you honestly whether I think I can help with a specific goal, and I will say so if I cannot.',
   },
   {
     q: 'How can parents contact the institute?',
@@ -494,19 +505,20 @@ export const FAQS = [
 
 export const SEO = {
   title:
-    'Expert Academic Coaching | IIT Gandhinagar Educator | Home, Individual & Group Tuition',
+    'Learn from an IITian | Expert Academic Coaching | Classes 1–12, NEET, JEE, Olympiads',
   description:
-    'Learn from an IIT Gandhinagar postgraduate. Home tuition, individual and group classes, comprehensive study materials, regular assessments, and structured academic guidance.',
+    'Learn from an IIT Gandhinagar postgraduate. Home tuition, individual and group classes for Classes 1–12, NEET, JEE, Olympiads in Maths, Science, Social Sciences. Comprehensive study materials, regular assessments, structured academic guidance.',
   keywords: [
+    'learn from an iitian',
+    'iit gandhinagar tutor',
     'home tuition',
     'one-on-one coaching',
     'group tuition classes',
-    'IIT graduate tutor',
-    'Chemistry coaching',
-    'JEE preparation',
-    'NEET preparation',
-    'Science tuition',
-    'academic mentorship',
+    'class 1-12 coaching',
+    'neet preparation',
+    'jee preparation',
+    'olympiad preparation',
+    'maths science social sciences tuition',
     'concept-based teaching',
   ],
 } as const;
