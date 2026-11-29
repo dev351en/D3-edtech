@@ -20,58 +20,39 @@ export type SubjectArtKey =
 
 export type CompanionMoodKey = 'level_up' | 'success' | 'studying' | 'thinking' | 'relax';
 
-export const HERO_BANNER_IMAGE = '/assets/aistudio/hero_banner_055d520e.png';
+/**
+ * The site is logo-only: every raster asset except the institute logo was
+ * removed. Subjects, class crests and the companion are drawn as SVG
+ * emblems instead, so these maps stay empty and the artwork is never
+ * requested from the server.
+ */
+export const HERO_BANNER_IMAGE: string | null = null;
 
-export const SUBJECT_ART_IMAGES: Partial<Record<SubjectArtKey, string>> = {
-  math: '/assets/aistudio/Math_a1f9e0b0.png',
-  science: '/assets/aistudio/Science_d1a853d0.png',
-  physics: '/assets/aistudio/Science_d1a853d0.png',
-  chemistry: '/assets/aistudio/Science_d1a853d0.png',
-  biology: '/assets/aistudio/Science_d1a853d0.png',
-  history: '/assets/aistudio/History_34e47f33.png',
-  geography: '/assets/aistudio/Geography_0c98eaa6.png',
-  civics: '/assets/aistudio/Civics_bcef1854.png',
-};
+export const SUBJECT_ART_IMAGES: Partial<Record<SubjectArtKey, string>> = {};
 
-export const CLASS_BADGE_IMAGES: Record<number, string> = {
-  1: '/assets/aistudio/Class_1_c1afa845.png',
-  2: '/assets/aistudio/Class_2_1b0c5821.png',
-  3: '/assets/aistudio/Class_3_b8cad42c.png',
-  4: '/assets/aistudio/Class_4_d051ad77.png',
-  5: '/assets/aistudio/Class_5_a8bb5e72.png',
-  6: '/assets/aistudio/Class_6_e7d244b1.png',
-  7: '/assets/aistudio/Class_7_ad3031cd.png',
-  8: '/assets/aistudio/Class_8_0fb91498.png',
-  9: '/assets/aistudio/Class_9_0726b5aa.png',
-  10: '/assets/aistudio/Class_10_9f0e26e5.png',
-};
+export const CLASS_BADGE_IMAGES: Record<number, string> = {};
 
 export const COMPANION_POSE_IMAGES: Record<
   CompanionMoodKey,
-  { src: string; label: string; tip: string }
+  { label: string; tip: string }
 > = {
   studying: {
-    src: '/assets/aistudio/Studying_0b7f2b5a.png',
     label: 'Studying',
     tip: 'Dive into your illustrated notes and video lessons one chapter at a time.',
   },
   thinking: {
-    src: '/assets/aistudio/Thinking_21033272.png',
     label: 'Thinking',
     tip: 'Warm up your brain and try a timed quiz to check what you mastered.',
   },
   success: {
-    src: '/assets/aistudio/Success_4332e18d.png',
     label: 'Success!',
     tip: 'Great momentum! Keep reviewing your analytics to turn strengths into streaks.',
   },
   level_up: {
-    src: '/assets/aistudio/Level_Up_bca3a752.png',
     label: 'Level Up!',
     tip: 'Top score unlocked! You are soaring up the D3V3NDRA mastery ladder.',
   },
   relax: {
-    src: '/assets/aistudio/Relax_Break_1a934cd5.png',
     label: 'Relax / Break',
     tip: 'All caught up for now. Take a breather and come back refreshed for your next goal.',
   },
@@ -106,7 +87,7 @@ export interface LearningProgressSummary {
   totalSegments: number;
   masteryPercent: number;
   companionMood: CompanionMoodKey;
-  companionPoseImage: string;
+  companionPoseImage: string | null;
   companionLabel: string;
   companionMessage: string;
   achievements: StudentAchievement[];
@@ -400,7 +381,7 @@ export function computeLearningProgress(input: {
     totalSegments,
     masteryPercent,
     companionMood,
-    companionPoseImage: COMPANION_POSE_IMAGES[companionMood].src,
+    companionPoseImage: null,
     companionLabel,
     companionMessage,
     achievements,

@@ -20,21 +20,23 @@ test('extractClassNumber parses ordinal and numeric class names between 1 and 12
   assert.equal(extractClassNumber('Foundation Batch'), null);
 });
 
-test('resolveSubjectArtKey, getSubjectImageUrl, and getClassBadgeImageUrl map uploaded assets', () => {
+test('resolveSubjectArtKey maps subjects to emblem keys and no raster artwork is referenced', () => {
   assert.equal(resolveSubjectArtKey('Mathematics'), 'math');
-  assert.equal(getSubjectImageUrl('Maths'), '/assets/aistudio/Math_a1f9e0b0.png');
-  assert.equal(getSubjectImageUrl('Physics'), '/assets/aistudio/Science_d1a853d0.png');
-  assert.equal(getSubjectImageUrl('Chemistry'), '/assets/aistudio/Science_d1a853d0.png');
-  assert.equal(getSubjectImageUrl('History'), '/assets/aistudio/History_34e47f33.png');
-  assert.equal(getSubjectImageUrl('Civics'), '/assets/aistudio/Civics_bcef1854.png');
-  assert.equal(getSubjectImageUrl('Geography'), '/assets/aistudio/Geography_0c98eaa6.png');
+  assert.equal(resolveSubjectArtKey('Physics'), 'physics');
+  assert.equal(resolveSubjectArtKey('Chemistry'), 'chemistry');
+  assert.equal(resolveSubjectArtKey('History'), 'history');
+  assert.equal(resolveSubjectArtKey('Civics'), 'civics');
+  assert.equal(resolveSubjectArtKey('Geography'), 'geography');
   assert.equal(getSubjectTheme('Unknown Elective').imageUrl, null);
 
-  assert.equal(HERO_BANNER_IMAGE, '/assets/aistudio/hero_banner_055d520e.png');
-  assert.equal(Object.keys(CLASS_BADGE_IMAGES).length, 10);
-  assert.equal(getClassBadgeImageUrl(7), '/assets/aistudio/Class_7_ad3031cd.png');
-  assert.equal(getClassBadgeImageUrl(2), '/assets/aistudio/Class_2_1b0c5821.png');
+  // The site is logo-only: no artwork map may point at a file on disk.
+  assert.equal(HERO_BANNER_IMAGE, null);
+  assert.equal(Object.keys(CLASS_BADGE_IMAGES).length, 0);
+  assert.equal(getClassBadgeImageUrl(7), null);
+  assert.equal(getClassBadgeImageUrl(2), null);
   assert.equal(getClassBadgeImageUrl(12), null);
+  assert.equal(getSubjectImageUrl('Maths'), null);
+  assert.equal(getSubjectImageUrl('Physics'), null);
   assert.equal(Object.keys(COMPANION_POSE_IMAGES).length, 5);
 });
 
@@ -69,9 +71,9 @@ test('computeLearningProgress unlocks achievements, class badge image, and compa
   });
 
   assert.equal(beginner.classNumber, 2);
-  assert.equal(beginner.classBadgeImage, '/assets/aistudio/Class_2_1b0c5821.png');
+  assert.equal(beginner.classBadgeImage, null);
   assert.equal(beginner.companionMood, 'studying');
-  assert.equal(beginner.companionPoseImage, '/assets/aistudio/Studying_0b7f2b5a.png');
+  assert.equal(beginner.companionPoseImage, null);
   assert.equal(beginner.unlockedCount, 0);
 
   const highPerformer = computeLearningProgress({
@@ -126,9 +128,9 @@ test('computeLearningProgress unlocks achievements, class badge image, and compa
   });
 
   assert.equal(highPerformer.classNumber, 7);
-  assert.equal(highPerformer.classBadgeImage, '/assets/aistudio/Class_7_ad3031cd.png');
+  assert.equal(highPerformer.classBadgeImage, null);
   assert.equal(highPerformer.unlockedCount, 6);
   assert.equal(highPerformer.companionMood, 'level_up');
-  assert.equal(highPerformer.companionPoseImage, '/assets/aistudio/Level_Up_bca3a752.png');
+  assert.equal(highPerformer.companionPoseImage, null);
   assert.ok(highPerformer.filledSegments >= 8);
 });

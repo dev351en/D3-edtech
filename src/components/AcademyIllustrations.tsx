@@ -1,8 +1,6 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   COMPANION_POSE_IMAGES,
-  getClassBadgeImageUrl,
-  getSubjectImageUrl,
   getSubjectTheme,
   resolveSubjectArtKey,
   type CompanionMoodKey,
@@ -55,16 +53,14 @@ function SubjectGlyph({ artKey }: { artKey: SubjectArtKey }) {
   }
 }
 
-/* Key uploaded subject artwork framed cleanly inside a matte navy editorial plate */
+/* Subject artwork drawn as an SVG emblem so the site stays logo-only */
 export const SubjectEmblem: React.FC<SubjectEmblemProps> = ({
   subjectName,
   size = 'md',
   className = '',
 }) => {
-  const [imgFailed, setImgFailed] = useState(false);
   const artKey = resolveSubjectArtKey(subjectName);
   const theme = getSubjectTheme(subjectName);
-  const imageUrl = getSubjectImageUrl(subjectName);
 
   const sizeClass =
     size === 'sm'
@@ -74,22 +70,6 @@ export const SubjectEmblem: React.FC<SubjectEmblemProps> = ({
         : size === 'xl'
           ? 'size-20 rounded-xl p-1'
           : 'size-12 rounded-lg p-0.5';
-
-  if (imageUrl && !imgFailed) {
-    return (
-      <div
-        className={`plate-zoom relative flex shrink-0 items-center justify-center overflow-hidden border border-[#0D2347] bg-[#071A36] ${sizeClass} ${className}`}
-      >
-        <img
-          src={imageUrl}
-          alt={subjectName}
-          referrerPolicy="no-referrer"
-          onError={() => setImgFailed(true)}
-          className="size-full object-contain"
-        />
-      </div>
-    );
-  }
 
   return (
     <div
@@ -113,16 +93,13 @@ interface ClassShieldCrestProps {
   className?: string;
 }
 
-/* Key uploaded Class 1-10 shield artwork framed inside a crisp matte navy specimen plate */
+/* Class crest drawn as an SVG shield so the site stays logo-only */
 export const ClassShieldCrest: React.FC<ClassShieldCrestProps> = ({
   classNumber,
   classLabel,
   size = 'md',
   className,
 }) => {
-  const [imgFailed, setImgFailed] = useState(false);
-  const imageUrl = getClassBadgeImageUrl(classNumber);
-
   const dims =
     size === 'sm'
       ? 'size-10 rounded-lg p-1'
@@ -131,23 +108,6 @@ export const ClassShieldCrest: React.FC<ClassShieldCrestProps> = ({
         : 'size-13 rounded-lg p-1';
 
   const label = classLabel || (classNumber ? `Class ${classNumber}` : 'Academy Batch');
-
-  if (imageUrl && !imgFailed) {
-    return (
-      <div
-        className={`plate-zoom relative inline-flex shrink-0 items-center justify-center overflow-hidden border border-[#0D2347] bg-[#071A36] select-none ${dims} ${className || ''}`}
-        title={label}
-      >
-        <img
-          src={imageUrl}
-          alt={label}
-          referrerPolicy="no-referrer"
-          onError={() => setImgFailed(true)}
-          className="size-full object-contain"
-        />
-      </div>
-    );
-  }
 
   const displayNum = classNumber ? String(classNumber) : '3D';
   const topWord = classNumber ? 'CLASS' : 'BATCH';
@@ -205,32 +165,15 @@ export const CompanionPoseAvatar: React.FC<CompanionPoseAvatarProps> = ({
   size = 'md',
   className = '',
 }) => {
-  const [imgFailed, setImgFailed] = useState(false);
   const pose = COMPANION_POSE_IMAGES[mood];
   const dims =
     size === 'sm' ? 'h-14 w-12' : size === 'lg' ? 'h-24 w-20' : 'h-20 w-18';
 
-  if (imgFailed) {
-    return (
-      <div
-        className={`flex shrink-0 items-center justify-center rounded-lg border border-[#0D2347] bg-[#071A36] text-xs font-semibold text-white ${dims} ${className}`}
-      >
-        {pose.label}
-      </div>
-    );
-  }
-
   return (
     <div
-      className={`plate-zoom relative shrink-0 overflow-hidden rounded-lg border border-[#0D2347] bg-[#071A36] p-1 ${dims} ${className}`}
+      className={`flex shrink-0 items-center justify-center rounded-lg border border-[#0D2347] bg-[#071A36] text-xs font-semibold text-white ${dims} ${className}`}
     >
-      <img
-        src={pose.src}
-        alt={pose.label}
-        referrerPolicy="no-referrer"
-        onError={() => setImgFailed(true)}
-        className="size-full object-contain"
-      />
+      {pose.label}
     </div>
   );
 };
