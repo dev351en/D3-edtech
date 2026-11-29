@@ -94,6 +94,7 @@ function toPublicProfile(
     guardianName: u.guardianName,
     guardianPhone: u.guardianPhone,
     monthlyFee: u.monthlyFee,
+    feeOverride: u.feeOverride ?? null,
     approved: u.approved,
     createdAt: u.createdAt,
   };
@@ -418,7 +419,7 @@ async function startServer() {
     // 1. Admin login check (env secret always overrides claimed fallback)
     if (requestedRole === 'admin') {
       const envAdminPass = process.env.ADMIN_PASSWORD?.trim();
-      const envAdminEmail = (process.env.ADMIN_EMAIL || 'admin@d3v3ndra.edu').trim().toLowerCase();
+      const envAdminEmail = (process.env.ADMIN_EMAIL || '3512devstuff@gmail.com').trim().toLowerCase();
 
       if (envAdminPass) {
         if (email === envAdminEmail && verifyConstantTimeSecret(password, envAdminPass)) {
@@ -1389,6 +1390,12 @@ async function startServer() {
     if (req.body?.monthlyFee !== undefined) {
       const fee = Number(req.body.monthlyFee);
       if (Number.isFinite(fee) && fee > 0) stu.monthlyFee = fee;
+    }
+    if (req.body?.feeOverride !== undefined) {
+      const fee = req.body.feeOverride === null ? null : Number(req.body.feeOverride);
+      if (fee === null || (Number.isFinite(fee) && fee >= 0)) {
+        stu.feeOverride = fee;
+      }
     }
     if (typeof req.body?.newPassword === 'string' && req.body.newPassword.length >= 6) {
       stu.passwordHash = hashPassword(req.body.newPassword);

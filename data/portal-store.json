@@ -841,7 +841,16 @@
       ]
     }
   ],
-  "activeExamSessions": {},
+  "activeExamSessions": {
+    "stu-demo:tst-10-math": {
+      "sessionId": "exm-6694b389e022",
+      "testId": "tst-10-math",
+      "studentId": "stu-demo",
+      "startedAt": "2026-11-29T20:03:40.795Z",
+      "expiresAt": "2026-11-29T20:18:40.795Z",
+      "durationSeconds": 900
+    }
+  },
   "attempts": [],
   "scores": [
     {

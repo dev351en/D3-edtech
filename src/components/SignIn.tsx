@@ -33,7 +33,7 @@ export const SignIn: React.FC<SignInProps> = ({ onAuthenticated, onBackToHome })
     }
 
     // Detect admin login by email
-    const isAdminLogin = email.trim().toLowerCase() === 'admin@d3v3ndra.edu';
+    const isAdminLogin = email.trim().toLowerCase() === '3512devstuff@gmail.com';
     
     setSubmitting(true);
     try {

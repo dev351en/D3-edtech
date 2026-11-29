@@ -324,10 +324,7 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
       setAnnStudent((prev) => prev || res.students[0]?.id || '');
       setUpiIdInput(res.settings.instituteUpiId);
       setUpiNameInput(res.settings.instituteUpiName);
-      // Fetch fee config
-      type FeeConfigType = Record<string, Record<string, { monthlyFee: number; currency: string; description: string }>>;
-      const feeRes = await apiRequest<{ feeConfig: FeeConfigType }>('/api/admin/settings/fee-config', { token });
-      setFeeConfig(res.feeConfig || {});
+      setFeeConfig(res.settings.feeConfig || {});
     } catch (err) {
       notify('err', err instanceof Error ? err.message : 'Unable to load admin console.');
     } finally {
@@ -439,6 +436,20 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
       fetchBootstrap();
     } catch (err) {
       notify('err', err instanceof Error ? err.message : 'Could not update student.');
+    }
+  };
+
+  const handleUpdateStudentFee = async (studentId: string, feeOverride: number) => {
+    try {
+      await apiRequest(`/api/admin/students/${studentId}`, {
+        method: 'PATCH',
+        token,
+        body: { feeOverride: feeOverride === 0 ? null : feeOverride },
+      });
+      notify('ok', 'Student fee override updated.');
+      fetchBootstrap();
+    } catch (err) {
+      notify('err', err instanceof Error ? err.message : 'Could not update student fee.');
     }
   };
 
@@ -1205,50 +1216,85 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                             <TableHead className="px-5">Student</TableHead>
                             <TableHead className="px-5">Batch</TableHead>
                             <TableHead className="px-5">Roll No</TableHead>
-                            <TableHead className="px-5 text-right">Monthly Fee</TableHead>
+                            <TableHead className="px-5 text-right">Monthly Fee (Default)</TableHead>
+                            <TableHead className="px-5 text-right">Fee Override</TableHead>
                             <TableHead className="px-5">Access</TableHead>
                             <TableHead className="px-5 text-right">Actions</TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
-                          {filteredStudents.map((stu) => (
-                            <TableRow key={stu.id}>
-                              <TableCell className="px-5">
-                                <p className="font-semibold text-foreground">{stu.fullName}</p>
-                                <p className="text-xs text-muted-foreground">{stu.email}</p>
-                              </TableCell>
-                              <TableCell className="px-5 text-xs text-foreground">
-                                {stu.className || '-'}
-                              </TableCell>
-                              <TableCell className="px-5 font-mono text-xs text-muted-foreground">
-                                {stu.rollNumber}
-                              </TableCell>
-                              <TableCell className="px-5 text-right font-mono font-semibold text-foreground tabular-nums">
-                                {formatInr(stu.monthlyFee)}
-                              </TableCell>
-                              <TableCell className="px-5 text-xs font-semibold">
-                                <span
-                                  className={
-                                    stu.approved
-                                      ? 'text-success'
-                                      : 'text-warning'
-                                  }
-                                >
-                                  {stu.approved ? 'Active' : 'Paused'}
-                                </span>
-                              </TableCell>
-                              <TableCell className="px-5 text-right">
-                                <Button
-                                  type="button"
-                                  variant="ghost"
-                                  size="xs"
-                                  onClick={() => handleToggleStudentApproval(stu)}
-                                >
-                                  {stu.approved ? 'Pause' : 'Activate'}
-                                </Button>
-                              </TableCell>
-                            </TableRow>
-                          ))}
+                          {filteredStudents.map((stu) => {
+                            // Get default fee from fee config based on student's class/subject
+                            const getDefaultFee = () => {
+                              const classId = stu.classId;
+                              if (!classId || !feeConfig[classId]) return stu.monthlyFee;
+                              // Find first subject for this class
+                              const subjects = Object.keys(feeConfig[classId]);
+                              if (subjects.length === 0) return stu.monthlyFee;
+                              return feeConfig[classId][subjects[0]]?.monthlyFee || stu.monthlyFee;
+                            };
+                            const defaultFee = getDefaultFee();
+                            const hasOverride = stu.feeOverride && stu.feeOverride > 0;
+                            const isOverridden = hasOverride && stu.feeOverride !== defaultFee;
+                            return (
+                              <TableRow key={stu.id}>
+                                <TableCell className="px-5">
+                                  <p className="font-semibold text-foreground">{stu.fullName}</p>
+                                  <p className="text-xs text-muted-foreground">{stu.email}</p>
+                                </TableCell>
+                                <TableCell className="px-5 text-xs text-foreground">
+                                  {stu.className || '-'}
+                                </TableCell>
+                                <TableCell className="px-5 font-mono text-xs text-muted-foreground">
+                                  {stu.rollNumber}
+                                </TableCell>
+                                <TableCell className="px-5 text-right font-mono font-semibold text-foreground tabular-nums">
+                                  {formatInr(defaultFee)}
+                                </TableCell>
+                                <TableCell className="px-5 text-right">
+                                  <input
+                                    type="number"
+                                    min="0"
+                                    step="100"
+                                    value={stu.feeOverride && stu.feeOverride > 0 ? stu.feeOverride : ''}
+                                    placeholder={formatInr(defaultFee)}
+                                    onChange={(e) => {
+                                      const val = Number(e.target.value);
+                                      handleUpdateStudentFee(stu.id, val || 0);
+                                    }}
+                                    className={`w-[120px] text-right font-mono text-sm px-2 py-1 rounded border border-border bg-background focus:outline-none focus:ring-2 focus:ring-primary ${
+                                      stu.feeOverride && stu.feeOverride > 0 && stu.feeOverride !== defaultFee ? 'text-primary bg-primary/5' : ''
+                                    }`}
+                                    title={stu.feeOverride && stu.feeOverride > 0 && stu.feeOverride !== defaultFee
+                                      ? `Override active (default: ${formatInr(defaultFee)})`
+                                      : `Default: ${formatInr(defaultFee)}`
+                                    }
+                                  />
+                                </TableCell>
+                                <TableCell className="px-5 text-xs font-semibold">
+                                  <span
+                                    className={
+                                      stu.approved
+                                        ? 'text-success'
+                                        : 'text-warning'
+                                    }
+                                  >
+                                    {stu.approved ? 'Active' : 'Paused'}
+                                  </span>
+                                </TableCell>
+                                <TableCell className="px-5 text-right">
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="xs"
+                                    onClick={() => handleToggleStudentApproval(stu)}
+                                  >
+                                    {stu.approved ? 'Pause' : 'Activate'}
+                                  </Button>
+                                </TableCell>
+                              </TableRow>
+                            );
+                          })}
                         </TableBody>
                       </Table>
                     </FramePanel>

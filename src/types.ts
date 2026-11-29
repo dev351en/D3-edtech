@@ -25,6 +25,7 @@ export interface UserProfile {
   guardianName: string;
   guardianPhone: string;
   monthlyFee: number;
+  feeOverride?: number | null;
   approved: boolean;
   createdAt: string;
 }
