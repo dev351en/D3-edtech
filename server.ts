@@ -1242,6 +1242,7 @@ async function startServer() {
         instituteUpiName: store.settings.instituteUpiName,
         mode: isSupabaseConfigured() ? 'supabase' : 'local',
         telegramConfigured: Boolean(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_ADMIN_CHAT_ID),
+        feeConfig: store.settings.feeConfig || {},
       },
     });
   });
@@ -1710,6 +1711,58 @@ async function startServer() {
     }
     saveStore();
     res.json({ instituteUpiId: upiId, instituteUpiName: upiName });
+  });
+
+  // Get fee configuration
+  app.get('/api/admin/settings/fee-config', requireAdmin, (req, res) => {
+    const store = getStore();
+    res.json({ feeConfig: store.settings.feeConfig || {} });
+  });
+
+  // Update fee configuration
+  app.patch('/api/admin/settings/fee-config', requireAdmin, (req, res) => {
+    const store = getStore();
+    const feeConfig = req.body?.feeConfig;
+    if (!feeConfig || typeof feeConfig !== 'object') {
+      res.status(400).json({ error: 'Valid feeConfig object is required.' });
+      return;
+    }
+    // Validate structure: { classId: { subjectId: { monthlyFee, currency, description } } }
+    for (const [classId, subjects] of Object.entries(feeConfig)) {
+      if (!store.classes.some(c => c.id === classId)) {
+        res.status(400).json({ error: `Invalid classId: ${classId}` });
+        return;
+      }
+      if (typeof subjects !== 'object' || subjects === null) {
+        res.status(400).json({ error: `Invalid subjects object for class ${classId}` });
+        return;
+      }
+      for (const [subjectId, config] of Object.entries(subjects)) {
+        if (!store.subjects.some(s => s.id === subjectId && s.classId === classId)) {
+          res.status(400).json({ error: `Invalid subjectId: ${subjectId} for class ${classId}` });
+          return;
+        }
+        if (!config || typeof config !== 'object') {
+          res.status(400).json({ error: `Invalid config for subject ${subjectId} in class ${classId}` });
+          return;
+        }
+        if (typeof config.monthlyFee !== 'number' || config.monthlyFee < 0) {
+          res.status(400).json({ error: `monthlyFee must be a non-negative number for ${subjectId}` });
+          return;
+        }
+        if (config.currency && typeof config.currency !== 'string') {
+          res.status(400).json({ error: `currency must be a string for ${subjectId}` });
+          return;
+        }
+        if (config.description && typeof config.description !== 'string') {
+          res.status(400).json({ error: `description must be a string for ${subjectId}` });
+          return;
+        }
+      }
+    }
+    store.settings.feeConfig = feeConfig;
+    saveStore();
+    res.json({ feeConfig });
   });
 
   // Create anti-copy online test

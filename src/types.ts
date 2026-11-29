@@ -285,6 +285,7 @@ export interface PortalStatus {
     fullName: string;
     className: string;
   }>;
+  feeConfig?: Record<string, Record<string, { monthlyFee: number; currency: string; description: string }>>;
 }
 
 export interface AdminOverviewStats {
