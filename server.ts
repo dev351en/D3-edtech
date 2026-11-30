@@ -236,6 +236,7 @@ async function startServer() {
   // Allowed browser origins. Comma-separate FRONTEND_URL to allow more than one
   // (e.g. a Vercel frontend plus the Render-hosted site).
   const allowedOrigins = new Set<string>([
+    'https://d3v3ndra-edtech.vercel.app',
     'https://d3v3ndra-classes.vercel.app',
     'https://d3v3ndra.vercel.app',
     'http://localhost:3000',
@@ -249,11 +250,15 @@ async function startServer() {
   const selfOrigin = process.env.RENDER_EXTERNAL_URL?.trim();
   if (selfOrigin) allowedOrigins.add(selfOrigin);
 
+  // Vercel preview deployments of the same project, e.g.
+  // d3v3ndra-edtech-git-main-user.vercel.app
+  const vercelPreview = /^https:\/\/d3v3ndra-edtech(-[a-z0-9-]+)?\.vercel\.app$/i;
+
   app.use(cors({
     origin(origin, callback) {
       // No Origin header: same-origin navigation, curl, server-to-server.
       if (!origin) return callback(null, true);
-      return callback(null, allowedOrigins.has(origin));
+      return callback(null, allowedOrigins.has(origin) || vercelPreview.test(origin));
     },
     credentials: true,
   }));
