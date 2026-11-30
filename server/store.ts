@@ -17,6 +17,7 @@ import type {
   UserProfile,
 } from '../src/types.ts';
 import { buildUpiPaymentUri } from '../src/lib/portalLogic.ts';
+import { isSupabaseStoreEnabled, loadStoreSnapshot, saveStoreSnapshot } from './supabaseStore.ts';
 
 export interface StoredUser extends UserProfile {
   passwordHash: string;
@@ -123,7 +124,7 @@ function createInitialSeed(): PortalDatabase {
   const hoursAgo = (h: number) => new Date(now - h * 3600_000).toISOString();
   const daysAgo = (d: number) => new Date(now - d * 86400_000).toISOString();
 
-  const upiId = process.env.INSTITUTE_UPI_ID || 'd3v3ndraclasses@upi';
+  const upiId = process.env.INSTITUTE_UPI_ID || '8779851143@slc';
   const upiName = process.env.INSTITUTE_UPI_NAME || 'D3V3NDRA Classes';
 
   const classes: ClassGroup[] = [
@@ -1294,6 +1295,96 @@ export function saveStore(): void {
   const tmpPath = `${STORE_PATH}.${crypto.randomBytes(4).toString('hex')}.tmp`;
   fs.writeFileSync(tmpPath, JSON.stringify(memoryStore, null, 2), 'utf8');
   fs.renameSync(tmpPath, STORE_PATH);
+  scheduleSupabasePersist();
+}
+
+// ─── SUPABASE DURABLE STORAGE ────────────────────────────────────────────────
+// The local JSON file is a working copy. When Supabase is configured it becomes
+// the source of truth so state survives redeploys on hosts without a disk.
+const SUPABASE_SYNC_DELAY_MS = 600;
+let supabaseSyncTimer: ReturnType<typeof setTimeout> | null = null;
+let supabaseSyncInFlight = false;
+let supabaseSyncQueued = false;
+let supabaseStoreActive = false;
+
+/** True only after Supabase hydration actually succeeded. */
+export function isSupabaseStoreActive(): boolean {
+  return supabaseStoreActive;
+}
+
+function isPortalDatabase(value: unknown): value is PortalDatabase {
+  if (!value || typeof value !== 'object') return false;
+  const candidate = value as Partial<PortalDatabase>;
+  return Boolean(
+    candidate.settings &&
+      typeof candidate.settings === 'object' &&
+      Array.isArray(candidate.users) &&
+      Array.isArray(candidate.classes) &&
+      Array.isArray(candidate.subjects) &&
+      Array.isArray(candidate.tests)
+  );
+}
+
+function scheduleSupabasePersist(): void {
+  if (!memoryStore || !isSupabaseStoreEnabled()) return;
+  if (supabaseSyncTimer) return;
+  supabaseSyncTimer = setTimeout(() => {
+    supabaseSyncTimer = null;
+    void flushSupabasePersist();
+  }, SUPABASE_SYNC_DELAY_MS);
+}
+
+async function flushSupabasePersist(): Promise<void> {
+  if (!memoryStore || !isSupabaseStoreEnabled()) return;
+  if (supabaseSyncInFlight) {
+    supabaseSyncQueued = true;
+    return;
+  }
+  supabaseSyncInFlight = true;
+  try {
+    await saveStoreSnapshot(memoryStore);
+  } catch (err) {
+    console.error('[store] Supabase sync failed:', err instanceof Error ? err.message : err);
+  } finally {
+    supabaseSyncInFlight = false;
+    if (supabaseSyncQueued) {
+      supabaseSyncQueued = false;
+      scheduleSupabasePersist();
+    }
+  }
+}
+
+/**
+ * Pulls the latest state from Supabase into the local working copy.
+ * Must be awaited before the first `getStore()` call.
+ */
+export async function hydrateStoreFromSupabase(): Promise<void> {
+  if (!isSupabaseStoreEnabled()) return;
+  try {
+    const snapshot = await loadStoreSnapshot<unknown>();
+    if (snapshot != null) {
+      if (!isPortalDatabase(snapshot)) {
+        throw new Error('remote snapshot does not look like a portal database');
+      }
+      ensureDirs();
+      const tmpPath = `${STORE_PATH}.${crypto.randomBytes(4).toString('hex')}.tmp`;
+      fs.writeFileSync(tmpPath, JSON.stringify(snapshot, null, 2), 'utf8');
+      fs.renameSync(tmpPath, STORE_PATH);
+      memoryStore = null;
+      supabaseStoreActive = true;
+      console.log('[store] Loaded portal state from Supabase.');
+      return;
+    }
+    const db = getStore();
+    await saveStoreSnapshot(db);
+    supabaseStoreActive = true;
+    console.log('[store] Supabase table was empty — uploaded the current local state.');
+  } catch (err) {
+    console.error(
+      '[store] Supabase hydration failed; continuing with the local JSON file:',
+      err instanceof Error ? err.message : err
+    );
+  }
 }
 
 export function newId(prefix: string): string {

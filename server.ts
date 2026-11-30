@@ -15,8 +15,8 @@ import {
   verifySessionToken,
   type SessionPayload,
 } from './server/auth.ts';
-import { getStore, newId, saveStore, UPLOADS_DIR } from './server/store.ts';
-import { getSupabaseAdmin, isSupabaseConfigured } from './server/supabaseClient.ts';
+import { getStore, hydrateStoreFromSupabase, isSupabaseStoreActive, newId, saveStore, UPLOADS_DIR } from './server/store.ts';
+import { getSupabaseAdmin } from './server/supabaseClient.ts';
 import {
   buildUpiPaymentUri,
   calculateTimeSpentSeconds,
@@ -238,13 +238,16 @@ async function startServer() {
   }));
   app.use(express.json({ limit: '4mb' }));
 
+  // Pull durable state from Supabase (if configured) before serving requests.
+  await hydrateStoreFromSupabase();
+
   // Initialize store on boot
   getStore();
 
   // ─── PUBLIC PORTAL STATUS ──────────────────────────────────────────────────
   app.get('/api/status', (_req, res) => {
     const store = getStore();
-    const supabaseActive = isSupabaseConfigured();
+    const supabaseActive = isSupabaseStoreActive();
     const adminConfiguredViaEnv = Boolean(
       process.env.ADMIN_PASSWORD && process.env.ADMIN_PASSWORD.trim().length > 0
     );
@@ -1246,7 +1249,7 @@ async function startServer() {
       settings: {
         instituteUpiId: store.settings.instituteUpiId,
         instituteUpiName: store.settings.instituteUpiName,
-        mode: isSupabaseConfigured() ? 'supabase' : 'local',
+        mode: isSupabaseStoreActive() ? 'supabase' : 'local',
         telegramConfigured: Boolean(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_ADMIN_CHAT_ID),
         feeConfig: store.settings.feeConfig || {},
       },

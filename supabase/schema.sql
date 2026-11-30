@@ -187,3 +187,36 @@ create policy "student_reads_own_scores" on public.scores
 
 create policy "student_reads_own_attempts" on public.test_attempts
   for select using (student_id = auth.uid());
+
+-- ─────────────────────────────────────────────────────────────────────────────
+-- 11. Durable portal state (used by the running app)
+-- The Node server keeps its portal database as one JSON document and mirrors it
+-- into this row, so state survives redeploys on hosts without a persistent disk
+-- (e.g. Render free tier). Server-only: access is via the service_role key.
+-- ─────────────────────────────────────────────────────────────────────────────
+create table if not exists public.portal_state (
+  id         text primary key,
+  data       jsonb not null,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.portal_state enable row level security;
+
+revoke all on public.portal_state from anon, authenticated;
+grant all on public.portal_state to service_role;
+
+create or replace function public.touch_portal_state()
+returns trigger
+language plpgsql
+as $$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$$;
+
+drop trigger if exists portal_state_touch on public.portal_state;
+create trigger portal_state_touch
+  before update on public.portal_state
+  for each row
+  execute function public.touch_portal_state();
