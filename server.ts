@@ -16,6 +16,28 @@ import {
   type SessionPayload,
 } from './server/auth.ts';
 import { getStore, getSupabaseStoreDiagnostics, hydrateStoreFromSupabase, isSupabaseStoreActive, newId, saveStore, UPLOADS_DIR } from './server/store.ts';
+import {
+  downloadTelegramFile,
+  getTelegramBotInfo,
+  getTelegramWebhookInfo,
+  isTelegramConfigured,
+  isTelegramSecretConfigured,
+  logTelegramEvent,
+  notifyTelegramAdmin,
+  registerTelegramWebhook,
+  removeTelegramWebhook,
+  sendTelegramMessage,
+  telegramAdminChatId,
+  telegramBotToken,
+} from './server/telegram.ts';
+import {
+  formatEnquiryNotification,
+  formatFileSize,
+  formatIndianDateTime,
+  formatPaymentNotification,
+  formatTelegramHelpMessage,
+  resolveTelegramWebhookUrl,
+} from './src/lib/telegram.ts';
 import { getSupabaseAdmin } from './server/supabaseClient.ts';
 import {
   buildUpiPaymentUri,
@@ -43,6 +65,7 @@ import type {
   MaterialItem,
   OnlineTestSummary,
   PortalStatus,
+  TelegramStatus,
   UserProfile,
 } from './src/types.ts';
 
@@ -206,6 +229,10 @@ const uploadPdf = multer({
 // ─── PUBLIC ENQUIRY RATE LIMITING ──────────────────────────────────────────
 const ENQUIRY_RATE_LIMIT = 5;
 const ENQUIRY_RATE_WINDOW_MS = 10 * 60 * 1000;
+
+// A staged Telegram upload is forgotten after 30 minutes so a half-finished
+// upload cannot be published hours later against the wrong file.
+const TELEGRAM_SESSION_TTL_MS = 30 * 60 * 1000;
 const enquiryAttempts = new Map<string, number[]>();
 
 function isEnquiryRateLimited(key: string): boolean {
@@ -232,6 +259,11 @@ function normalizeIndianMobile(raw: unknown): string {
 
 async function startServer() {
   const app = express();
+
+  // Render and Vercel terminate TLS in front of the app. Trusting one proxy hop
+  // makes `req.protocol` report https (so the Telegram webhook URL is correct)
+  // and gives the enquiry rate limiter the real client IP instead of the proxy.
+  app.set('trust proxy', 1);
 
   // Allowed browser origins. Comma-separate FRONTEND_URL to allow more than one
   // (e.g. a Vercel frontend plus the Render-hosted site).
@@ -286,7 +318,7 @@ async function startServer() {
       adminConfiguredViaEnv,
       instituteUpiId: store.settings.instituteUpiId,
       instituteUpiName: store.settings.instituteUpiName,
-      telegramConfigured: Boolean(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_ADMIN_CHAT_ID),
+      telegramConfigured: isTelegramConfigured(),
       appUrl: process.env.APP_URL || '',
       storage: {
         driver: storageDiag.active ? 'supabase' : 'file',
@@ -377,6 +409,10 @@ async function startServer() {
     };
     store.enquiries.push(record);
     saveStore();
+
+    // Fire-and-forget: a Telegram outage must never stop a parent's enquiry
+    // from being recorded.
+    void notifyTelegramAdmin(formatEnquiryNotification(record));
 
     res.status(201).json({
       ok: true,
@@ -993,6 +1029,25 @@ async function startServer() {
 
     const hydrated = await hydrateInvoice(invoice, store);
     broadcastEvent('invoice', hydrated, (c) => c.role === 'admin');
+
+    // Demo records are not real payments, so they must never alert the admin.
+    const payingStudent = store.users.find((u) => u.id === invoice.studentId);
+    if (payingStudent && payingStudent.id !== 'stu-demo') {
+      void notifyTelegramAdmin(
+        formatPaymentNotification({
+          studentName: payingStudent.fullName,
+          className: store.classes.find((c) => c.id === payingStudent.classId)?.name,
+          invoiceTitle: invoice.title,
+          billingPeriod: invoice.billingPeriod,
+          amountInr: invoice.amountInr,
+          utrReference: validation.normalized,
+          invoiceCode: invoice.invoiceCode,
+          paymentNote: invoice.paymentNote,
+          submittedAt: invoice.submittedAt ?? new Date().toISOString(),
+        })
+      );
+    }
+
     res.json({ invoice: hydrated });
   });
 
@@ -1290,7 +1345,7 @@ async function startServer() {
         instituteUpiId: store.settings.instituteUpiId,
         instituteUpiName: store.settings.instituteUpiName,
         mode: isSupabaseStoreActive() ? 'supabase' : 'local',
-        telegramConfigured: Boolean(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_ADMIN_CHAT_ID),
+        telegramConfigured: isTelegramConfigured(),
         feeConfig: store.settings.feeConfig || {},
       },
     });
@@ -1953,10 +2008,96 @@ async function startServer() {
     res.status(201).json({ test: testObj });
   });
 
-  // ─── TELEGRAM BOT UPLOAD WEBHOOK ───────────────────────────────────────────
-  app.post('/api/telegram/webhook', (req, res) => {
-    const store = getStore();
-    const configuredSecret = process.env.TELEGRAM_WEBHOOK_SECRET;
+  // ─── ADMIN TELEGRAM CONTROL ────────────────────────────────────────────────
+  app.get('/api/admin/telegram', requireAdmin, async (req: AuthRequest, res) => {
+    const [bot, webhook] = await Promise.all([getTelegramBotInfo(), getTelegramWebhookInfo()]);
+    const resolution = resolveTelegramWebhookUrl([
+      { value: process.env.APP_URL, source: 'APP_URL' },
+      { value: process.env.RENDER_EXTERNAL_URL, source: 'RENDER_EXTERNAL_URL' },
+      { value: `${req.protocol}://${req.get('host')}`, source: 'this request' },
+    ]);
+
+    const status: TelegramStatus = {
+      configured: isTelegramConfigured(),
+      botConfigured: Boolean(telegramBotToken()),
+      secretConfigured: isTelegramSecretConfigured(),
+      adminChatId: telegramAdminChatId() || null,
+      botUsername: bot?.username ?? null,
+      botName: bot?.firstName ?? null,
+      webhook: webhook
+        ? {
+            url: webhook.url,
+            pendingUpdateCount: webhook.pendingUpdateCount,
+            lastErrorAt: webhook.lastErrorAt,
+            lastErrorMessage: webhook.lastErrorMessage,
+          }
+        : null,
+      suggestedUrl: resolution.url,
+      suggestedUrlReason: resolution.reason,
+    };
+    res.json({ status });
+  });
+
+  app.post('/api/admin/telegram/webhook', requireAdmin, async (req: AuthRequest, res) => {
+    const typedUrl = String(req.body?.url || '').trim();
+    // An explicitly typed URL must not silently fall back to an env default.
+    const resolution = typedUrl
+      ? resolveTelegramWebhookUrl([{ value: typedUrl, source: 'the URL you entered' }])
+      : resolveTelegramWebhookUrl([
+          { value: process.env.APP_URL, source: 'APP_URL' },
+          { value: process.env.RENDER_EXTERNAL_URL, source: 'RENDER_EXTERNAL_URL' },
+          { value: `${req.protocol}://${req.get('host')}`, source: 'this request' },
+        ]);
+
+    if (!resolution.url) {
+      res.status(400).json({ error: resolution.reason });
+      return;
+    }
+
+    const result = await registerTelegramWebhook(resolution.url);
+    if (!result.ok) {
+      res.status(400).json({ error: result.description });
+      return;
+    }
+    res.json({ ok: true, url: resolution.url, source: resolution.source });
+  });
+
+  app.post('/api/admin/telegram/webhook/remove', requireAdmin, async (_req, res) => {
+    const result = await removeTelegramWebhook();
+    if (!result.ok) {
+      res.status(400).json({ error: result.description });
+      return;
+    }
+    res.json({ ok: true });
+  });
+
+  app.post('/api/admin/telegram/test', requireAdmin, async (_req, res) => {
+    const chatId = telegramAdminChatId();
+    if (!chatId) {
+      res.status(400).json({ error: 'Set TELEGRAM_ADMIN_CHAT_ID on the server first.' });
+      return;
+    }
+    const result = await sendTelegramMessage(
+      chatId,
+      [
+        'D3V3NDRA portal test message',
+        '',
+        `Sent ${formatIndianDateTime(new Date().toISOString())} IST.`,
+        'If you can read this, TELEGRAM_BOT_TOKEN and TELEGRAM_ADMIN_CHAT_ID are working.',
+      ].join('\n')
+    );
+    if (!result.ok) {
+      res.status(400).json({ error: result.description });
+      return;
+    }
+    res.json({ ok: true });
+  });
+
+  // ─── TELEGRAM BOT WEBHOOK ──────────────────────────────────────────────────
+  // Telegram delivers updates here. Replies go out through sendMessage: the
+  // HTTP response body is ignored by Telegram, so it is only used for logs.
+  app.post('/api/telegram/webhook', async (req, res) => {
+    const configuredSecret = (process.env.TELEGRAM_WEBHOOK_SECRET || '').trim();
     if (configuredSecret) {
       const incomingSecret = String(req.headers['x-telegram-bot-api-secret-token'] || '');
       if (!verifyConstantTimeSecret(incomingSecret, configuredSecret)) {
@@ -1965,115 +2106,229 @@ async function startServer() {
       }
     }
 
+    const store = getStore();
     const msg = req.body?.message;
-    const chatId = String(msg?.chat?.id || '');
-    const allowedChatId = process.env.TELEGRAM_ADMIN_CHAT_ID;
-    if (allowedChatId && chatId !== allowedChatId) {
-      store.telegramLogs.unshift({
-        id: newId('tg'),
-        chatId: chatId || 'unknown',
-        action: 'Unauthorized Message',
-        fileName: '-',
-        status: 'rejected',
-        summary: 'Ignored message from non-whitelisted Telegram chat ID.',
-        createdAt: new Date().toISOString(),
-      });
-      saveStore();
-      res.status(403).json({ error: 'Forbidden chat ID.' });
+    const chatId = String(msg?.chat?.id ?? '');
+
+    // Acknowledge with 200 as soon as the request is authenticated: Telegram
+    // retries non-2xx responses, so a rejected chat would loop forever.
+    if (!msg || !chatId) {
+      res.json({ ok: true, ignored: 'no-message' });
       return;
     }
 
-    if (msg?.document) {
+    const allowedChatId = telegramAdminChatId();
+    if (allowedChatId && chatId !== allowedChatId) {
+      logTelegramEvent({
+        chatId,
+        action: 'Unauthorized message',
+        status: 'rejected',
+        summary: 'Ignored a message from a chat that is not TELEGRAM_ADMIN_CHAT_ID.',
+      });
+      res.json({ ok: true, ignored: 'chat-not-allowed' });
+      return;
+    }
+
+    const reply = async (text: string) => {
+      await sendTelegramMessage(chatId, text);
+    };
+
+    const text = typeof msg.text === 'string' ? msg.text.trim() : '';
+    const command = text.startsWith('/') ? text.split(/[\s@]/)[0].toLowerCase() : '';
+
+    if (command) {
+      if (command === '/status') {
+        const activeSession = store.telegramSessions[chatId];
+        const waiting = activeSession?.state === 'waiting_metadata';
+        await reply(
+          [
+            'D3V3NDRA teacher bot is online.',
+            waiting
+              ? `Waiting for details about "${activeSession?.tempFileName || 'your file'}".`
+              : 'No upload in progress. Send a PDF to publish a note.',
+          ].join('\n')
+        );
+      } else {
+        await reply(formatTelegramHelpMessage());
+      }
+      res.json({ ok: true, replied: true });
+      return;
+    }
+
+    if (msg.document) {
       const fileName = String(msg.document.file_name || 'telegram-note.pdf');
+      const mimeType = String(msg.document.mime_type || '');
+      const isPdf = mimeType === 'application/pdf' || /\.pdf$/i.test(fileName);
+      if (!isPdf) {
+        await reply('I can only publish PDF notes. Please send the note as a PDF file.');
+        res.json({ ok: true, rejected: 'not-a-pdf' });
+        return;
+      }
+
+      const download = await downloadTelegramFile(
+        String(msg.document.file_id || ''),
+        fileName,
+        UPLOADS_DIR
+      );
+      if (!download.ok) {
+        logTelegramEvent({
+          chatId,
+          action: 'File download failed',
+          fileName,
+          status: 'failed',
+          summary: download.description,
+        });
+        await reply(`I could not download "${fileName}".\n${download.description}`);
+        res.json({ ok: true, error: download.description });
+        return;
+      }
+
       store.telegramSessions[chatId] = {
         chatId,
         state: 'waiting_metadata',
         tempFileName: fileName,
+        tempFilePath: download.storedName,
         fileType: 'pdf',
         updatedAt: new Date().toISOString(),
       };
-      store.telegramLogs.unshift({
-        id: newId('tg'),
-        chatId: chatId || 'admin',
-        action: 'File Staged',
+      logTelegramEvent({
+        chatId,
+        action: 'File received',
         fileName,
         status: 'received',
-        summary: 'Waiting for Class / Subject / Title / Downloads metadata reply.',
-        createdAt: new Date().toISOString(),
+        summary: `Saved ${formatFileSize(download.bytes)}; waiting for Class / Subject / Title / Downloads.`,
       });
       saveStore();
-      res.json({
-        ok: true,
-        reply: 'Got it! Reply with:\nClass: Class 10\nSubject: Mathematics\nTitle: Chapter Notes\nDownloads: yes',
-      });
+
+      await reply(
+        [
+          `Got "${fileName}" (${formatFileSize(download.bytes)}).`,
+          '',
+          'Reply with:',
+          'Class: Class 10',
+          'Subject: Mathematics',
+          'Title: Chapter 4 Notes',
+          'Downloads: yes',
+        ].join('\n')
+      );
+      res.json({ ok: true, staged: true });
       return;
     }
 
-    if (msg?.text && store.telegramSessions[chatId]?.state === 'waiting_metadata') {
-      const parsed = parseTelegramMetadata(String(msg.text));
-      if (!parsed) {
-        res.json({
-          ok: false,
-          reply: 'Could not parse metadata. Include Class:, Subject:, and Title: lines.',
-        });
+    const session = store.telegramSessions[chatId];
+    if (text && session?.state === 'waiting_metadata') {
+      const sessionAgeMs = Date.now() - new Date(session.updatedAt).getTime();
+      if (!Number.isFinite(sessionAgeMs) || sessionAgeMs > TELEGRAM_SESSION_TTL_MS) {
+        store.telegramSessions[chatId] = {
+          chatId,
+          state: 'idle',
+          updatedAt: new Date().toISOString(),
+        };
+        saveStore();
+        await reply('That upload expired. Please send the PDF again.');
+        res.json({ ok: true, error: 'session-expired' });
         return;
       }
 
-      const session = store.telegramSessions[chatId];
-      const matchedClass =
-        store.classes.find((c) =>
-          c.name.toLowerCase().includes(parsed.className.toLowerCase())
-        ) || store.classes[0];
-      const matchedSubject =
-        store.subjects.find(
-          (s) =>
-            s.classId === matchedClass.id &&
-            s.name.toLowerCase().includes(parsed.subjectName.toLowerCase())
-        ) || store.subjects.find((s) => s.classId === matchedClass.id);
+      const parsed = parseTelegramMetadata(text);
+      if (!parsed) {
+        await reply('I could not read that. Include Class:, Subject:, and Title: lines.');
+        res.json({ ok: true, error: 'unparsed' });
+        return;
+      }
 
-      const safePdfName = `${Date.now()}-${(session.tempFileName || 'telegram_note.pdf').replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+      const matchedClass = store.classes.find((c) =>
+        c.name.toLowerCase().includes(parsed.className.toLowerCase())
+      );
+      if (!matchedClass) {
+        await reply(
+          `I could not match "${parsed.className}" to a class.\nAvailable: ${store.classes
+            .map((c) => c.name)
+            .join(', ')}`
+        );
+        res.json({ ok: true, error: 'class-not-found' });
+        return;
+      }
+
+      const matchedSubject = store.subjects.find(
+        (s) =>
+          s.classId === matchedClass.id &&
+          s.name.toLowerCase().includes(parsed.subjectName.toLowerCase())
+      );
+      if (!matchedSubject) {
+        await reply(
+          `"${parsed.subjectName}" is not a subject in ${matchedClass.name}.\nAvailable: ${store.subjects
+            .filter((s) => s.classId === matchedClass.id)
+            .map((s) => s.name)
+            .join(', ')}`
+        );
+        res.json({ ok: true, error: 'subject-not-found' });
+        return;
+      }
+
+      const storedFile = session.tempFilePath;
+      const storedPath = storedFile
+        ? path.resolve(UPLOADS_DIR, path.basename(storedFile))
+        : '';
+      if (!storedPath || !storedPath.startsWith(UPLOADS_DIR + path.sep) || !fs.existsSync(storedPath)) {
+        store.telegramSessions[chatId] = {
+          chatId,
+          state: 'idle',
+          updatedAt: new Date().toISOString(),
+        };
+        saveStore();
+        await reply('The uploaded file is no longer on the server. Please send the PDF again.');
+        res.json({ ok: true, error: 'file-missing' });
+        return;
+      }
+
       const mat: MaterialItem = {
         id: newId('mat'),
         title: parsed.title,
-        description: `Uploaded via Teacher Telegram Bot (${parsed.className} · ${parsed.subjectName})`,
+        description: `Uploaded via Teacher Telegram Bot (${matchedClass.name} · ${matchedSubject.name})`,
         classId: matchedClass.id,
-        subjectId: matchedSubject?.id || '',
+        subjectId: matchedSubject.id,
         studentId: null,
         fileType: 'pdf',
-        fileName: session.tempFileName || 'telegram_note.pdf',
-        filePath: safePdfName,
+        fileName: session.tempFileName || 'telegram-note.pdf',
+        filePath: storedFile!,
         downloadEnabled: parsed.downloadEnabled,
         uploadedVia: 'telegram',
         createdAt: new Date().toISOString(),
       };
 
-      // Persist readable PDF placeholder when ingested without direct Telegram file download token
-      const fullPath = path.resolve(UPLOADS_DIR, path.basename(safePdfName));
-      if (fullPath.startsWith(UPLOADS_DIR + path.sep) && !fs.existsSync(fullPath)) {
-        fs.copyFileSync(
-          path.resolve(UPLOADS_DIR, 'class10-quadratic-equations-handbook.pdf'),
-          fullPath
-        );
-      }
-
       store.materials.unshift(mat);
-      store.telegramSessions[chatId] = { chatId, state: 'idle', updatedAt: new Date().toISOString() };
-      store.telegramLogs.unshift({
-        id: newId('tg'),
-        chatId: chatId || 'admin',
-        action: 'PDF Published',
-        fileName: mat.fileName || safePdfName,
+      store.telegramSessions[chatId] = {
+        chatId,
+        state: 'idle',
+        updatedAt: new Date().toISOString(),
+      };
+      logTelegramEvent({
+        chatId,
+        action: 'PDF published',
+        fileName: mat.fileName || storedFile!,
         status: 'published',
-        summary: `Published "${mat.title}" to ${matchedClass.name} · ${matchedSubject?.name || parsed.subjectName}`,
-        createdAt: new Date().toISOString(),
+        summary: `Published "${mat.title}" to ${matchedClass.name} · ${matchedSubject.name}`,
       });
       saveStore();
 
       broadcastEvent('material', hydrateMaterial(mat, store), (c) => c.role === 'admin' || c.classId === matchedClass.id);
-      res.json({ ok: true, reply: `Uploaded to portal for ${matchedClass.name} · ${parsed.subjectName}` });
+      await reply(
+        [
+          `Published "${mat.title}" to ${matchedClass.name} · ${matchedSubject.name}.`,
+          `Downloads ${parsed.downloadEnabled ? 'enabled' : 'disabled'}.`,
+        ].join('\n')
+      );
+      res.json({ ok: true, published: true });
       return;
     }
 
+    // Never leave the teacher guessing: answer anything else with instructions.
+    await reply(
+      text
+        ? formatTelegramHelpMessage()
+        : 'I can only publish PDF notes. Send the note as a PDF file, or /help for instructions.'
+    );
     res.json({ ok: true });
   });
 

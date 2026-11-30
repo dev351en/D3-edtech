@@ -250,9 +250,27 @@ export interface TelegramLogEntry {
   chatId: string;
   action: string;
   fileName: string;
-  status: 'received' | 'published' | 'rejected';
+  status: 'received' | 'published' | 'rejected' | 'sent' | 'failed';
   summary: string;
   createdAt: string;
+}
+
+/** Live Telegram bot/webhook state for the admin console. */
+export interface TelegramStatus {
+  configured: boolean;
+  botConfigured: boolean;
+  secretConfigured: boolean;
+  adminChatId: string | null;
+  botUsername: string | null;
+  botName: string | null;
+  webhook: {
+    url: string;
+    pendingUpdateCount: number;
+    lastErrorAt: string | null;
+    lastErrorMessage: string | null;
+  } | null;
+  suggestedUrl: string | null;
+  suggestedUrlReason: string | null;
 }
 
 export interface EnquiryRecord {

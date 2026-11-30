@@ -64,6 +64,7 @@ import type {
   ScoreRecord,
   SubjectItem,
   TelegramLogEntry,
+  TelegramStatus,
   TestAttemptSummary,
   UserProfile,
 } from '../types';
@@ -313,6 +314,11 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
   const [testSaving, setTestSaving] = useState(false);
   const testImportInputRef = useRef<HTMLInputElement>(null);
 
+  // Telegram bot / webhook control
+  const [tgStatus, setTgStatus] = useState<TelegramStatus | null>(null);
+  const [tgStatusLoading, setTgStatusLoading] = useState(false);
+  const [tgBusy, setTgBusy] = useState<'register' | 'remove' | 'test' | null>(null);
+
   const notify = useCallback((type: 'ok' | 'err', text: string) => {
     toastManager.add({
       title: type === 'ok' ? 'Updated' : 'Action Failed',
@@ -354,6 +360,55 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
     });
     return unsubscribe;
   }, [token, fetchBootstrap]);
+
+  const fetchTelegramStatus = useCallback(async () => {
+    setTgStatusLoading(true);
+    try {
+      const res = await apiRequest<{ status: TelegramStatus }>('/api/admin/telegram', { token });
+      setTgStatus(res.status);
+    } catch {
+      // The panel falls back to "not configured" rather than blocking the page.
+      setTgStatus(null);
+    } finally {
+      setTgStatusLoading(false);
+    }
+  }, [token]);
+
+  useEffect(() => {
+    if (section === 'telegram') void fetchTelegramStatus();
+  }, [section, fetchTelegramStatus]);
+
+  const runTelegramAction = useCallback(
+    async (kind: 'register' | 'remove' | 'test') => {
+      setTgBusy(kind);
+      try {
+        if (kind === 'register') {
+          const res = await apiRequest<{ url: string }>('/api/admin/telegram/webhook', {
+            method: 'POST',
+            token,
+            body: {},
+          });
+          notify('ok', `Telegram will now deliver messages to ${res.url}`);
+        } else if (kind === 'remove') {
+          await apiRequest('/api/admin/telegram/webhook/remove', {
+            method: 'POST',
+            token,
+            body: {},
+          });
+          notify('ok', 'Webhook removed. Register it again before sending files.');
+        } else {
+          await apiRequest('/api/admin/telegram/test', { method: 'POST', token, body: {} });
+          notify('ok', 'Test message sent to the admin Telegram chat.');
+        }
+        await Promise.all([fetchTelegramStatus(), fetchBootstrap()]);
+      } catch (err) {
+        notify('err', err instanceof Error ? err.message : 'Telegram request failed.');
+      } finally {
+        setTgBusy(null);
+      }
+    },
+    [fetchBootstrap, fetchTelegramStatus, notify, token]
+  );
 
   const deferredStudentSearch = useDeferredValue(studentSearch);
 
@@ -2534,14 +2589,150 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                   <Frame>
                     <div className="grid grid-cols-1 divide-y divide-border lg:grid-cols-2 lg:divide-x lg:divide-y-0">
                       <FramePanel className="flex flex-col gap-4 p-6">
-                        <h2 className="text-lg font-bold text-foreground">
-                          Telegram Bot Phone Upload Pipeline
-                        </h2>
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <h2 className="text-lg font-bold text-foreground">
+                            Telegram Bot Phone Upload Pipeline
+                          </h2>
+                          <Button
+                            size="xs"
+                            variant="outline"
+                            loading={tgStatusLoading}
+                            onClick={() => void fetchTelegramStatus()}
+                          >
+                            Refresh status
+                          </Button>
+                        </div>
                         <p className="text-sm leading-relaxed text-muted-foreground">
                           Send any PDF note directly from your phone to your D3V3NDRA Telegram Bot.
-                          The webhook stages the file, asks for Class, Subject, Title, and Downloads
-                          permission, and publishes it live to matching student dashboards.
+                          The bot downloads the real file, asks for Class, Subject, Title, and
+                          Downloads permission, then publishes it live to matching student
+                          dashboards. New admission enquiries and fee payment proofs are also
+                          pushed to this chat.
                         </p>
+
+                        {tgStatus && !tgStatus.configured && (
+                          <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-xs leading-relaxed text-amber-900">
+                            Telegram is not fully configured. Set{' '}
+                            <span className="font-mono">TELEGRAM_BOT_TOKEN</span> and{' '}
+                            <span className="font-mono">TELEGRAM_ADMIN_CHAT_ID</span> on the server,
+                            then reload this page. Optional:{' '}
+                            <span className="font-mono">TELEGRAM_WEBHOOK_SECRET</span> and{' '}
+                            <span className="font-mono">APP_URL</span>.
+                          </div>
+                        )}
+
+                        <dl className="grid gap-2 rounded-xl border bg-muted/40 p-4 text-xs">
+                          <div className="flex flex-wrap justify-between gap-2">
+                            <dt className="text-muted-foreground">Bot</dt>
+                            <dd className="font-medium text-foreground">
+                              {tgStatusLoading && !tgStatus
+                                ? 'Checking…'
+                                : tgStatus?.botUsername
+                                  ? `@${tgStatus.botUsername}`
+                                  : tgStatus?.botConfigured
+                                    ? 'Token set, bot did not answer'
+                                    : 'Not configured'}
+                            </dd>
+                          </div>
+                          <div className="flex flex-wrap justify-between gap-2">
+                            <dt className="text-muted-foreground">Admin chat</dt>
+                            <dd className="font-mono text-foreground">
+                              {tgStatus?.adminChatId || 'Not configured'}
+                            </dd>
+                          </div>
+                          <div className="flex flex-wrap justify-between gap-2">
+                            <dt className="text-muted-foreground">Webhook</dt>
+                            <dd className="max-w-[70%] break-all text-right font-mono text-foreground">
+                              {tgStatus?.webhook?.url || 'Not registered'}
+                            </dd>
+                          </div>
+                          {tgStatus?.webhook && tgStatus.webhook.pendingUpdateCount > 0 && (
+                            <div className="flex flex-wrap justify-between gap-2">
+                              <dt className="text-muted-foreground">Pending updates</dt>
+                              <dd className="font-medium text-amber-700">
+                                {tgStatus.webhook.pendingUpdateCount}
+                              </dd>
+                            </div>
+                          )}
+                          {tgStatus?.webhook?.lastErrorMessage && (
+                            <div className="flex flex-wrap justify-between gap-2">
+                              <dt className="text-muted-foreground">Last delivery error</dt>
+                              <dd className="max-w-[70%] break-words text-right text-red-700">
+                                {tgStatus.webhook.lastErrorMessage}
+                                {tgStatus.webhook.lastErrorAt
+                                  ? ` (${formatShortDate(tgStatus.webhook.lastErrorAt)})`
+                                  : ''}
+                              </dd>
+                            </div>
+                          )}
+                          <div className="flex flex-wrap justify-between gap-2">
+                            <dt className="text-muted-foreground">Webhook secret</dt>
+                            <dd
+                              className={
+                                tgStatus?.secretConfigured
+                                  ? 'font-medium text-foreground'
+                                  : 'font-medium text-amber-700'
+                              }
+                            >
+                              {tgStatus?.secretConfigured ? 'Configured' : 'Not set'}
+                            </dd>
+                          </div>
+                        </dl>
+
+                        {tgStatus?.botConfigured && !tgStatus.secretConfigured && (
+                          <p className="text-xs leading-relaxed text-amber-700">
+                            Set <span className="font-mono">TELEGRAM_WEBHOOK_SECRET</span> and
+                            re-register the webhook. Without it, anyone who learns the webhook URL
+                            could post fake updates.
+                          </p>
+                        )}
+
+                        {tgStatus && !tgStatus.webhook?.url && tgStatus.suggestedUrl && (
+                          <p className="text-xs leading-relaxed text-muted-foreground">
+                            Registering will point Telegram at{' '}
+                            <span className="break-all font-mono text-foreground">
+                              {tgStatus.suggestedUrl}
+                            </span>
+                            .
+                          </p>
+                        )}
+                        {tgStatus && !tgStatus.suggestedUrl && tgStatus.suggestedUrlReason && (
+                          <p className="text-xs leading-relaxed text-amber-700">
+                            {tgStatus.suggestedUrlReason}
+                          </p>
+                        )}
+
+                        <div className="flex flex-wrap gap-2">
+                          <Button
+                            size="sm"
+                            loading={tgBusy === 'register'}
+                            disabled={!tgStatus?.botConfigured || Boolean(tgBusy)}
+                            onClick={() => void runTelegramAction('register')}
+                          >
+                            <Send aria-hidden="true" />
+                            {tgStatus?.webhook?.url ? 'Re-register webhook' : 'Register webhook'}
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            loading={tgBusy === 'remove'}
+                            disabled={!tgStatus?.webhook?.url || Boolean(tgBusy)}
+                            onClick={() => void runTelegramAction('remove')}
+                          >
+                            Remove webhook
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            loading={tgBusy === 'test'}
+                            disabled={!tgStatus?.configured || Boolean(tgBusy)}
+                            onClick={() => void runTelegramAction('test')}
+                          >
+                            <Send aria-hidden="true" />
+                            Send test message
+                          </Button>
+                        </div>
+
                         <div className="flex flex-col gap-1.5 rounded-xl border bg-muted/40 p-4 font-mono text-xs text-foreground">
                           <p className="text-muted-foreground">Webhook Endpoint</p>
                           <p className="break-all">POST /api/telegram/webhook</p>
@@ -2550,6 +2741,9 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                           <p>Subject: Mathematics</p>
                           <p>Title: Chapter 4 Notes</p>
                           <p>Downloads: yes</p>
+                          <p className="pt-2 text-muted-foreground">Bot Commands</p>
+                          <p>/status — is the bot ready for an upload?</p>
+                          <p>/help — the reply format above</p>
                         </div>
                       </FramePanel>
 
@@ -2592,6 +2786,12 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                       <FrameTitle>Recent Telegram Upload Events</FrameTitle>
                     </FrameHeader>
                     <FramePanel className="divide-y p-0">
+                      {data.telegramLogs.length === 0 && (
+                        <p className="px-5 py-6 text-sm text-muted-foreground">
+                          No Telegram activity yet. Send a PDF to the bot, or use the test button
+                          above.
+                        </p>
+                      )}
                       {data.telegramLogs.map((log) => (
                         <div
                           key={log.id}
@@ -2604,9 +2804,22 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                             </p>
                             <p className="mt-0.5 text-xs text-muted-foreground">{log.summary}</p>
                           </div>
-                          <span className="text-xs text-muted-foreground">
-                            {formatShortDate(log.createdAt)}
-                          </span>
+                          <div className="flex items-center gap-2 sm:flex-col sm:items-end">
+                            <span
+                              className={
+                                log.status === 'published' || log.status === 'sent'
+                                  ? 'text-xs font-medium text-emerald-700'
+                                  : log.status === 'failed' || log.status === 'rejected'
+                                    ? 'text-xs font-medium text-red-700'
+                                    : 'text-xs font-medium text-amber-700'
+                              }
+                            >
+                              {log.status}
+                            </span>
+                            <span className="text-xs text-muted-foreground">
+                              {formatShortDate(log.createdAt)}
+                            </span>
+                          </div>
                         </div>
                       ))}
                     </FramePanel>
