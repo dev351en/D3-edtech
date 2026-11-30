@@ -1306,10 +1306,54 @@ let supabaseSyncTimer: ReturnType<typeof setTimeout> | null = null;
 let supabaseSyncInFlight = false;
 let supabaseSyncQueued = false;
 let supabaseStoreActive = false;
+let supabaseStoreError: string | null = null;
 
 /** True only after Supabase hydration actually succeeded. */
 export function isSupabaseStoreActive(): boolean {
   return supabaseStoreActive;
+}
+
+function supabaseConfigIssue(): string | null {
+  const url = process.env.SUPABASE_URL?.trim();
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  if (!url) return 'missing_url';
+  if (!url.startsWith('https://')) return 'invalid_url';
+  if (!key) return 'missing_service_key';
+  if (key.length <= 20) return 'invalid_service_key';
+  return null;
+}
+
+function classifySupabaseError(err: unknown): string {
+  const message = (err instanceof Error ? err.message : String(err)).toLowerCase();
+  if (message.includes('does not exist') || message.includes('42p01') || message.includes('schema cache')) {
+    return 'table_missing';
+  }
+  if (message.includes('permission denied') || message.includes('row-level security') || message.includes('42501')) {
+    return 'permission_denied';
+  }
+  if (message.includes('invalid api key') || message.includes('jwt') || message.includes('unauthorized')) {
+    return 'invalid_key';
+  }
+  if (message.includes('fetch failed') || message.includes('enotfound') || message.includes('timeout')) {
+    return 'unreachable';
+  }
+  return 'error';
+}
+
+export interface SupabaseStoreDiagnostics {
+  configured: boolean;
+  active: boolean;
+  reason: string | null;
+}
+
+/** Safe-to-expose storage diagnostics (no URLs, keys or error text). */
+export function getSupabaseStoreDiagnostics(): SupabaseStoreDiagnostics {
+  const configIssue = supabaseConfigIssue();
+  return {
+    configured: configIssue === null,
+    active: supabaseStoreActive,
+    reason: supabaseStoreActive ? null : (configIssue ?? supabaseStoreError ?? 'pending'),
+  };
 }
 
 function isPortalDatabase(value: unknown): value is PortalDatabase {
@@ -1359,7 +1403,11 @@ async function flushSupabasePersist(): Promise<void> {
  * Must be awaited before the first `getStore()` call.
  */
 export async function hydrateStoreFromSupabase(): Promise<void> {
-  if (!isSupabaseStoreEnabled()) return;
+  const configIssue = supabaseConfigIssue();
+  if (configIssue) {
+    console.log(`[store] Supabase storage not configured (${configIssue}); using local JSON file.`);
+    return;
+  }
   try {
     const snapshot = await loadStoreSnapshot<unknown>();
     if (snapshot != null) {
@@ -1372,16 +1420,19 @@ export async function hydrateStoreFromSupabase(): Promise<void> {
       fs.renameSync(tmpPath, STORE_PATH);
       memoryStore = null;
       supabaseStoreActive = true;
+      supabaseStoreError = null;
       console.log('[store] Loaded portal state from Supabase.');
       return;
     }
     const db = getStore();
     await saveStoreSnapshot(db);
     supabaseStoreActive = true;
+    supabaseStoreError = null;
     console.log('[store] Supabase table was empty — uploaded the current local state.');
   } catch (err) {
+    supabaseStoreError = classifySupabaseError(err);
     console.error(
-      '[store] Supabase hydration failed; continuing with the local JSON file:',
+      `[store] Supabase hydration failed (${supabaseStoreError}); continuing with the local JSON file:`,
       err instanceof Error ? err.message : err
     );
   }

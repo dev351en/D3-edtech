@@ -15,7 +15,7 @@ import {
   verifySessionToken,
   type SessionPayload,
 } from './server/auth.ts';
-import { getStore, hydrateStoreFromSupabase, isSupabaseStoreActive, newId, saveStore, UPLOADS_DIR } from './server/store.ts';
+import { getStore, getSupabaseStoreDiagnostics, hydrateStoreFromSupabase, isSupabaseStoreActive, newId, saveStore, UPLOADS_DIR } from './server/store.ts';
 import { getSupabaseAdmin } from './server/supabaseClient.ts';
 import {
   buildUpiPaymentUri,
@@ -252,6 +252,7 @@ async function startServer() {
       process.env.ADMIN_PASSWORD && process.env.ADMIN_PASSWORD.trim().length > 0
     );
     const adminClaimed = adminConfiguredViaEnv || Boolean(store.settings.adminClaimedHash);
+    const storageDiag = getSupabaseStoreDiagnostics();
 
     const status: PortalStatus = {
       mode: supabaseActive ? 'supabase' : 'local',
@@ -261,6 +262,12 @@ async function startServer() {
       instituteUpiName: store.settings.instituteUpiName,
       telegramConfigured: Boolean(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_ADMIN_CHAT_ID),
       appUrl: process.env.APP_URL || '',
+      storage: {
+        driver: storageDiag.active ? 'supabase' : 'file',
+        configured: storageDiag.configured,
+        active: storageDiag.active,
+        reason: storageDiag.reason,
+      },
       previewStudents: !supabaseActive
         ? store.users
             .filter((u) => u.id === 'stu-demo')

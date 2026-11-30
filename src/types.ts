@@ -287,6 +287,16 @@ export interface PortalStatus {
     className: string;
   }>;
   feeConfig?: Record<string, Record<string, { monthlyFee: number; currency: string; description: string }>>;
+  /**
+   * Durable-storage diagnostics. Safe to expose: booleans plus a short reason
+   * code (e.g. `missing_service_key`, `table_missing`), never URLs or keys.
+   */
+  storage?: {
+    driver: 'supabase' | 'file';
+    configured: boolean;
+    active: boolean;
+    reason: string | null;
+  };
 }
 
 export interface AdminOverviewStats {
