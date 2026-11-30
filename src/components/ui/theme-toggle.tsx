@@ -1,10 +1,10 @@
 import { SunIcon, MoonIcon, MonitorIcon } from 'lucide-react';
 import { useTheme } from '../../contexts/ThemeContext';
 import { Button } from './button';
-import { Tooltip } from 'antd';
+import { SimpleTooltip } from './tooltip';
 
 export function ThemeToggle() {
-  const { theme, resolvedTheme, setTheme, toggleTheme } = useTheme();
+  const { theme, toggleTheme } = useTheme();
 
   const icons = {
     light: SunIcon,
@@ -21,7 +21,7 @@ export function ThemeToggle() {
   const Icon = icons[theme];
 
   return (
-    <Tooltip title={labels[theme]}>
+    <SimpleTooltip label={labels[theme]}>
       <Button
         variant="ghost"
         size="sm"
@@ -31,12 +31,12 @@ export function ThemeToggle() {
       >
         <Icon className="h-5 w-5" aria-hidden="true" />
       </Button>
-    </Tooltip>
+    </SimpleTooltip>
   );
 }
 
 export function ThemeSelector() {
-  const { theme, resolvedTheme, setTheme } = useTheme();
+  const { theme, setTheme } = useTheme();
 
   const options = [
     { value: 'light' as const, label: 'Light', icon: SunIcon },
@@ -47,7 +47,7 @@ export function ThemeSelector() {
   return (
     <div className="flex items-center gap-1 p-1 bg-muted/50 rounded-lg">
       {options.map(({ value, label, icon: Icon }) => (
-        <Tooltip key={value} title={label}>
+        <SimpleTooltip key={value} label={label}>
           <button
             type="button"
             onClick={() => setTheme(value)}
@@ -61,7 +61,7 @@ export function ThemeSelector() {
           >
             <Icon className="h-4 w-4" aria-hidden="true" />
           </button>
-        </Tooltip>
+        </SimpleTooltip>
       ))}
     </div>
   );

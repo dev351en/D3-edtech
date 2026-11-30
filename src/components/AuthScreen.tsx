@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useState } from 'react';
 import type { PortalStatus, UserProfile } from '../types';
 import { installInPageNavigation } from '../lib/inPageNav';
 import { LandingHeader } from './landing/LandingHeader';
@@ -10,7 +10,12 @@ import { LandingResults } from './landing/LandingResults';
 import { LandingAdmissions, LandingFaq } from './landing/LandingAdmissions';
 import { LandingPortalAccess } from './landing/LandingPortalAccess';
 import { LandingFooter } from './landing/LandingFooter';
-import { SignIn } from './SignIn';
+
+// Ant Design powers the sign-in form, so it is fetched only when the visitor
+// actually opens `#signin`. The landing page itself ships without it.
+const SignInScreen = lazy(() =>
+  import('./SignInScreen').then((module) => ({ default: module.SignInScreen }))
+);
 
 interface AuthScreenProps {
   status: PortalStatus | null;
@@ -51,10 +56,18 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
 
   if (showSignIn) {
     return (
-      <SignIn
-        onAuthenticated={onAuthenticated}
-        onBackToHome={handleBackToHome}
-      />
+      <Suspense
+        fallback={
+          <div className="flex min-h-screen items-center justify-center bg-background text-muted-foreground">
+            <span className="font-mono text-sm">Loading sign in…</span>
+          </div>
+        }
+      >
+        <SignInScreen
+          onAuthenticated={onAuthenticated}
+          onBackToHome={handleBackToHome}
+        />
+      </Suspense>
     );
   }
 

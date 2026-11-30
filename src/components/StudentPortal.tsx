@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
 import {
   Alert,
   App as AntdApp,
@@ -220,9 +220,11 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
 
   const profile = data?.profile || initialUser;
 
+  const deferredSearchQuery = useDeferredValue(searchQuery);
+
   const filteredMaterials = useMemo(() => {
     if (!data) return [];
-    const q = searchQuery.trim().toLowerCase();
+    const q = deferredSearchQuery.trim().toLowerCase();
     return data.materials.filter((m) => {
       if (subjectFilter !== 'all' && m.subjectId !== subjectFilter) return false;
       if (typeFilter !== 'all' && m.fileType !== typeFilter) return false;
@@ -232,7 +234,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
       }
       return true;
     });
-  }, [data, subjectFilter, typeFilter, searchQuery]);
+  }, [data, subjectFilter, typeFilter, deferredSearchQuery]);
 
   const activeInvoice = useMemo(() => {
     if (!data || data.invoices.length === 0) return null;

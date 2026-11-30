@@ -103,8 +103,8 @@ export default defineConfig(() => {
           if (error) {
             return;
           }
-          const distDir = path.resolve(__dirname, 'dist');
-          const srcAssets = path.resolve(__dirname, 'src/assets');
+          const distDir = path.resolve(import.meta.dirname, 'dist');
+          const srcAssets = path.resolve(import.meta.dirname, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
@@ -114,7 +114,48 @@ export default defineConfig(() => {
     ],
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        '@': path.resolve(import.meta.dirname, '.'),
+      },
+    },
+    build: {
+      // Long-lived vendor chunks: when only app code changes, returning
+      // visitors re-download just the small app chunk instead of React + Ant
+      // Design. `entriesAware` keeps entry-only modules out of the shared
+      // vendor chunks, so the public landing page never pays for libraries
+      // that only the admin console or student portal import.
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [
+              {
+                name: 'react-vendor',
+                test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/,
+                priority: 40,
+              },
+              {
+                name: 'antd-vendor',
+                test: /node_modules[\\/](antd|@ant-design|@rc-component|rc-[^\\/]+)[\\/]/,
+                priority: 30,
+                entriesAware: true,
+                minSize: 25_000,
+              },
+              {
+                name: 'motion-vendor',
+                test: /node_modules[\\/](motion|framer-motion|motion-dom|motion-utils)[\\/]/,
+                priority: 20,
+                entriesAware: true,
+                minSize: 25_000,
+              },
+              {
+                name: 'ui-vendor',
+                test: /node_modules[\\/](@base-ui|@floating-ui)[\\/]/,
+                priority: 10,
+                entriesAware: true,
+                minSize: 25_000,
+              },
+            ],
+          },
+        },
       },
     },
     server: {

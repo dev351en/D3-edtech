@@ -2,3 +2,5 @@ User-agent: *
 Allow: /
 
 Disallow: /api/
+
+Sitemap: https://d3v3ndra-edtech.vercel.app/sitemap.xml

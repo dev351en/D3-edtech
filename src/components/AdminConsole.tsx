@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Badge as AntBadge,
   Breadcrumb as AntBreadcrumb,
@@ -355,14 +355,16 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
     return unsubscribe;
   }, [token, fetchBootstrap]);
 
+  const deferredStudentSearch = useDeferredValue(studentSearch);
+
   const filteredStudents = useMemo(() => {
-    const q = studentSearch.trim().toLowerCase();
+    const q = deferredStudentSearch.trim().toLowerCase();
     return (data?.students || []).filter(
       (s) =>
         !q ||
         `${s.fullName} ${s.email} ${s.rollNumber} ${s.className || ''}`.toLowerCase().includes(q)
     );
-  }, [data, studentSearch]);
+  }, [data, deferredStudentSearch]);
 
   const filteredInvoices = useMemo(() => {
     const list = data?.invoices || [];

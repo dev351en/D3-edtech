@@ -1,12 +1,13 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Alert, Button, Form, Input, Select, Typography } from 'antd';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
+  CheckCircle2,
   ChevronDown,
   MessageCircle,
   Phone,
   Plus,
   Send,
+  TriangleAlert,
 } from 'lucide-react';
 import { apiRequest } from '../../lib/api';
 import {
@@ -21,8 +22,11 @@ import {
   type EnquiryPrefill,
 } from '../../lib/instituteContent';
 import { SectionHeading } from './LandingPrimitives';
-
-const { Text } = Typography;
+import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
+import { Button } from '../ui/button';
+import { Input } from '../ui/input';
+import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from '../ui/select';
+import { Textarea } from '../ui/textarea';
 
 function normalizeIndianMobile(raw: string): string {
   return raw.replace(/[\s()-]/g, '').replace(/^\+?91/, '').replace(/^0/, '');
@@ -34,14 +38,33 @@ function isValidIndianMobile(raw: string): boolean {
 
 interface EnquiryValues {
   studentName: string;
-  guardianName?: string;
+  guardianName: string;
   contactNumber: string;
   studentClass: string;
   subject: string;
-  tuitionType?: string;
+  tuitionType: string;
   academicGoal: string;
-  message?: string;
+  message: string;
 }
+
+type EnquiryField = keyof EnquiryValues;
+type EnquiryErrors = Partial<Record<EnquiryField, string>>;
+
+const EMPTY_ENQUIRY: EnquiryValues = {
+  studentName: '',
+  guardianName: '',
+  contactNumber: '',
+  studentClass: '',
+  subject: '',
+  tuitionType: '',
+  academicGoal: '',
+  message: '',
+};
+
+const CLASS_SELECT_ITEMS = CLASS_OPTIONS.map((value) => ({ value, label: value }));
+const SUBJECT_SELECT_ITEMS = SUBJECT_OPTIONS.map((value) => ({ value, label: value }));
+const GOAL_SELECT_ITEMS = ACADEMIC_GOAL_OPTIONS.map((value) => ({ value, label: value }));
+const TUITION_SELECT_ITEMS = TUITION_TYPE_OPTIONS.map(({ value, label }) => ({ value, label }));
 
 interface EnquiryResponse {
   ok: boolean;
@@ -49,8 +72,18 @@ interface EnquiryResponse {
   createdAt: string;
 }
 
+const labelClassName =
+  'text-[12px] font-semibold uppercase tracking-[0.08em] text-muted-foreground';
+
+/**
+ * The enquiry form is the landing page's only conversion surface, so it is
+ * deliberately plain React: no form library and no Ant Design. That keeps the
+ * public page's first load free of a UI framework it would otherwise need for
+ * this one card.
+ */
 export const LandingAdmissions: React.FC = () => {
-  const [form] = Form.useForm<EnquiryValues>();
+  const [values, setValues] = useState<EnquiryValues>(EMPTY_ENQUIRY);
+  const [errors, setErrors] = useState<EnquiryErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [showDetails, setShowDetails] = useState(false);
@@ -58,6 +91,18 @@ export const LandingAdmissions: React.FC = () => {
     id: string;
     values: EnquiryValues;
   } | null>(null);
+
+  const fieldRefs = useRef<Partial<Record<EnquiryField, HTMLElement | null>>>({});
+
+  const setField = useCallback(<K extends EnquiryField>(field: K, value: EnquiryValues[K]) => {
+    setValues((current) => ({ ...current, [field]: value }));
+    setErrors((current) => {
+      if (!current[field]) return current;
+      const next = { ...current };
+      delete next[field];
+      return next;
+    });
+  }, []);
 
   /*
    * A class card or a tuition-format card can hand the form its answer, so the
@@ -67,36 +112,67 @@ export const LandingAdmissions: React.FC = () => {
     const handler = (event: Event) => {
       const detail = (event as CustomEvent<EnquiryPrefill>).detail;
       if (!detail) return;
-      if (detail.studentClass) form.setFieldValue('studentClass', detail.studentClass);
+      if (detail.studentClass) setField('studentClass', detail.studentClass);
       if (detail.tuitionType) {
-        form.setFieldValue('tuitionType', detail.tuitionType);
+        setField('tuitionType', detail.tuitionType);
         setShowDetails(true);
       }
     };
     window.addEventListener(ENQUIRY_PREFILL_EVENT, handler as EventListener);
     return () => window.removeEventListener(ENQUIRY_PREFILL_EVENT, handler as EventListener);
-  }, [form]);
+  }, [setField]);
 
-  const handleFinish = async (values: EnquiryValues) => {
+  const validate = (candidate: EnquiryValues): EnquiryErrors => {
+    const next: EnquiryErrors = {};
+    if (candidate.studentName.trim().length < 2) {
+      next.studentName = "Enter the student's name.";
+    }
+    if (!candidate.contactNumber.trim()) {
+      next.contactNumber = 'Enter a contact number.';
+    } else if (!isValidIndianMobile(candidate.contactNumber)) {
+      next.contactNumber = 'Enter a valid 10-digit Indian mobile number.';
+    }
+    if (!candidate.studentClass) next.studentClass = "Select the student's class.";
+    if (!candidate.subject) next.subject = 'Select a subject.';
+    if (!candidate.academicGoal) next.academicGoal = 'Select an academic goal.';
+    if (candidate.guardianName.trim() && candidate.guardianName.trim().length < 2) {
+      next.guardianName = 'Enter the full name, or leave this blank.';
+    }
+    return next;
+  };
+
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
     setSubmitError(null);
+
+    const nextErrors = validate(values);
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors);
+      // Send focus to the first field the reader has to fix.
+      const firstInvalid = (Object.keys(nextErrors) as EnquiryField[])[0];
+      fieldRefs.current[firstInvalid]?.focus();
+      return;
+    }
+
+    setErrors({});
     setSubmitting(true);
     try {
       const response = await apiRequest<EnquiryResponse>('/api/enquiries', {
         method: 'POST',
         body: {
           studentName: values.studentName.trim(),
-          guardianName: values.guardianName?.trim() ?? '',
+          guardianName: values.guardianName.trim(),
           contactNumber: normalizeIndianMobile(values.contactNumber),
           studentClass: values.studentClass,
           subject: values.subject,
-          tuitionType: values.tuitionType ?? '',
+          tuitionType: values.tuitionType,
           academicGoal: values.academicGoal,
-          message: values.message?.trim() ?? '',
+          message: values.message.trim(),
         },
       });
       if (!response?.ok) throw new Error('The enquiry could not be recorded. Please try again.');
       setSubmitted({ id: response.enquiryId, values });
-      form.resetFields();
+      setValues(EMPTY_ENQUIRY);
       setShowDetails(false);
     } catch (error) {
       setSubmitError(
@@ -127,6 +203,25 @@ export const LandingAdmissions: React.FC = () => {
         : CONTACT.whatsappHref,
     [submitted]
   );
+
+  const errorProps = (field: EnquiryField) =>
+    errors[field]
+      ? {
+          'aria-invalid': true as const,
+          'aria-describedby': `enquiry-${field}-error`,
+        }
+      : {};
+
+  const renderError = (field: EnquiryField) =>
+    errors[field] ? (
+      <p
+        id={`enquiry-${field}-error`}
+        className="m-0 flex items-center gap-1.5 text-[11.5px] font-medium text-destructive"
+      >
+        <TriangleAlert className="size-3.5 shrink-0" aria-hidden="true" />
+        {errors[field]}
+      </p>
+    ) : null;
 
   return (
     <section id="admissions" className="bg-background py-16 sm:py-20 lg:py-24">
@@ -203,27 +298,23 @@ export const LandingAdmissions: React.FC = () => {
           {/* Form */}
           <div className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
             {submitted ? (
-              <div className="flex flex-col gap-4" >
-                <Alert
-                  type="success"
-                  showIcon
-                  title="Enquiry received"
-                  description={
-                    <>
+              <div className="flex flex-col gap-4">
+                <Alert variant="success">
+                  <CheckCircle2 aria-hidden="true" />
+                  <AlertTitle>Enquiry received</AlertTitle>
+                  <AlertDescription>
+                    <p className="m-0">
                       Your enquiry has been recorded. I will call you on{' '}
-                      <Text strong className="text-foreground">
+                      <strong className="font-semibold text-foreground">
                         {submitted.values.contactNumber}
-                      </Text>{' '}
+                      </strong>{' '}
                       to discuss programme availability and scheduling.
-                      <br />
-                      <Text type="secondary" className="font-mono text-[11px]">
-                        Reference: {submitted.id}
-                      </Text>
-                    </>
-                  }
-                  className="border-success/30 bg-success/10"
-                  style={{ background: 'var(--card)' }}
-                />
+                    </p>
+                    <p className="m-0 mt-1.5 font-mono text-[11px] text-muted-foreground">
+                      Reference: {submitted.id}
+                    </p>
+                  </AlertDescription>
+                </Alert>
                 <div className="flex flex-col gap-2.5 sm:flex-row">
                   <a
                     href={whatsappLink}
@@ -235,12 +326,13 @@ export const LandingAdmissions: React.FC = () => {
                     Send the same details on WhatsApp
                   </a>
                   <Button
-                    size="large"
+                    type="button"
+                    variant="outline"
+                    className="flex-1"
                     onClick={() => {
                       setSubmitted(null);
                       setSubmitError(null);
                     }}
-                    className="flex-1"
                   >
                     Submit another enquiry
                   </Button>
@@ -251,13 +343,7 @@ export const LandingAdmissions: React.FC = () => {
                 </p>
               </div>
             ) : (
-              <Form<EnquiryValues>
-                form={form}
-                layout="vertical"
-                requiredMark={false}
-                onFinish={handleFinish}
-                className="flex flex-col"
-              >
+              <form className="flex flex-col" onSubmit={handleSubmit} noValidate>
                 <div className="mb-5 flex items-center justify-between gap-2">
                   <h3 className="m-0 font-heading text-[15px] font-bold text-foreground">
                     Admission enquiry
@@ -267,73 +353,136 @@ export const LandingAdmissions: React.FC = () => {
                   </span>
                 </div>
 
-                <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
-                  <Form.Item
-                    label="Student's Name"
-                    name="studentName"
-                    rules={[{ required: true, message: "Enter the student's name." }]}
-                  >
-                    <Input size="large" autoComplete="name" placeholder="Full name" />
-                  </Form.Item>
-                  <Form.Item
-                    label="Contact Number"
-                    name="contactNumber"
-                    rules={[
-                      { required: true, message: 'Enter a contact number.' },
-                      {
-                        validator: (_, value: string) =>
-                          !value
-                            ? Promise.resolve()
-                            : isValidIndianMobile(value)
-                              ? Promise.resolve()
-                              : Promise.reject(
-                                  new Error('Enter a valid 10-digit Indian mobile number.')
-                                ),
-                      },
-                    ]}
-                  >
+                <div className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2">
+                  <div className="flex flex-col gap-1.5">
+                    <label htmlFor="enquiry-studentName" className={labelClassName}>
+                      Student&apos;s Name
+                    </label>
                     <Input
-                      size="large"
+                      id="enquiry-studentName"
+                      size="lg"
+                      autoComplete="name"
+                      placeholder="Full name"
+                      value={values.studentName}
+                      onChange={(e) => setField('studentName', e.target.value)}
+                      ref={(node: HTMLInputElement | null) => {
+                        fieldRefs.current.studentName = node;
+                      }}
+                      {...errorProps('studentName')}
+                    />
+                    {renderError('studentName')}
+                  </div>
+
+                  <div className="flex flex-col gap-1.5">
+                    <label htmlFor="enquiry-contactNumber" className={labelClassName}>
+                      Contact Number
+                    </label>
+                    <Input
+                      id="enquiry-contactNumber"
+                      size="lg"
                       type="tel"
                       inputMode="tel"
                       autoComplete="tel"
                       placeholder="+91 98765 43210"
+                      value={values.contactNumber}
+                      onChange={(e) => setField('contactNumber', e.target.value)}
+                      ref={(node: HTMLInputElement | null) => {
+                        fieldRefs.current.contactNumber = node;
+                      }}
+                      {...errorProps('contactNumber')}
                     />
-                  </Form.Item>
-                  <Form.Item
-                    label="Student's Class or Grade"
-                    name="studentClass"
-                    rules={[{ required: true, message: "Select the student's class." }]}
-                  >
+                    {renderError('contactNumber')}
+                  </div>
+
+                  <div className="flex flex-col gap-1.5">
+                    <label htmlFor="enquiry-studentClass" className={labelClassName}>
+                      Student&apos;s Class or Grade
+                    </label>
                     <Select
-                      size="large"
-                      placeholder="Select class"
-                      options={CLASS_OPTIONS.map((v) => ({ value: v, label: v }))}
-                    />
-                  </Form.Item>
-                  <Form.Item
-                    label="Subject of Interest"
-                    name="subject"
-                    rules={[{ required: true, message: 'Select a subject.' }]}
-                  >
+                      items={CLASS_SELECT_ITEMS}
+                      value={values.studentClass || null}
+                      onValueChange={(next) => setField('studentClass', next ? String(next) : '')}
+                    >
+                      <SelectTrigger
+                        id="enquiry-studentClass"
+                        size="lg"
+                        ref={(node: HTMLButtonElement | null) => {
+                          fieldRefs.current.studentClass = node;
+                        }}
+                        {...errorProps('studentClass')}
+                      >
+                        <SelectValue placeholder="Select class" />
+                      </SelectTrigger>
+                      <SelectPopup>
+                        {CLASS_SELECT_ITEMS.map((item) => (
+                          <SelectItem key={item.value} value={item.value}>
+                            {item.label}
+                          </SelectItem>
+                        ))}
+                      </SelectPopup>
+                    </Select>
+                    {renderError('studentClass')}
+                  </div>
+
+                  <div className="flex flex-col gap-1.5">
+                    <label htmlFor="enquiry-subject" className={labelClassName}>
+                      Subject of Interest
+                    </label>
                     <Select
-                      size="large"
-                      placeholder="Select subject"
-                      options={SUBJECT_OPTIONS.map((v) => ({ value: v, label: v }))}
-                    />
-                  </Form.Item>
-                  <Form.Item
-                    label="Academic Goal"
-                    name="academicGoal"
-                    className="sm:col-span-2"
-                    rules={[{ required: true, message: 'Select an academic goal.' }]}
-                  >
+                      items={SUBJECT_SELECT_ITEMS}
+                      value={values.subject || null}
+                      onValueChange={(next) => setField('subject', next ? String(next) : '')}
+                    >
+                      <SelectTrigger
+                        id="enquiry-subject"
+                        size="lg"
+                        ref={(node: HTMLButtonElement | null) => {
+                          fieldRefs.current.subject = node;
+                        }}
+                        {...errorProps('subject')}
+                      >
+                        <SelectValue placeholder="Select subject" />
+                      </SelectTrigger>
+                      <SelectPopup>
+                        {SUBJECT_SELECT_ITEMS.map((item) => (
+                          <SelectItem key={item.value} value={item.value}>
+                            {item.label}
+                          </SelectItem>
+                        ))}
+                      </SelectPopup>
+                    </Select>
+                    {renderError('subject')}
+                  </div>
+
+                  <div className="flex flex-col gap-1.5 sm:col-span-2">
+                    <label htmlFor="enquiry-academicGoal" className={labelClassName}>
+                      Academic Goal
+                    </label>
                     <Select
-                      size="large"
-                      placeholder="What is the student working towards?"
-                      options={ACADEMIC_GOAL_OPTIONS.map((v) => ({ value: v, label: v }))}
-                    />
-                  </Form.Item>
+                      items={GOAL_SELECT_ITEMS}
+                      value={values.academicGoal || null}
+                      onValueChange={(next) => setField('academicGoal', next ? String(next) : '')}
+                    >
+                      <SelectTrigger
+                        id="enquiry-academicGoal"
+                        size="lg"
+                        ref={(node: HTMLButtonElement | null) => {
+                          fieldRefs.current.academicGoal = node;
+                        }}
+                        {...errorProps('academicGoal')}
+                      >
+                        <SelectValue placeholder="What is the student working towards?" />
+                      </SelectTrigger>
+                      <SelectPopup>
+                        {GOAL_SELECT_ITEMS.map((item) => (
+                          <SelectItem key={item.value} value={item.value}>
+                            {item.label}
+                          </SelectItem>
+                        ))}
+                      </SelectPopup>
+                    </Select>
+                    {renderError('academicGoal')}
+                  </div>
                 </div>
 
                 <button
@@ -341,7 +490,7 @@ export const LandingAdmissions: React.FC = () => {
                   onClick={() => setShowDetails((value) => !value)}
                   aria-expanded={showDetails}
                   aria-controls="enquiry-details"
-                  className="pressable mb-4 inline-flex w-fit items-center gap-2 rounded-lg border border-border bg-muted/40 px-3.5 py-2 text-[12.5px] font-semibold text-foreground hover:bg-muted"
+                  className="pressable mt-4 mb-4 inline-flex w-fit items-center gap-2 rounded-lg border border-border bg-muted/40 px-3.5 py-2 text-[12.5px] font-semibold text-foreground hover:bg-muted"
                 >
                   <Plus
                     className={`size-4 text-primary transition-transform duration-[var(--dur-fast)] ease-[var(--ease-smooth)] ${
@@ -355,70 +504,91 @@ export const LandingAdmissions: React.FC = () => {
                 </button>
 
                 {showDetails && (
-                  <div id="enquiry-details" className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
-                    <Form.Item
-                      label="Parent's or Guardian's Name"
-                      name="guardianName"
-                      rules={[
-                        {
-                          validator: (_, value?: string) =>
-                            !value || value.trim().length >= 2
-                              ? Promise.resolve()
-                              : Promise.reject(
-                                  new Error('Enter the full name, or leave this blank.')
-                                ),
-                        },
-                      ]}
-                    >
-                      <Input size="large" autoComplete="off" placeholder="Optional" />
-                    </Form.Item>
-                    <Form.Item label="Preferred Tuition Type" name="tuitionType">
-                      <Select
-                        size="large"
-                        allowClear
-                        placeholder="I will advise"
-                        options={TUITION_TYPE_OPTIONS.map((o) => ({
-                          value: o.value,
-                          label: o.label,
-                        }))}
+                  <div
+                    id="enquiry-details"
+                    className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2"
+                  >
+                    <div className="flex flex-col gap-1.5">
+                      <label htmlFor="enquiry-guardianName" className={labelClassName}>
+                        Parent&apos;s or Guardian&apos;s Name
+                      </label>
+                      <Input
+                        id="enquiry-guardianName"
+                        size="lg"
+                        autoComplete="off"
+                        placeholder="Optional"
+                        value={values.guardianName}
+                        onChange={(e) => setField('guardianName', e.target.value)}
+                        ref={(node: HTMLInputElement | null) => {
+                          fieldRefs.current.guardianName = node;
+                        }}
+                        {...errorProps('guardianName')}
                       />
-                    </Form.Item>
-                    <Form.Item label="Additional Message" name="message" className="sm:col-span-2">
-                      <Input.TextArea
+                      {renderError('guardianName')}
+                    </div>
+
+                    <div className="flex flex-col gap-1.5">
+                      <label htmlFor="enquiry-tuitionType" className={labelClassName}>
+                        Preferred Tuition Type
+                      </label>
+                      <Select
+                        items={TUITION_SELECT_ITEMS}
+                        value={values.tuitionType || null}
+                        onValueChange={(next) => setField('tuitionType', next ? String(next) : '')}
+                      >
+                        <SelectTrigger id="enquiry-tuitionType" size="lg">
+                          <SelectValue placeholder="I will advise" />
+                        </SelectTrigger>
+                        <SelectPopup>
+                          {TUITION_SELECT_ITEMS.map((item) => (
+                            <SelectItem key={item.value} value={item.value}>
+                              {item.label}
+                            </SelectItem>
+                          ))}
+                        </SelectPopup>
+                      </Select>
+                    </div>
+
+                    <div className="flex flex-col gap-1.5 sm:col-span-2">
+                      <label htmlFor="enquiry-message" className={labelClassName}>
+                        Additional Message
+                      </label>
+                      <Textarea
+                        id="enquiry-message"
                         rows={3}
                         maxLength={500}
-                        showCount
                         placeholder="Anything else I should know? (optional)"
+                        value={values.message}
+                        onChange={(e) => setField('message', e.target.value)}
                       />
-                    </Form.Item>
+                      <span className="self-end font-mono text-[10.5px] text-muted-foreground">
+                        {values.message.length}/500
+                      </span>
+                    </div>
                   </div>
                 )}
 
                 {submitError && (
-                  <Alert
-                    type="error"
-                    showIcon
-                    title="Enquiry not submitted"
-                    description={submitError}
-                    className="mb-4"
-                  />
+                  <Alert variant="error" className="mb-4">
+                    <TriangleAlert aria-hidden="true" />
+                    <AlertTitle>Enquiry not submitted</AlertTitle>
+                    <AlertDescription>{submitError}</AlertDescription>
+                  </Alert>
                 )}
 
                 <Button
-                  type="primary"
-                  size="large"
-                  htmlType="submit"
+                  type="submit"
+                  size="lg"
                   loading={submitting}
-                  block
-                  icon={<Send className="size-4" />}
-                  className="!mt-1"
+                  className="mt-1 w-full"
                 >
+                  {!submitting && <Send aria-hidden="true" />}
                   Submit Admission Enquiry
                 </Button>
                 <p className="m-0 mt-3 text-center text-[11.5px] leading-relaxed text-muted-foreground">
                   I use these details only to respond to your admission enquiry.
                 </p>
-              </Form>
+              </form>
             )}
           </div>
         </div>
