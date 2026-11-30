@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { Alert, Button, Card, Modal, Skeleton, Space, Tag, Typography } from 'antd';
 import {
   DownloadOutlined,
@@ -6,6 +6,10 @@ import {
   LockOutlined,
   PlaySquareOutlined,
   SafetyCertificateOutlined,
+  ZoomInOutlined,
+  ZoomOutOutlined,
+  FullscreenOutlined,
+  FullscreenExitOutlined,
 } from '@ant-design/icons';
 import { apiRequest, fetchAuthorizedBlob } from '../lib/api';
 import { formatShortDate } from '../lib/portalLogic';
@@ -42,7 +46,9 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [downloading, setDownloading] = useState(false);
+  const [pdfScale, setPdfScale] = useState(1);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const pdfIframeRef = useRef<HTMLIFrameElement>(null);
 
   useEffect(() => {
     if (!material) return;
@@ -53,6 +59,7 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
       if (prev) URL.revokeObjectURL(prev);
       return null;
     });
+    setPdfScale(1);
 
     if (role === 'student') {
       apiRequest(`/api/student/materials/${material.id}/view`, {
@@ -90,12 +97,25 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
     };
   }, [nativeBlobUrl]);
 
+  // PDF zoom handlers
+  const zoomIn = useCallback(() => setPdfScale((s) => Math.min(s + 0.25, 3)), []);
+  const zoomOut = useCallback(() => setPdfScale((s) => Math.max(s - 0.25, 0.5)), []);
+  const zoomReset = useCallback(() => setPdfScale(1), []);
+  const zoomFitWidth = useCallback(() => {
+    if (pdfIframeRef.current) {
+      const containerWidth = pdfIframeRef.current.parentElement?.clientWidth || 800;
+      const pdfWidth = 800; // approximate
+      setPdfScale(Math.min(containerWidth / pdfWidth, 2));
+    }
+  }, []);
+
   const canDownload = Boolean(material && (role === 'admin' || material.downloadEnabled));
 
   const openNativeEmbed = async () => {
     if (!material || !canDownload) return;
     if (nativeBlobUrl) {
       setViewMode('native');
+      setPdfScale(1);
       return;
     }
     setLoading(true);
@@ -147,6 +167,47 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
     setError(`Video playback failed: ${target.error?.message || 'Unknown error'}`);
   };
 
+  // Keyboard shortcuts for video
+  useEffect(() => {
+    if (material?.fileType !== 'video') return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (!videoRef.current) return;
+      const video = videoRef.current;
+      switch (e.key) {
+        case ' ':
+        case 'k':
+          e.preventDefault();
+          video.paused ? video.play() : video.pause();
+          break;
+        case 'ArrowLeft':
+          e.preventDefault();
+          video.currentTime = Math.max(0, video.currentTime - 10);
+          break;
+        case 'ArrowRight':
+          e.preventDefault();
+          video.currentTime = Math.min(video.duration, video.currentTime + 10);
+          break;
+        case 'ArrowUp':
+          e.preventDefault();
+          video.volume = Math.min(1, video.volume + 0.1);
+          break;
+        case 'ArrowDown':
+          e.preventDefault();
+          video.volume = Math.max(0, video.volume - 0.1);
+          break;
+        case 'f':
+          e.preventDefault();
+          if (video.requestFullscreen) video.requestFullscreen();
+          break;
+        case 'm':
+          video.muted = !video.muted;
+          break;
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [material?.fileType]);
+
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
     const secs = Math.floor(seconds % 60);
@@ -157,7 +218,7 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
     <Modal
       open={Boolean(material)}
       onCancel={onClose}
-      width={900}
+      width={960}
       centered
       destroyOnHidden
       title={
@@ -237,16 +298,94 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
 
               {error && !loading && <Alert type="error" showIcon title={error} />}
 
+              {/* PDF Toolbar */}
+              {!loading && !error && (
+                <div className="flex flex-wrap items-center justify-between gap-2 p-2 rounded-lg bg-muted/50 border border-border">
+                  <div className="flex items-center gap-2">
+                    <SafetyCertificateOutlined className="text-[#1677ff]" />
+                    <Text strong className="text-xs text-[#1677ff]">
+                      D3V3NDRA Official PDF Study Document
+                    </Text>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <Button
+                      size="small"
+                      type="default"
+                      icon={<ZoomOutOutlined />}
+                      onClick={zoomOut}
+                      disabled={pdfScale <= 0.5}
+                      aria-label="Zoom out"
+                    />
+                    <span className="px-2 text-sm font-mono tabular-nums text-foreground">
+                      {Math.round(pdfScale * 100)}%
+                    </span>
+                    <Button
+                      size="small"
+                      type="default"
+                      icon={<ZoomInOutlined />}
+                      onClick={zoomIn}
+                      disabled={pdfScale >= 3}
+                      aria-label="Zoom in"
+                    />
+                    <Button
+                      size="small"
+                      type="default"
+                      onClick={zoomReset}
+                      aria-label="Reset zoom"
+                    >
+                      100%
+                    </Button>
+                    <Button
+                      size="small"
+                      type="default"
+                      onClick={zoomFitWidth}
+                      aria-label="Fit width"
+                    >
+                      Fit Width
+                    </Button>
+                  </div>
+                </div>
+              )}
+
+              {/* Native PDF embed (iframe) - "Raw PDF Frame" */}
               {!loading && !error && viewMode === 'native' && nativeBlobUrl && (
-                <div className="h-[60vh] w-full overflow-hidden rounded-lg border border-[#e6ebf2]">
+                <div className="h-[65vh] w-full overflow-hidden rounded-lg border border-[#e6ebf2]">
                   <iframe
+                    ref={pdfIframeRef}
                     title={material.title}
                     src={nativeBlobUrl}
                     className="size-full border-0"
+                    style={{ transform: `scale(${pdfScale})`, transformOrigin: 'top center', width: `${100 / pdfScale}%` }}
                   />
                 </div>
               )}
 
+              {/* Clean Reader mode - shows original PDF pages via iframe with branding overlay */}
+              {!loading && !error && viewMode === 'reader' && (
+                <div className="h-[65vh] w-full overflow-hidden rounded-lg border border-[#e6ebf2] relative">
+                  <iframe
+                    ref={pdfIframeRef}
+                    title={material.title}
+                    src={nativeBlobUrl || `${apiUrl(`/api/materials/${material.id}/file`)}`}
+                    className="size-full border-0"
+                    style={{ transform: `scale(${pdfScale})`, transformOrigin: 'top center', width: `${100 / pdfScale}%` }}
+                  />
+                  {/* D3V3NDRA branding overlay at bottom */}
+                  <div className="absolute bottom-0 left-0 right-0 h-10 bg-gradient-to-t from-white/95 via-white/80 to-transparent flex items-center justify-between px-4 pointer-events-none">
+                    <div className="flex items-center gap-2 text-xs text-muted-foreground pointer-events-auto">
+                      <FilePdfOutlined className="text-[#1677ff]" size={12} />
+                      <span className="font-medium text-[#141e2e]">D3V3NDRA Classes</span>
+                      <span className="text-muted-foreground/50">|</span>
+                      <span>{material.className || 'Class'} · {material.subjectName || 'Subject'}</span>
+                    </div>
+                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <span>{material.fileName || 'PDF Document'}</span>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Preview card (extracted text) - kept for reference but not primary view */}
               {!loading && !error && viewMode === 'reader' && preview && (
                 <Card
                   size="small"
@@ -255,7 +394,7 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
                     <Space size={8}>
                       <SafetyCertificateOutlined className="text-[#1677ff]" />
                       <Text strong className="text-xs">
-                        D3V3NDRA Official PDF Study Document
+                        Extracted Text Preview (for search/reference)
                       </Text>
                     </Space>
                   }
@@ -278,7 +417,7 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
                     </div>
 
                     {preview.lines.length > 0 ? (
-                      <div className="flex flex-col gap-2 rounded-lg border border-[#e6ebf2] bg-white p-5 text-sm leading-relaxed text-[#141e2e]">
+                      <div className="flex flex-col gap-2 rounded-lg border border-[#e6ebf2] bg-white p-5 text-sm leading-relaxed text-[#141e2e] max-h-[300px] overflow-y-auto">
                         {preview.lines.map((line, i) => (
                           <p
                             key={i}
@@ -301,7 +440,7 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
                         title={preview.fileName}
                         description={
                           canDownload
-                            ? 'This PDF uses graphical or scanned pages. Use Download PDF or Raw PDF Frame below to inspect the full document.'
+                            ? 'This PDF uses graphical or scanned pages. Use the viewer above or Download PDF to inspect the full document.'
                             : 'View-only protection is active for this graphical document.'
                         }
                       />
@@ -314,15 +453,27 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
             <div className="flex flex-col gap-4">
               {error && <Alert type="error" showIcon title={error} />}
 
-              <div className="aspect-video w-full overflow-hidden rounded-lg border border-[#e6ebf2] bg-black">
+              <div className="aspect-video w-full overflow-hidden rounded-lg border border-[#e6ebf2] bg-black relative">
                 <video
                   ref={videoRef}
                   src={`${apiUrl(`/api/materials/${material.id}/file`)}`}
                   controls
-                  controlsList="nodownload noplaybackrate nofullscreen"
+                  controlsList="nodownload"
                   onError={handleVideoError}
                   className="size-full"
                 />
+                {/* D3V3NDRA branding overlay on video */}
+                <div className="absolute bottom-0 left-0 right-0 h-10 bg-gradient-to-t from-black/90 via-black/60 to-transparent flex items-center justify-between px-4 pointer-events-none">
+                  <div className="flex items-center gap-2 text-xs text-white/90 pointer-events-auto">
+                    <PlaySquareOutlined className="text-[#60a5fa]" size={12} />
+                    <span className="font-medium">D3V3NDRA Classes</span>
+                    <span className="text-white/40">|</span>
+                    <span>{material.className || 'Class'} · {material.subjectName || 'Subject'}</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-xs text-white/70">
+                    <span>{material.fileName || 'Video Lesson'}</span>
+                  </div>
+                </div>
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-lg bg-muted/50 border border-border">
@@ -341,9 +492,9 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
                     <option value="2">2×</option>
                   </select>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
                   <Text type="secondary" className="text-xs">
-                    Press 'f' for fullscreen, arrow keys to seek
+                    Keyboard: Space/K=Play/Pause • ←/→=Seek 10s • ↑/↓=Volume • F=Fullscreen • M=Mute
                   </Text>
                 </div>
               </div>
@@ -356,7 +507,7 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
             </div>
           ) : (
             <div className="flex flex-col gap-4">
-              <div className="aspect-video w-full overflow-hidden rounded-lg border border-[#e6ebf2] bg-black">
+              <div className="aspect-video w-full overflow-hidden rounded-lg border border-[#e6ebf2] bg-black relative">
                 <iframe
                   title={material.title}
                   src={material.externalUrl}
@@ -364,12 +515,30 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
                   allowFullScreen
                   className="size-full border-0"
                 />
+                {/* D3V3NDRA branding overlay on external video */}
+                <div className="absolute bottom-0 left-0 right-0 h-10 bg-gradient-to-t from-black/90 via-black/60 to-transparent flex items-center justify-between px-4 pointer-events-none">
+                  <div className="flex items-center gap-2 text-xs text-white/90 pointer-events-auto">
+                    <PlaySquareOutlined className="text-[#60a5fa]" size={12} />
+                    <span className="font-medium">D3V3NDRA Classes</span>
+                    <span className="text-white/40">|</span>
+                    <span>{material.className || 'Class'} · {material.subjectName || 'Subject'}</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-xs text-white/70">
+                    <span>External Video (YouTube/embed)</span>
+                  </div>
+                </div>
               </div>
               {material.description && (
                 <Text type="secondary" className="text-sm">
                   {material.description}
                 </Text>
               )}
+              <Alert
+                type="info"
+                showIcon
+                title="External video"
+                description="Playback speed and download controls are not available for external embeds. Open the video on YouTube for those options."
+              />
             </div>
           )}
         </div>

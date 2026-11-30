@@ -330,7 +330,26 @@
       "createdAt": "2026-11-28T18:43:11.640Z"
     }
   ],
-  "documentViews": [],
+  "documentViews": [
+    {
+      "id": "view-81b09188eeb1",
+      "documentId": "mat-3",
+      "studentId": "stu-demo",
+      "studentName": "Demo Student",
+      "studentEmail": "demo.student",
+      "viewedAt": "2026-11-30T21:53:52.164Z",
+      "downloaded": false
+    },
+    {
+      "id": "view-5a1fedb071b4",
+      "documentId": "mat-1",
+      "studentId": "stu-demo",
+      "studentName": "Demo Student",
+      "studentEmail": "demo.student",
+      "viewedAt": "2026-11-30T21:50:41.996Z",
+      "downloaded": false
+    }
+  ],
   "announcements": [
     {
       "id": "ann-1",
