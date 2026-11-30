@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import express, { type NextFunction, type Request, type Response } from 'express';
+import cors from 'cors';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -231,6 +232,10 @@ function normalizeIndianMobile(raw: unknown): string {
 
 async function startServer() {
   const app = express();
+  app.use(cors({
+    origin: process.env.FRONTEND_URL || 'https://d3v3ndra-classes.vercel.app',
+    credentials: true,
+  }));
   app.use(express.json({ limit: '4mb' }));
 
   // Initialize store on boot
