@@ -70,6 +70,10 @@ export const LandingHeader: React.FC = () => {
   const openMenu = useCallback(() => {
     document.documentElement.classList.add(SCROLL_LOCK_CLASS);
     setMenuOpen(true);
+    // Haptic feedback for mobile
+    if ('vibrate' in navigator) {
+      navigator.vibrate(10);
+    }
   }, []);
 
   const closeMenu = useCallback(() => {
@@ -221,9 +225,9 @@ export const LandingHeader: React.FC = () => {
               aria-expanded={menuOpen}
               aria-controls="mobile-nav"
               onClick={openMenu}
-              className="pressable inline-flex size-9 items-center justify-center rounded-lg border border-border bg-card text-foreground lg:hidden"
+              className="pressable inline-flex size-11 items-center justify-center rounded-lg border border-border bg-card text-foreground lg:hidden"
             >
-              <MenuIcon className="size-[18px]" aria-hidden="true" />
+              <MenuIcon className="size-[20px]" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -264,9 +268,9 @@ export const LandingHeader: React.FC = () => {
               type="button"
               onClick={dismissMenu}
               aria-label="Close menu"
-              className="pressable -mr-1 flex size-10 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
+              className="pressable -mr-1 flex size-11 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
             >
-              <X className="size-5" aria-hidden="true" />
+              <X className="size-6" aria-hidden="true" />
             </button>
           </div>
 
@@ -276,7 +280,10 @@ export const LandingHeader: React.FC = () => {
                 <a
                   key={link.href}
                   href={link.href}
-                  onClick={closeMenu}
+                  onClick={() => {
+                    closeMenu();
+                    if ('vibrate' in navigator) navigator.vibrate(5);
+                  }}
                   style={{ transitionDelay: menuOpen ? `${60 + index * 30}ms` : '0ms' }}
                   className={`flex min-h-12 items-center justify-between border-b border-border/70 py-3 text-[17px] font-semibold tracking-[-0.01em] text-foreground transition-[opacity,transform] duration-300 ease-[var(--ease-smooth)] ${
                     menuOpen ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'
@@ -294,7 +301,10 @@ export const LandingHeader: React.FC = () => {
             <div className="mt-5 flex flex-col gap-2.5">
               <a
                 href="#admissions"
-                onClick={closeMenu}
+                onClick={() => {
+                  closeMenu();
+                  if ('vibrate' in navigator) navigator.vibrate(10);
+                }}
                 className="pressable flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-[15px] font-semibold text-primary-foreground shadow-sm"
               >
                 Enquire about admissions
@@ -303,7 +313,10 @@ export const LandingHeader: React.FC = () => {
               <div className="grid grid-cols-2 gap-2.5">
                 <a
                   href="/#signin"
-                  onClick={closeMenu}
+                  onClick={() => {
+                    closeMenu();
+                    if ('vibrate' in navigator) navigator.vibrate(10);
+                  }}
                   className="pressable flex min-h-12 items-center justify-center rounded-xl border border-border bg-card px-4 py-3 text-[14px] font-semibold text-foreground"
                 >
                   <LogIn className="size-4 mr-2" aria-hidden="true" />

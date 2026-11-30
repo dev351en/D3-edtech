@@ -1,5 +1,6 @@
 import React, { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { apiRequest } from './lib/api';
+import { initWebVitals } from './lib/web-vitals';
 import type { PortalStatus, UserProfile } from './types';
 import { AuthScreen } from './components/AuthScreen';
 import { MobileInstallPrompt } from './components/MobileInstallPrompt';
@@ -30,6 +31,11 @@ function AppInner() {
     apiRequest<PortalStatus>('/api/status')
       .then(setStatus)
       .catch(() => {});
+  }, []);
+
+  // Initialize Web Vitals tracking
+  useEffect(() => {
+    initWebVitals();
   }, []);
 
   useEffect(() => {

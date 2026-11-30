@@ -70,6 +70,8 @@ export const LandingHero: React.FC = () => (
                     alt={`${BRAND.founderName} — M.Sc. Chemistry, IIT Gandhinagar`}
                     className="w-full h-full object-cover"
                     loading="eager"
+                    width={128}
+                    height={128}
                   />
                 </div>
               </div>

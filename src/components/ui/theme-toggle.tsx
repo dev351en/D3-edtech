@@ -24,12 +24,12 @@ export function ThemeToggle() {
     <SimpleTooltip label={labels[theme]}>
       <Button
         variant="ghost"
-        size="sm"
+        size="lg"
         onClick={toggleTheme}
         aria-label={`Switch theme (current: ${labels[theme]})`}
-        className="p-1.5 rounded-lg transition-colors hover:bg-muted"
+        className="rounded-lg"
       >
-        <Icon className="h-5 w-5" aria-hidden="true" />
+        <Icon className="h-6 w-6" aria-hidden="true" />
       </Button>
     </SimpleTooltip>
   );
@@ -51,7 +51,7 @@ export function ThemeSelector() {
           <button
             type="button"
             onClick={() => setTheme(value)}
-            className={`flex items-center justify-center w-8 h-8 rounded-md transition-all ${
+            className={`flex items-center justify-center w-11 h-11 rounded-md transition-all ${
               theme === value
                 ? 'bg-primary text-primary-foreground shadow-sm'
                 : 'text-muted-foreground hover:bg-muted hover:text-foreground'
@@ -59,7 +59,7 @@ export function ThemeSelector() {
             aria-pressed={theme === value}
             aria-label={`Switch to ${label.toLowerCase()} mode`}
           >
-            <Icon className="h-4 w-4" aria-hidden="true" />
+            <Icon className="h-5 w-5" aria-hidden="true" />
           </button>
         </SimpleTooltip>
       ))}
