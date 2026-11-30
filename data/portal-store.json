@@ -2,7 +2,7 @@
   "settings": {
     "adminClaimedEmail": "admin@d3v3ndra.edu",
     "adminClaimedHash": "725b084f81d41ac240098e95e79d5c49:7c6ef29eab049c34938748a3f079cc85066101ff2434da713d28e136d8e7ce54130f35f5ab1d41aef8e7c60af8be5ef68dc2f6d9a98330f24987f639207afd91",
-    "instituteUpiId": "8779851143@upi",
+    "instituteUpiId": "8779851143@slc",
     "instituteUpiName": "D3V3NDRA Classes",
     "feeConfig": {
       "cls-2": {
@@ -144,81 +144,6 @@
     }
   ],
   "users": [
-    {
-      "id": "stu-aarav",
-      "email": "aarav@d3v3ndra.edu",
-      "passwordHash": "f26a4cdee6f010dc846d1ba492539741:1c98b5fd7b759586c9a19a0e6121236eb7ddec812b0cd3f251749ba33c8ba16e7c4d43e95591b5e6692c95f2aed1a59adeb7acbba7363dc60d183e6690132eab",
-      "fullName": "Aarav Sharma",
-      "role": "student",
-      "classId": "cls-10",
-      "rollNumber": "D3V-10-014",
-      "phone": "+91 98112 40918",
-      "guardianName": "Rajesh Sharma",
-      "guardianPhone": "+91 98112 40910",
-      "monthlyFee": 4500,
-      "approved": true,
-      "createdAt": "2026-09-30T18:43:11.640Z"
-    },
-    {
-      "id": "stu-ananya",
-      "email": "ananya@d3v3ndra.edu",
-      "passwordHash": "f26a4cdee6f010dc846d1ba492539741:1c98b5fd7b759586c9a19a0e6121236eb7ddec812b0cd3f251749ba33c8ba16e7c4d43e95591b5e6692c95f2aed1a59adeb7acbba7363dc60d183e6690132eab",
-      "fullName": "Ananya Verma",
-      "role": "student",
-      "classId": "cls-12",
-      "rollNumber": "D3V-12-007",
-      "phone": "+91 98204 77125",
-      "guardianName": "Meera Verma",
-      "guardianPhone": "+91 98204 77100",
-      "monthlyFee": 6200,
-      "approved": true,
-      "createdAt": "2026-10-06T18:43:11.640Z"
-    },
-    {
-      "id": "stu-rohan",
-      "email": "rohan@d3v3ndra.edu",
-      "passwordHash": "f26a4cdee6f010dc846d1ba492539741:1c98b5fd7b759586c9a19a0e6121236eb7ddec812b0cd3f251749ba33c8ba16e7c4d43e95591b5e6692c95f2aed1a59adeb7acbba7363dc60d183e6690132eab",
-      "fullName": "Rohan Deshmukh",
-      "role": "student",
-      "classId": "cls-10",
-      "rollNumber": "D3V-10-022",
-      "phone": "+91 97655 31804",
-      "guardianName": "Sanjay Deshmukh",
-      "guardianPhone": "+91 97655 31800",
-      "monthlyFee": 4800,
-      "approved": true,
-      "createdAt": "2026-10-15T18:43:11.640Z"
-    },
-    {
-      "id": "stu-meera",
-      "email": "meera@d3v3ndra.edu",
-      "passwordHash": "f26a4cdee6f010dc846d1ba492539741:1c98b5fd7b759586c9a19a0e6121236eb7ddec812b0cd3f251749ba33c8ba16e7c4d43e95591b5e6692c95f2aed1a59adeb7acbba7363dc60d183e6690132eab",
-      "fullName": "Meera Nair",
-      "role": "student",
-      "classId": "cls-10",
-      "rollNumber": "D3V-10-009",
-      "phone": "+91 98450 22310",
-      "guardianName": "Arvind Nair",
-      "guardianPhone": "+91 98450 22300",
-      "monthlyFee": 4500,
-      "approved": true,
-      "createdAt": "2026-10-02T18:43:11.640Z"
-    },
-    {
-      "id": "stu-kabir",
-      "email": "kabir@d3v3ndra.edu",
-      "passwordHash": "f26a4cdee6f010dc846d1ba492539741:1c98b5fd7b759586c9a19a0e6121236eb7ddec812b0cd3f251749ba33c8ba16e7c4d43e95591b5e6692c95f2aed1a59adeb7acbba7363dc60d183e6690132eab",
-      "fullName": "Kabir Malhotra",
-      "role": "student",
-      "classId": "cls-12",
-      "rollNumber": "D3V-12-011",
-      "phone": "+91 98119 54210",
-      "guardianName": "Vikram Malhotra",
-      "guardianPhone": "+91 98119 54200",
-      "monthlyFee": 6200,
-      "approved": true,
-      "createdAt": "2026-10-10T18:43:11.640Z"
-    },
     {
       "id": "stu-arjun-mayank",
       "email": "DSMG7@12",
@@ -405,26 +330,7 @@
       "createdAt": "2026-11-28T18:43:11.640Z"
     }
   ],
-  "documentViews": [
-    {
-      "id": "view-1",
-      "documentId": "mat-1",
-      "studentId": "stu-rohan",
-      "studentName": "Rohan Deshmukh",
-      "studentEmail": "rohan@d3v3ndra.edu",
-      "viewedAt": "2026-11-29T13:43:11.640Z",
-      "downloaded": true
-    },
-    {
-      "id": "view-2",
-      "documentId": "mat-5",
-      "studentId": "stu-ananya",
-      "studentName": "Ananya Verma",
-      "studentEmail": "ananya@d3v3ndra.edu",
-      "viewedAt": "2026-11-29T15:43:11.640Z",
-      "downloaded": false
-    }
-  ],
+  "documentViews": [],
   "announcements": [
     {
       "id": "ann-1",
@@ -478,103 +384,7 @@
     }
   ],
   "announcementReads": {},
-  "invoices": [
-    {
-      "id": "inv-aarav-nov",
-      "studentId": "stu-aarav",
-      "invoiceCode": "INV-2026-1014",
-      "title": "November Monthly Tuition Fee",
-      "billingPeriod": "Nov 2026",
-      "amountInr": 4500,
-      "dueDate": "2026-12-05",
-      "upiId": "8779851143@upi",
-      "upiPayeeName": "D3V3NDRA Classes",
-      "upiUri": "upi://pay?pa=8779851143%40upi&pn=D3V3NDRA+Classes&am=4500.00&cu=INR&tn=INV-2026-1014+Nov+2026&tr=INV20261014",
-      "status": "due",
-      "utrReference": null,
-      "paymentNote": null,
-      "submittedAt": null,
-      "verifiedAt": null,
-      "adminRemarks": null,
-      "createdAt": "2026-11-17T18:43:11.640Z"
-    },
-    {
-      "id": "inv-aarav-oct",
-      "studentId": "stu-aarav",
-      "invoiceCode": "INV-2026-0914",
-      "title": "October Monthly Tuition Fee",
-      "billingPeriod": "Oct 2026",
-      "amountInr": 4500,
-      "dueDate": "2026-10-05",
-      "upiId": "8779851143@upi",
-      "upiPayeeName": "D3V3NDRA Classes",
-      "upiUri": "upi://pay?pa=8779851143%40upi&pn=D3V3NDRA+Classes&am=4500.00&cu=INR&tn=INV-2026-0914+Oct+2026&tr=INV20260914",
-      "status": "paid",
-      "utrReference": "428910394812",
-      "paymentNote": "Paid via GPay",
-      "submittedAt": "2026-10-12T18:43:11.640Z",
-      "verifiedAt": "2026-10-13T18:43:11.640Z",
-      "adminRemarks": null,
-      "createdAt": "2026-11-17T18:43:11.640Z"
-    },
-    {
-      "id": "inv-ananya-nov",
-      "studentId": "stu-ananya",
-      "invoiceCode": "INV-2026-1207",
-      "title": "November JEE + Board Tuition Fee",
-      "billingPeriod": "Nov 2026",
-      "amountInr": 6200,
-      "dueDate": "2026-12-05",
-      "upiId": "8779851143@upi",
-      "upiPayeeName": "D3V3NDRA Classes",
-      "upiUri": "upi://pay?pa=8779851143%40upi&pn=D3V3NDRA+Classes&am=6200.00&cu=INR&tn=INV-2026-1207+Nov+2026&tr=INV20261207",
-      "status": "due",
-      "utrReference": null,
-      "paymentNote": null,
-      "submittedAt": null,
-      "verifiedAt": null,
-      "adminRemarks": null,
-      "createdAt": "2026-11-17T18:43:11.640Z"
-    },
-    {
-      "id": "inv-ananya-lab",
-      "studentId": "stu-ananya",
-      "invoiceCode": "INV-2026-1207B",
-      "title": "Physics Test Series & Lab Kit Fee",
-      "billingPeriod": "Term 2",
-      "amountInr": 1200,
-      "dueDate": "2026-11-30",
-      "upiId": "8779851143@upi",
-      "upiPayeeName": "D3V3NDRA Classes",
-      "upiUri": "upi://pay?pa=8779851143%40upi&pn=D3V3NDRA+Classes&am=1200.00&cu=INR&tn=INV-2026-1207B+Term+2&tr=INV20261207B",
-      "status": "pending_verification",
-      "utrReference": "432819402811",
-      "paymentNote": "Paid via PhonePe",
-      "submittedAt": "2026-11-29T12:43:11.640Z",
-      "verifiedAt": null,
-      "adminRemarks": null,
-      "createdAt": "2026-11-17T18:43:11.640Z"
-    },
-    {
-      "id": "inv-rohan-nov",
-      "studentId": "stu-rohan",
-      "invoiceCode": "INV-2026-1022",
-      "title": "November Tuition + Test Pack",
-      "billingPeriod": "Nov 2026",
-      "amountInr": 4800,
-      "dueDate": "2026-12-05",
-      "upiId": "8779851143@upi",
-      "upiPayeeName": "D3V3NDRA Classes",
-      "upiUri": "upi://pay?pa=8779851143%40upi&pn=D3V3NDRA+Classes&am=4800.00&cu=INR&tn=INV-2026-1022+Nov+2026&tr=INV20261022",
-      "status": "pending_verification",
-      "utrReference": "432910482715",
-      "paymentNote": "Paid from father UPI",
-      "submittedAt": "2026-11-29T09:43:11.640Z",
-      "verifiedAt": null,
-      "adminRemarks": null,
-      "createdAt": "2026-11-17T18:43:11.640Z"
-    }
-  ],
+  "invoices": [],
   "tests": [
     {
       "id": "tst-10-math",
@@ -852,140 +662,7 @@
     }
   },
   "attempts": [],
-  "scores": [
-    {
-      "id": "scr-1",
-      "studentId": "stu-aarav",
-      "testId": null,
-      "subjectName": "Mathematics",
-      "testName": "Polynomials & Linear Equations Diagnostic",
-      "marksScored": 22,
-      "marksTotal": 25,
-      "percentage": 88,
-      "remarks": "Strong algebraic accuracy; keep revising word problems.",
-      "gradedAt": "2026-11-15T18:43:11.640Z"
-    },
-    {
-      "id": "scr-2",
-      "studentId": "stu-aarav",
-      "testId": null,
-      "subjectName": "Science",
-      "testName": "Chemical Reactions & Equations Test",
-      "marksScored": 19,
-      "marksTotal": 25,
-      "percentage": 76,
-      "remarks": "Good balancing steps; memorize redox definitions.",
-      "gradedAt": "2026-11-22T18:43:11.640Z"
-    },
-    {
-      "id": "scr-peer-rohan-1",
-      "studentId": "stu-rohan",
-      "testId": null,
-      "subjectName": "Mathematics",
-      "testName": "Polynomials & Linear Equations Diagnostic",
-      "marksScored": 17,
-      "marksTotal": 25,
-      "percentage": 68,
-      "remarks": "Revise factorization signs and graph slopes.",
-      "gradedAt": "2026-11-15T18:43:11.640Z"
-    },
-    {
-      "id": "scr-peer-rohan-2",
-      "studentId": "stu-rohan",
-      "testId": null,
-      "subjectName": "Science",
-      "testName": "Chemical Reactions & Equations Test",
-      "marksScored": 16,
-      "marksTotal": 25,
-      "percentage": 64,
-      "remarks": "Practice displacement reaction equations.",
-      "gradedAt": "2026-11-22T18:43:11.640Z"
-    },
-    {
-      "id": "scr-peer-rohan-3",
-      "studentId": "stu-rohan",
-      "testId": "tst-10-math",
-      "subjectName": "Mathematics",
-      "testName": "Class 10 Mathematics — Quadratic Equations & Trigonometry Unit Test",
-      "marksScored": 6,
-      "marksTotal": 10,
-      "percentage": 60,
-      "remarks": "Passed proctored assessment cleanly.",
-      "gradedAt": "2026-11-27T18:43:11.640Z"
-    },
-    {
-      "id": "scr-peer-meera-1",
-      "studentId": "stu-meera",
-      "testId": null,
-      "subjectName": "Mathematics",
-      "testName": "Polynomials & Linear Equations Diagnostic",
-      "marksScored": 24,
-      "marksTotal": 25,
-      "percentage": 96,
-      "remarks": "Outstanding board precision across all steps.",
-      "gradedAt": "2026-11-15T18:43:11.640Z"
-    },
-    {
-      "id": "scr-peer-meera-2",
-      "studentId": "stu-meera",
-      "testId": null,
-      "subjectName": "Science",
-      "testName": "Chemical Reactions & Equations Test",
-      "marksScored": 22,
-      "marksTotal": 25,
-      "percentage": 88,
-      "remarks": "Clear explanations and balanced equations.",
-      "gradedAt": "2026-11-22T18:43:11.640Z"
-    },
-    {
-      "id": "scr-peer-meera-3",
-      "studentId": "stu-meera",
-      "testId": "tst-10-math",
-      "subjectName": "Mathematics",
-      "testName": "Class 10 Mathematics — Quadratic Equations & Trigonometry Unit Test",
-      "marksScored": 8,
-      "marksTotal": 10,
-      "percentage": 80,
-      "remarks": "Passed proctored assessment cleanly.",
-      "gradedAt": "2026-11-27T18:43:11.640Z"
-    },
-    {
-      "id": "scr-3",
-      "studentId": "stu-ananya",
-      "testId": null,
-      "subjectName": "Physics",
-      "testName": "Coulomb Law & Superposition JEE Drill",
-      "marksScored": 36,
-      "marksTotal": 40,
-      "percentage": 90,
-      "remarks": "Excellent vector decomposition speed.",
-      "gradedAt": "2026-11-24T18:43:11.640Z"
-    },
-    {
-      "id": "scr-peer-kabir-1",
-      "studentId": "stu-kabir",
-      "testId": null,
-      "subjectName": "Physics",
-      "testName": "Coulomb Law & Superposition JEE Drill",
-      "marksScored": 30,
-      "marksTotal": 40,
-      "percentage": 75,
-      "remarks": "Solid fundamentals; watch unit conversions.",
-      "gradedAt": "2026-11-24T18:43:11.640Z"
-    },
-    {
-      "id": "scr-peer-kabir-2",
-      "studentId": "stu-kabir",
-      "testId": "tst-12-phy",
-      "subjectName": "Physics",
-      "testName": "Class 12 Physics — Electrostatics & Gauss Law Proctored Quiz",
-      "marksScored": 8,
-      "marksTotal": 12,
-      "percentage": 66.67,
-      "remarks": "Passed proctored assessment cleanly.",
-      "gradedAt": "2026-11-28T18:43:11.640Z"
-    }
-  ],
+  "scores": [],
   "telegramSessions": {},
   "telegramLogs": [
     {

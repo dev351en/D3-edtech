@@ -1165,20 +1165,8 @@ export function getStore(): PortalDatabase {
         }
       }
 
-      if (!memoryStore.scores.some((s) => s.id.startsWith('scr-peer-'))) {
-        const freshSeed = createInitialSeed();
-        for (const seedUser of freshSeed.users) {
-          if (!memoryStore.users.some((u) => u.id === seedUser.id)) {
-            memoryStore.users.push(seedUser);
-          }
-        }
-        for (const seedScore of freshSeed.scores) {
-          if (seedScore.id.startsWith('scr-peer-') && !memoryStore.scores.some((s) => s.id === seedScore.id)) {
-            memoryStore.scores.push(seedScore);
-          }
-        }
-        upgraded = true;
-      }
+      // NOTE: seed cohort peers are intentionally NOT re-hydrated here.
+      // Re-adding them on every boot resurrected deleted demo students.
 
       // Non-destructively hydrate Class 7th, Maths/Physics/Chemistry, and student Arjun Mayank (DSMG7@12)
       if (!memoryStore.users.some((u) => u.id === 'stu-arjun-mayank')) {
@@ -1258,6 +1246,19 @@ export function getStore(): PortalDatabase {
           memoryStore.users.push(demo);
           upgraded = true;
         }
+      }
+
+      // Environment settings win over the persisted store, so changing
+      // INSTITUTE_UPI_ID on the host takes effect without a data migration.
+      const envUpiId = process.env.INSTITUTE_UPI_ID?.trim();
+      if (envUpiId && memoryStore.settings.instituteUpiId !== envUpiId) {
+        memoryStore.settings.instituteUpiId = envUpiId;
+        upgraded = true;
+      }
+      const envUpiName = process.env.INSTITUTE_UPI_NAME?.trim();
+      if (envUpiName && memoryStore.settings.instituteUpiName !== envUpiName) {
+        memoryStore.settings.instituteUpiName = envUpiName;
+        upgraded = true;
       }
 
       if (upgraded) {
