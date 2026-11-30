@@ -4,7 +4,6 @@ import { installInPageNavigation } from '../lib/inPageNav';
 import { LandingHeader } from './landing/LandingHeader';
 import { LandingHero } from './landing/LandingHero';
 import { LandingClasses } from './landing/LandingClasses';
-import { LandingLessonPractice } from './landing/LandingLessonPractice';
 import { LandingEducator } from './landing/LandingEducator';
 import { LandingResults } from './landing/LandingResults';
 import { LandingAdmissions, LandingFaq } from './landing/LandingAdmissions';
@@ -82,7 +81,6 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
       <main id="main-content" tabIndex={-1}>
         <LandingHero />
         <LandingClasses />
-        <LandingLessonPractice />
         <LandingEducator />
         <LandingResults />
         <LandingAdmissions />

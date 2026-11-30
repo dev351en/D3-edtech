@@ -5,9 +5,7 @@ import { BRAND, CONTACT } from '../../lib/instituteContent';
 const QUICK_LINKS = [
   { href: '#classes', label: 'Our Classes' },
   { href: '#educator', label: 'Meet Your Educator' },
-  { href: '#how-we-teach', label: 'How I Teach' },
   { href: '#results', label: 'Student Results' },
-  { href: '#what-you-get', label: 'What You Get' },
   { href: '#admissions', label: 'Admissions' },
   { href: '#faq', label: 'FAQ' },
   { href: '#portal-access', label: 'Student Portal' },
@@ -89,6 +87,9 @@ export const LandingFooter: React.FC = () => (
               <Phone className="size-4" aria-hidden="true" />
               {CONTACT.phoneDisplay}
             </a>
+            <p className="m-0 mt-0.5 text-[11px] leading-relaxed text-white/45">
+              Available for calls: Mon–Sat, 9 AM – 5 PM
+            </p>
             <a
               href={CONTACT.whatsappHref}
               target="_blank"

@@ -154,7 +154,7 @@ interface AdminBootstrapData {
     instituteUpiName: string;
     mode: 'supabase' | 'local';
     telegramConfigured: boolean;
-    feeConfig: Record<string, Record<string, { monthlyFee: number; currency: string; description: string }>>;
+    defaultMonthlyFee: number;
   };
 }
 
@@ -233,7 +233,7 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
   const [stuRoll, setStuRoll] = useState('');
   const [stuPhone, setStuPhone] = useState('');
   const [stuGuardian, setStuGuardian] = useState('');
-  const [stuFee, setStuFee] = useState('4500');
+  const [stuFee, setStuFee] = useState('4000');
   const [stuSaving, setStuSaving] = useState(false);
 
   // Material Upload Form (PDF or Video)
@@ -280,13 +280,9 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
   const [invEditStatus, setInvEditStatus] = useState<InvoiceStatus>('due');
   const [invEditSaving, setInvEditSaving] = useState(false);
 
-  // Fee Configuration
-  const [feeConfig, setFeeConfig] = useState<Record<string, Record<string, { monthlyFee: number; currency: string; description: string }>>>({});
-  const [feeConfigSaving, setFeeConfigSaving] = useState(false);
-  const [editingClassId, setEditingClassId] = useState<string | null>(null);
-  const [editingSubjectId, setEditingSubjectId] = useState<string | null>(null);
-  const [editFeeAmount, setEditFeeAmount] = useState('');
-  const [editFeeDesc, setEditFeeDesc] = useState('');
+  // Default Monthly Fee (simple, no per-class/subject complexity)
+  const [defaultMonthlyFee, setDefaultMonthlyFee] = useState(4000);
+  const [defaultFeeSaving, setDefaultFeeSaving] = useState(false);
 
   // Online Test Builder
   const [testTitle, setTestTitle] = useState('');
@@ -340,7 +336,9 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
       setAnnStudent((prev) => prev || res.students[0]?.id || '');
       setUpiIdInput(res.settings.instituteUpiId);
       setUpiNameInput(res.settings.instituteUpiName);
-      setFeeConfig(res.settings.feeConfig || {});
+      const dmf = res.settings.defaultMonthlyFee ?? 4000;
+      setDefaultMonthlyFee(dmf);
+      setStuFee(String(dmf));
     } catch (err) {
       notify('err', err instanceof Error ? err.message : 'Unable to load admin console.');
     } finally {
@@ -779,55 +777,31 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
     }
   };
 
-  const handleFetchFeeConfig = async () => {
+  const handleFetchDefaultFee = async () => {
     try {
-      type FeeConfigType = Record<string, Record<string, { monthlyFee: number; currency: string; description: string }>>;
-      const res = await apiRequest<{ feeConfig: FeeConfigType }>('/api/admin/settings/fee-config', { token });
-      setFeeConfig(res.feeConfig || {});
+      const res = await apiRequest<{ defaultMonthlyFee: number }>('/api/admin/settings/default-monthly-fee', { token });
+      setDefaultMonthlyFee(res.defaultMonthlyFee ?? 4000);
     } catch (err) {
-      notify('err', err instanceof Error ? err.message : 'Could not load fee configuration.');
+      notify('err', err instanceof Error ? err.message : 'Could not load default monthly fee.');
     }
   };
 
-  const handleSaveFeeConfig = async (e: React.FormEvent) => {
+  const handleSaveDefaultFee = async (e: React.FormEvent) => {
     e.preventDefault();
-    setFeeConfigSaving(true);
+    setDefaultFeeSaving(true);
     try {
-      await apiRequest('/api/admin/settings/fee-config', {
+      await apiRequest('/api/admin/settings/default-monthly-fee', {
         method: 'PATCH',
         token,
-        body: { feeConfig },
+        body: { defaultMonthlyFee },
       });
-      notify('ok', 'Fee configuration updated successfully.');
+      notify('ok', 'Default monthly fee updated successfully.');
       await fetchBootstrap();
     } catch (err) {
-      notify('err', err instanceof Error ? err.message : 'Could not update fee configuration.');
+      notify('err', err instanceof Error ? err.message : 'Could not update default monthly fee.');
     } finally {
-      setFeeConfigSaving(false);
+      setDefaultFeeSaving(false);
     }
-  };
-
-  const startEditFee = (classId: string, subjectId: string, config: { monthlyFee: number; currency: string; description: string }) => {
-    setEditingClassId(classId);
-    setEditingSubjectId(subjectId);
-    setEditFeeAmount(String(config.monthlyFee));
-    setEditFeeDesc(config.description);
-  };
-
-  const handleSaveEditFee = async () => {
-    if (!editingClassId || !editingSubjectId) return;
-    const newFeeConfig = { ...feeConfig };
-    if (!newFeeConfig[editingClassId]) newFeeConfig[editingClassId] = {};
-    newFeeConfig[editingClassId][editingSubjectId] = {
-      monthlyFee: Number(editFeeAmount),
-      currency: 'INR',
-      description: editFeeDesc,
-    };
-    setFeeConfig(newFeeConfig);
-    setEditingClassId(null);
-    setEditingSubjectId(null);
-    setEditFeeAmount('');
-    setEditFeeDesc('');
   };
 
   const handleCreateTest = async (e: React.FormEvent) => {
@@ -1380,16 +1354,7 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                         </TableHeader>
                         <TableBody>
                           {filteredStudents.map((stu) => {
-                            // Get default fee from fee config based on student's class/subject
-                            const getDefaultFee = () => {
-                              const classId = stu.classId;
-                              if (!classId || !feeConfig[classId]) return stu.monthlyFee;
-                              // Find first subject for this class
-                              const subjects = Object.keys(feeConfig[classId]);
-                              if (subjects.length === 0) return stu.monthlyFee;
-                              return feeConfig[classId][subjects[0]]?.monthlyFee || stu.monthlyFee;
-                            };
-                            const defaultFee = getDefaultFee();
+                            const defaultFee = defaultMonthlyFee;
                             const hasOverride = stu.feeOverride && stu.feeOverride > 0;
                             const isOverridden = hasOverride && stu.feeOverride !== defaultFee;
                             return (
@@ -2180,101 +2145,34 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                     </div>
                   </Frame>
 
-                  {/* Fee Configuration per Class/Subject */}
+                  {/* Default Monthly Fee — simple, no per-class/subject complexity */}
                   <Frame>
                     <FrameHeader className="py-3.5">
-                      <FrameTitle>Fee Configuration (per Class / Subject)</FrameTitle>
+                      <FrameTitle>Default Monthly Fee</FrameTitle>
                     </FrameHeader>
                     <FramePanel className="p-6">
                       <p className="text-sm text-muted-foreground mb-4">
-                        Configure monthly tuition fees per class and subject. The admin can adjust rates anytime; new invoices will use these rates.
+                        Single default monthly fee used when creating new invoices. Individual invoices can still be customised.
                       </p>
-                      <form onSubmit={handleSaveFeeConfig} className="space-y-4">
-                        {Object.entries(feeConfig).map(([classId, subjects]) => {
-                          const classInfo = data?.classes?.find(c => c.id === classId);
-                          const className = classInfo?.name || classId;
-                          return (
-                            <div key={classId} className="rounded-xl border border-border bg-card p-4">
-                              <h4 className="font-semibold text-foreground mb-3">{className}</h4>
-                              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                                {Object.entries(subjects).map(([subjectId, config]) => {
-                                  const subjectInfo = data?.subjects?.find(s => s.id === subjectId);
-                                  const subjectName = subjectInfo?.name || subjectId;
-                                  const isEditing = editingClassId === classId && editingSubjectId === subjectId;
-                                  
-                                  const subjectContent = isEditing ? (
-                                    <div className="space-y-2">
-                                      <Field>
-                                        <FieldLabel htmlFor={`fee-amt-${classId}-${subjectId}`}>Monthly Fee (INR)</FieldLabel>
-                                        <Input
-                                          id={`fee-amt-${classId}-${subjectId}`}
-                                          type="number"
-                                          min={0}
-                                          required
-                                          value={editFeeAmount}
-                                          onChange={(e) => setEditFeeAmount(e.target.value)}
-                                          className="font-mono"
-                                        />
-                                      </Field>
-                                      <Field>
-                                        <FieldLabel htmlFor={`fee-desc-${classId}-${subjectId}`}>Description</FieldLabel>
-                                        <Input
-                                          id={`fee-desc-${classId}-${subjectId}`}
-                                          type="text"
-                                          value={editFeeDesc}
-                                          onChange={(e) => setEditFeeDesc(e.target.value)}
-                                        />
-                                      </Field>
-                                      <div className="flex gap-2">
-                                        <Button type="button" size="sm" onClick={handleSaveEditFee}>
-                                          Save
-                                        </Button>
-                                        <Button type="button" variant="ghost" size="sm" onClick={() => { setEditingClassId(null); setEditingSubjectId(null); setEditFeeAmount(''); setEditFeeDesc(''); }}>
-                                          Cancel
-                                        </Button>
-                                      </div>
-                                    </div>
-                                  ) : (
-                                    <div className="flex items-center justify-between">
-                                      <span className="font-mono text-lg font-semibold text-foreground">
-                                        {formatInr(config.monthlyFee)}
-                                      </span>
-                                      <span className="text-xs text-muted-foreground">{config.currency}</span>
-                                    </div>
-                                  );
-                                  
-                                  return (
-                                    <div key={subjectId} className="rounded-lg border border-border bg-background p-3">
-                                      <div className="flex items-start justify-between gap-2 mb-2">
-                                        <div>
-                                          <p className="font-medium text-foreground">{subjectName}</p>
-                                          <p className="text-xs text-muted-foreground">{config.description}</p>
-                                        </div>
-                                        {isEditing ? (
-                                          <span className="text-xs text-primary font-medium">Editing...</span>
-                                        ) : (
-                                          <Button
-                                            type="button"
-                                            variant="ghost"
-                                            size="sm"
-                                            onClick={() => startEditFee(classId, subjectId, config)}
-                                            className="text-xs"
-                                          >
-                                            Edit Fee
-                                          </Button>
-                                        )}
-                                      </div>
-                                      {subjectContent}
-                                    </div>
-                                  );
-                                })}
-                              </div>
-                            </div>
-                          );
-                        })}
-                        <div className="pt-4 border-t border-border">
-                          <Button type="submit" disabled={feeConfigSaving}>
-                            {feeConfigSaving ? 'Saving...' : 'Save All Fee Changes'}
+                      <form onSubmit={handleSaveDefaultFee} className="max-w-sm">
+                        <Field>
+                          <FieldLabel htmlFor="default-monthly-fee">Default Monthly Fee (INR)</FieldLabel>
+                          <Input
+                            id="default-monthly-fee"
+                            type="number"
+                            min={0}
+                            required
+                            value={defaultMonthlyFee}
+                            onChange={(e) => setDefaultMonthlyFee(Number(e.target.value))}
+                            className="font-mono text-lg"
+                          />
+                        </Field>
+                        <div className="mt-4 flex gap-2">
+                          <Button type="submit" disabled={defaultFeeSaving}>
+                            {defaultFeeSaving ? 'Saving...' : 'Save Default Fee'}
+                          </Button>
+                          <Button type="button" variant="ghost" onClick={handleFetchDefaultFee}>
+                            Reload from Server
                           </Button>
                         </div>
                       </form>

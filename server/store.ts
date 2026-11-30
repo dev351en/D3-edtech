@@ -39,10 +39,18 @@ export interface StoredTest {
 
 export interface StoredTelegramSession {
   chatId: string;
-  state: 'idle' | 'waiting_metadata';
+  state: 'idle' | 'waiting_metadata' | 'awaiting_class' | 'awaiting_subject' | 'awaiting_title' | 'awaiting_downloads' | 'awaiting_confirm';
   tempFileName?: string;
   tempFilePath?: string;
-  fileType?: 'pdf' | 'video_link';
+  fileType?: 'pdf' | 'video' | 'video_link';
+  mimeType?: string;
+  classId?: string;
+  className?: string;
+  subjectId?: string;
+  subjectName?: string;
+  title?: string;
+  downloadsEnabled?: boolean;
+  messageId?: number;
   externalUrl?: string;
   updatedAt: string;
 }
@@ -76,7 +84,7 @@ export interface PortalDatabase {
     adminClaimedHash: string | null;
     instituteUpiId: string;
     instituteUpiName: string;
-    feeConfig: Record<string, Record<string, { monthlyFee: number; currency: string; description: string }>>;
+    defaultMonthlyFee: number;
   };
   classes: ClassGroup[];
   subjects: SubjectItem[];
@@ -1080,26 +1088,7 @@ function createInitialSeed(): PortalDatabase {
     },
   ];
 
-  const defaultFeeConfig = {
-    'cls-2': {
-      'sub-2-math': { monthlyFee: 2500, currency: 'INR', description: 'Class 2 Maths - Place Value, Addition, Subtraction & Tables' }
-    },
-    'cls-7': {
-      'sub-7-math': { monthlyFee: 3500, currency: 'INR', description: 'Class 7 Maths - Integers, Fractions & Simple Equations' },
-      'sub-7-phy': { monthlyFee: 3000, currency: 'INR', description: 'Class 7 Physics - Motion, Time & Heat Transfer' },
-      'sub-7-chem': { monthlyFee: 3000, currency: 'INR', description: 'Class 7 Chemistry - Acids, Bases, Salts & Chemical Changes' }
-    },
-    'cls-10': {
-      'sub-10-math': { monthlyFee: 4500, currency: 'INR', description: 'Class 10 Maths - Quadratic Equations, Trigonometry, Polynomials' },
-      'sub-10-sci': { monthlyFee: 4500, currency: 'INR', description: 'Class 10 Science - Physics, Chemistry, Biology' },
-      'sub-10-eng': { monthlyFee: 3000, currency: 'INR', description: 'Class 10 English - Grammar, Literature & Writing' }
-    },
-    'cls-12': {
-      'sub-12-phy': { monthlyFee: 5500, currency: 'INR', description: 'Class 12 Physics - Electrostatics, Magnetism, Optics, Modern Physics' },
-      'sub-12-math': { monthlyFee: 5500, currency: 'INR', description: 'Class 12 Maths - Calculus, Algebra, Vectors, Probability' },
-      'sub-12-chem': { monthlyFee: 5000, currency: 'INR', description: 'Class 12 Chemistry - Physical, Organic, Inorganic Chemistry' }
-    }
-  };
+  const defaultMonthlyFee = 4000;
 
   return {
     settings: {
@@ -1107,7 +1096,7 @@ function createInitialSeed(): PortalDatabase {
       adminClaimedHash: null,
       instituteUpiId: upiId,
       instituteUpiName: upiName,
-      feeConfig: defaultFeeConfig,
+      defaultMonthlyFee,
     },
     classes,
     subjects,

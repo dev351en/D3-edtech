@@ -8,7 +8,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { getStore, newId, saveStore } from './store.ts';
+import { getStore, newId, saveStore, UPLOADS_DIR } from './store.ts';
 import {
   sanitizeTelegramFileName,
   TELEGRAM_MAX_FILE_BYTES,
@@ -120,20 +120,70 @@ async function callTelegram<T>(
   }
 }
 
-/** Sends plain text (no parse_mode) so message content can never break markup. */
+/** Telegram Bot API reply_markup — supports inline_keyboard, force_reply, etc. */
+export interface TelegramReplyMarkup {
+  inline_keyboard?: Array<Array<{ text: string; callback_data: string }>>;
+  force_reply?: boolean;
+  input_field_placeholder?: string;
+  selective?: boolean;
+  resize_keyboard?: boolean;
+  one_time_keyboard?: boolean;
+}
+
+/** Sends plain text with optional inline keyboard / force_reply. */
 export async function sendTelegramMessage(
   chatId: string,
-  text: string
+  text: string,
+  replyMarkup?: TelegramReplyMarkup
 ): Promise<TelegramCallResult<unknown>> {
   const target = String(chatId || '').trim();
   const body = String(text || '').trim();
   if (!target || !body) {
     return { ok: false, description: 'Telegram chat id and message text are required.' };
   }
-  return callTelegram('sendMessage', {
+  const payload: Record<string, unknown> = {
     chat_id: target,
     text: body.slice(0, 4000),
     disable_web_page_preview: true,
+  };
+  if (replyMarkup) payload.reply_markup = replyMarkup;
+  return callTelegram('sendMessage', payload);
+}
+
+/** Edits an existing message (text + keyboard). */
+export async function editTelegramMessage(
+  chatId: string,
+  messageId: number,
+  text: string,
+  replyMarkup?: TelegramReplyMarkup
+): Promise<TelegramCallResult<unknown>> {
+  const target = String(chatId || '').trim();
+  const body = String(text || '').trim();
+  if (!target || !body || !messageId) {
+    return { ok: false, description: 'chat_id, message_id, and text are required.' };
+  }
+  const payload: Record<string, unknown> = {
+    chat_id: target,
+    message_id: messageId,
+    text: body.slice(0, 4000),
+  };
+  if (replyMarkup) payload.reply_markup = replyMarkup;
+  return callTelegram('editMessageText', payload);
+}
+
+/** Answers a callback query (button press). */
+export async function answerCallbackQuery(
+  callbackQueryId: string,
+  text?: string,
+  showAlert = false
+): Promise<TelegramCallResult<unknown>> {
+  if (!callbackQueryId) {
+    return { ok: false, description: 'callback_query_id is required.' };
+  }
+  return callTelegram('answerCallbackQuery', {
+    callback_query_id: callbackQueryId,
+    text: text?.slice(0, 200),
+    show_alert: showAlert,
   });
 }
 
@@ -203,7 +253,7 @@ export async function registerTelegramWebhook(
 ): Promise<TelegramCallResult<unknown>> {
   const payload: Record<string, unknown> = {
     url,
-    allowed_updates: ['message'],
+    allowed_updates: ['message', 'callback_query'],
     drop_pending_updates: false,
   };
   const secret = (process.env.TELEGRAM_WEBHOOK_SECRET || '').trim();
@@ -232,27 +282,28 @@ export async function removeTelegramWebhook(): Promise<TelegramCallResult<unknow
 }
 
 export type TelegramDownloadResult =
-  | { ok: true; storedName: string; bytes: number }
+  | { ok: true; storedName: string; bytes: number; mimeType: string }
   | { ok: false; description: string };
 
 /**
- * Downloads a document the teacher sent to the bot and stores it in the uploads
- * directory under a sanitized name. Telegram only serves files up to 20 MB.
+ * Downloads a file (document, video, video_note) from Telegram and stores it.
  */
 export async function downloadTelegramFile(
   fileId: string,
   originalName: string,
-  uploadsDir: string
+  uploadsDir: string,
+  expectedMimeType?: string
 ): Promise<TelegramDownloadResult> {
   const token = telegramBotToken();
   if (!token) return { ok: false, description: 'TELEGRAM_BOT_TOKEN is not set on the server.' };
 
-  const fileResponse = await callTelegram<{ file_path?: string; file_size?: number }>('getFile', {
+  const fileResponse = await callTelegram<{ file_path?: string; file_size?: number; mime_type?: string }>('getFile', {
     file_id: fileId,
   });
   if (!fileResponse.ok) return { ok: false, description: fileResponse.description };
 
   const filePath = fileResponse.result?.file_path;
+  const mimeType = fileResponse.result?.mime_type || expectedMimeType || '';
   if (!filePath) {
     return { ok: false, description: 'Telegram did not return a download path for that file.' };
   }
@@ -292,7 +343,7 @@ export async function downloadTelegramFile(
       return { ok: false, description: 'Refused to write the file outside the uploads folder.' };
     }
     fs.writeFileSync(destination, buffer);
-    return { ok: true, storedName, bytes: buffer.length };
+    return { ok: true, storedName, bytes: buffer.length, mimeType };
   } catch (error) {
     return {
       ok: false,
@@ -304,4 +355,87 @@ export async function downloadTelegramFile(
             : 'Downloading the file from Telegram failed.',
     };
   }
+}
+
+/** Inline keyboard builders for the upload flow */
+export const TelegramKeyboards = {
+  classSelection(classes: Array<{ id: string; name: string }>) {
+    const rows = classes.map((c) => [{
+      text: c.name,
+      callback_data: `class:${c.id}`,
+    }]);
+    // Add cancel row
+    rows.push([{ text: '❌ Cancel', callback_data: 'cancel' }]);
+    return { inline_keyboard: rows };
+  },
+
+  subjectSelection(subjects: Array<{ id: string; name: string }>) {
+    const rows = subjects.map((s) => [{
+      text: s.name,
+      callback_data: `subject:${s.id}`,
+    }]);
+    rows.push([{ text: '⬅ Back', callback_data: 'back:class' }, { text: '❌ Cancel', callback_data: 'cancel' }]);
+    return { inline_keyboard: rows };
+  },
+
+  titleInput() {
+    return {
+      inline_keyboard: [
+        [{ text: '⬅ Back', callback_data: 'back:subject' }, { text: '❌ Cancel', callback_data: 'cancel' }],
+      ],
+      force_reply: true,
+      input_field_placeholder: 'Enter a title for this resource...',
+    };
+  },
+
+  downloadsToggle() {
+    return {
+      inline_keyboard: [
+        [
+          { text: '✅ Downloads Enabled', callback_data: 'downloads:true' },
+          { text: '🔒 Downloads Disabled', callback_data: 'downloads:false' },
+        ],
+        [{ text: '⬅ Back', callback_data: 'back:title' }, { text: '❌ Cancel', callback_data: 'cancel' }],
+      ],
+    };
+  },
+
+  confirmPublish() {
+    return {
+      inline_keyboard: [
+        [
+          { text: '🚀 Publish Now', callback_data: 'publish:confirm' },
+          { text: '✏️ Edit', callback_data: 'back:downloads' },
+        ],
+        [{ text: '❌ Cancel', callback_data: 'cancel' }],
+      ],
+    };
+  },
+
+  help() {
+    return {
+      inline_keyboard: [
+        [{ text: '📤 Upload PDF', callback_data: 'help:pdf' }],
+        [{ text: '🎬 Upload Video', callback_data: 'help:video' }],
+        [{ text: '📊 Status', callback_data: 'status' }],
+      ],
+    };
+  },
+};
+
+/** Session state for the inline keyboard flow */
+export interface TelegramSessionState {
+  step: 'idle' | 'awaiting_class' | 'awaiting_subject' | 'awaiting_title' | 'awaiting_downloads' | 'awaiting_confirm';
+  fileId?: string;
+  fileName?: string;
+  fileType?: 'pdf' | 'video';
+  mimeType?: string;
+  classId?: string;
+  className?: string;
+  subjectId?: string;
+  subjectName?: string;
+  title?: string;
+  downloadsEnabled?: boolean;
+  messageId?: number; // The message with the inline keyboard
+  updatedAt: string;
 }

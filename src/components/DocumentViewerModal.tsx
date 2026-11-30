@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Alert, Button, Card, Modal, Skeleton, Space, Tag, Typography } from 'antd';
 import {
   DownloadOutlined,
@@ -38,15 +38,16 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
 }) => {
   const [preview, setPreview] = useState<PdfPreviewPayload | null>(null);
   const [nativeBlobUrl, setNativeBlobUrl] = useState<string | null>(null);
-  const [viewMode, setViewMode] = useState<'reader' | 'native'>('reader');
+  const [viewMode, setViewMode] = useState<'reader' | 'native' | 'video'>('reader');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [downloading, setDownloading] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
     if (!material) return;
     let active = true;
-    setViewMode('reader');
+    setViewMode(material.fileType === 'video' ? 'video' : 'reader');
     setPreview(null);
     setNativeBlobUrl((prev) => {
       if (prev) URL.revokeObjectURL(prev);
@@ -104,14 +105,14 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
       setNativeBlobUrl(url);
       setViewMode('native');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not open native PDF embed.');
+      setError(err instanceof Error ? err.message : 'Could not open native embed.');
     } finally {
       setLoading(false);
     }
   };
 
   const handleDownload = async () => {
-    if (!material || !canDownload || material.fileType !== 'pdf') return;
+    if (!material || !canDownload) return;
     setDownloading(true);
     try {
       const blob = await fetchAuthorizedBlob(
@@ -128,7 +129,8 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = material.fileName || `${material.title.replace(/\s+/g, '_')}.pdf`;
+      const ext = material.fileType === 'video' ? '.mp4' : '.pdf';
+      a.download = material.fileName || `${material.title.replace(/\s+/g, '_')}${ext}`;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -140,11 +142,22 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
     }
   };
 
+  const handleVideoError = (e: React.SyntheticEvent<HTMLVideoElement>) => {
+    const target = e.currentTarget;
+    setError(`Video playback failed: ${target.error?.message || 'Unknown error'}`);
+  };
+
+  const formatTime = (seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  };
+
   return (
     <Modal
       open={Boolean(material)}
       onCancel={onClose}
-      width={860}
+      width={900}
       centered
       destroyOnHidden
       title={
@@ -193,6 +206,18 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
                     onClick={handleDownload}
                   >
                     Download PDF
+                  </Button>
+                </>
+              )}
+              {material.fileType === 'video' && canDownload && (
+                <>
+                  <Button
+                    type="primary"
+                    icon={<DownloadOutlined />}
+                    loading={downloading}
+                    onClick={handleDownload}
+                  >
+                    Download Video
                   </Button>
                 </>
               )}
@@ -285,6 +310,50 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
                 </Card>
               )}
             </div>
+          ) : material.fileType === 'video' ? (
+            <div className="flex flex-col gap-4">
+              {error && <Alert type="error" showIcon title={error} />}
+
+              <div className="aspect-video w-full overflow-hidden rounded-lg border border-[#e6ebf2] bg-black">
+                <video
+                  ref={videoRef}
+                  src={`${apiUrl(`/api/materials/${material.id}/file`)}`}
+                  controls
+                  controlsList="nodownload noplaybackrate nofullscreen"
+                  onError={handleVideoError}
+                  className="size-full"
+                />
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-lg bg-muted/50 border border-border">
+                <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                  <span>Playback speed:</span>
+                  <select
+                    defaultValue="1"
+                    onChange={(e) => { if (videoRef.current) videoRef.current.playbackRate = parseFloat(e.target.value); }}
+                    className="px-2 py-1 text-sm border border-border rounded bg-background"
+                  >
+                    <option value="0.5">0.5×</option>
+                    <option value="0.75">0.75×</option>
+                    <option value="1" selected>1× (Normal)</option>
+                    <option value="1.25">1.25×</option>
+                    <option value="1.5">1.5×</option>
+                    <option value="2">2×</option>
+                  </select>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Text type="secondary" className="text-xs">
+                    Press 'f' for fullscreen, arrow keys to seek
+                  </Text>
+                </div>
+              </div>
+
+              {material.description && (
+                <Text type="secondary" className="text-sm">
+                  {material.description}
+                </Text>
+              )}
+            </div>
           ) : (
             <div className="flex flex-col gap-4">
               <div className="aspect-video w-full overflow-hidden rounded-lg border border-[#e6ebf2] bg-black">
@@ -308,3 +377,12 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
     </Modal>
   );
 };
+
+// Helper to get API URL (same as in api.ts)
+function apiUrl(path: string): string {
+  const RAW_API_BASE = (import.meta.env.VITE_API_URL as string | undefined)?.trim() ?? '';
+  const API_BASE = RAW_API_BASE.replace(/\/+$/, '');
+  if (!API_BASE) return path;
+  if (/^https?:\/\//i.test(path)) return path;
+  return `${API_BASE}${path.startsWith('/') ? path : `/${path}`}`;
+}

@@ -46,51 +46,50 @@ const AchievementIcon: React.FC<{
 );
 
 /**
- * Student results — static evidence strip with caveats
+ * Student results — compact evidence strip
  */
 export const LandingResults: React.FC = () => (
-  <section id="results" className="bg-muted/40 py-16 sm:py-20 lg:py-24" data-enter="fade-up">
+  <section id="results" className="bg-muted/40 py-12 sm:py-16" data-enter="fade-up">
     <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-12">
       <SectionHeading
         title="Results from the students I have taught"
-        description="Historical outcomes from the last two academic years. They describe what happened to these students — they are not a promise about what will happen to yours."
+        description="Historical outcomes — not a promise of future results."
       />
 
-      <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-3">
+      <div className="mt-8 grid grid-cols-1 gap-3 md:grid-cols-3">
         {ACHIEVEMENTS.map((achievement, index) => (
           <article
             key={achievement.id}
-            className="lift flex h-full flex-col rounded-2xl border border-border bg-card p-6 shadow-sm"
+            className="lift flex flex-col rounded-xl border border-border bg-card p-4 shadow-sm"
             data-enter="fade-up"
-            style={{ animationDelay: `${index * 70}ms` }}
+            style={{ animationDelay: `${index * 50}ms` }}
           >
-            <div className="flex items-start justify-between gap-3">
-              <span className="inline-flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                <AchievementIcon kind={achievement.icon} className="size-6" />
+            <div className="flex items-start justify-between gap-2">
+              <span className="inline-flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <AchievementIcon kind={achievement.icon} className="size-5" />
               </span>
-              <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+              <span className="text-[9px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                 {achievement.exam}
               </span>
             </div>
 
-            <p className="m-0 mt-6 font-mono text-[54px] font-bold leading-none tracking-[-0.04em] text-foreground tabular-nums">
+            <p className="m-0 mt-4 font-mono text-[36px] font-bold leading-none tracking-[-0.03em] text-foreground tabular-nums">
               {achievement.count}
             </p>
 
-            <h3 className="m-0 mt-3 font-heading text-[15px] font-bold leading-snug text-foreground">
+            <h3 className="m-0 mt-2 font-heading text-[13px] font-bold leading-snug text-foreground">
               {achievement.title}
             </h3>
 
-            <p className="m-0 mt-2 text-[13px] leading-relaxed text-muted-foreground">
+            <p className="m-0 mt-1 text-[12px] leading-snug text-muted-foreground">
               {achievement.description}
             </p>
           </article>
         ))}
       </div>
 
-      <p className="m-0 mt-6 text-center text-[11.5px] leading-relaxed text-muted-foreground">
-        Figures are historical student achievements and should not be read as guaranteed outcomes.
-        The three qualification groups are not assumed to contain unique students.
+      <p className="m-0 mt-4 text-center text-[10.5px] leading-relaxed text-muted-foreground">
+        Historical outcomes — not guaranteed. Groups may overlap.
       </p>
     </div>
   </section>

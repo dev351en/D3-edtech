@@ -27,6 +27,10 @@ import {
   registerTelegramWebhook,
   removeTelegramWebhook,
   sendTelegramMessage,
+  editTelegramMessage,
+  answerCallbackQuery,
+  TelegramKeyboards,
+  TelegramReplyMarkup,
   telegramAdminChatId,
   telegramBotToken,
 } from './server/telegram.ts';
@@ -953,12 +957,12 @@ async function startServer() {
     });
   });
 
-  // Stream PDF file safely (checks ownership and download permission)
+  // Stream PDF or video file safely (checks ownership and download permission)
   app.get('/api/materials/:id/file', requireAuth, (req: AuthRequest, res) => {
     const store = getStore();
     const mat = store.materials.find((m) => m.id === req.params.id);
-    if (!mat || mat.fileType !== 'pdf' || !mat.filePath) {
-      res.status(404).json({ error: 'PDF file not found.' });
+    if (!mat || !mat.filePath || (mat.fileType !== 'pdf' && mat.fileType !== 'video')) {
+      res.status(404).json({ error: 'File not found.' });
       return;
     }
 
@@ -980,18 +984,61 @@ async function startServer() {
 
     const wantsDownload = req.query.download === '1';
     if (wantsDownload && req.session!.role === 'student' && !mat.downloadEnabled) {
-      res.status(403).json({ error: 'Downloads are disabled for this note by your teacher.' });
+      res.status(403).json({ error: 'Downloads are disabled for this resource by your teacher.' });
       return;
     }
 
     const safeFileName = path.basename(mat.filePath);
     const resolved = path.resolve(UPLOADS_DIR, safeFileName);
     if (!resolved.startsWith(UPLOADS_DIR + path.sep) || !fs.existsSync(resolved)) {
-      res.status(404).json({ error: 'PDF file missing on server.' });
+      res.status(404).json({ error: 'File missing on server.' });
       return;
     }
 
-    res.setHeader('Content-Type', 'application/pdf');
+    const stat = fs.statSync(resolved);
+    const fileSize = stat.size;
+
+    // Determine content type
+    let contentType = 'application/octet-stream';
+    if (mat.fileType === 'pdf') contentType = 'application/pdf';
+    else if (mat.fileType === 'video') {
+      const ext = path.extname(safeFileName).toLowerCase();
+      if (ext === '.mp4') contentType = 'video/mp4';
+      else if (ext === '.webm') contentType = 'video/webm';
+      else if (ext === '.mov') contentType = 'video/quicktime';
+      else contentType = 'video/mp4';
+    }
+
+    // Handle Range requests for video streaming
+    const range = req.headers.range;
+    if (range && mat.fileType === 'video') {
+      const parts = range.replace(/bytes=/, '').split('-');
+      const start = parseInt(parts[0], 10);
+      const end = parts[1] ? parseInt(parts[1], 10) : fileSize - 1;
+      const chunkSize = (end - start) + 1;
+
+      if (start >= fileSize || end >= fileSize) {
+        res.status(416).setHeader('Content-Range', `bytes */${fileSize}`).end();
+        return;
+      }
+
+      res.status(206);
+      res.setHeader('Content-Type', contentType);
+      res.setHeader('Content-Range', `bytes ${start}-${end}/${fileSize}`);
+      res.setHeader('Accept-Ranges', 'bytes');
+      res.setHeader('Content-Length', chunkSize);
+      res.setHeader(
+        'Content-Disposition',
+        `${wantsDownload ? 'attachment' : 'inline'}; filename="${safeFileName}"`
+      );
+      fs.createReadStream(resolved, { start, end }).pipe(res);
+      return;
+    }
+
+    // Full file (PDF or video without range)
+    res.setHeader('Content-Type', contentType);
+    res.setHeader('Content-Length', fileSize);
+    res.setHeader('Accept-Ranges', 'bytes');
     res.setHeader(
       'Content-Disposition',
       `${wantsDownload ? 'attachment' : 'inline'}; filename="${safeFileName}"`
@@ -1346,7 +1393,7 @@ async function startServer() {
         instituteUpiName: store.settings.instituteUpiName,
         mode: isSupabaseStoreActive() ? 'supabase' : 'local',
         telegramConfigured: isTelegramConfigured(),
-        feeConfig: store.settings.feeConfig || {},
+        defaultMonthlyFee: store.settings.defaultMonthlyFee ?? 4000,
       },
     });
   });
@@ -1897,56 +1944,23 @@ async function startServer() {
     res.json({ instituteUpiId: upiId, instituteUpiName: upiName });
   });
 
-  // Get fee configuration
-  app.get('/api/admin/settings/fee-config', requireAdmin, (req, res) => {
+  // Get default monthly fee
+  app.get('/api/admin/settings/default-monthly-fee', requireAdmin, (req, res) => {
     const store = getStore();
-    res.json({ feeConfig: store.settings.feeConfig || {} });
+    res.json({ defaultMonthlyFee: store.settings.defaultMonthlyFee ?? 4000 });
   });
 
-  // Update fee configuration
-  app.patch('/api/admin/settings/fee-config', requireAdmin, (req, res) => {
+  // Update default monthly fee
+  app.patch('/api/admin/settings/default-monthly-fee', requireAdmin, (req, res) => {
     const store = getStore();
-    const feeConfig = req.body?.feeConfig;
-    if (!feeConfig || typeof feeConfig !== 'object') {
-      res.status(400).json({ error: 'Valid feeConfig object is required.' });
+    const fee = Number(req.body?.defaultMonthlyFee);
+    if (!Number.isFinite(fee) || fee < 0) {
+      res.status(400).json({ error: 'defaultMonthlyFee must be a non-negative number.' });
       return;
     }
-    // Validate structure: { classId: { subjectId: { monthlyFee, currency, description } } }
-    for (const [classId, subjects] of Object.entries(feeConfig)) {
-      if (!store.classes.some(c => c.id === classId)) {
-        res.status(400).json({ error: `Invalid classId: ${classId}` });
-        return;
-      }
-      if (typeof subjects !== 'object' || subjects === null) {
-        res.status(400).json({ error: `Invalid subjects object for class ${classId}` });
-        return;
-      }
-      for (const [subjectId, config] of Object.entries(subjects)) {
-        if (!store.subjects.some(s => s.id === subjectId && s.classId === classId)) {
-          res.status(400).json({ error: `Invalid subjectId: ${subjectId} for class ${classId}` });
-          return;
-        }
-        if (!config || typeof config !== 'object') {
-          res.status(400).json({ error: `Invalid config for subject ${subjectId} in class ${classId}` });
-          return;
-        }
-        if (typeof config.monthlyFee !== 'number' || config.monthlyFee < 0) {
-          res.status(400).json({ error: `monthlyFee must be a non-negative number for ${subjectId}` });
-          return;
-        }
-        if (config.currency && typeof config.currency !== 'string') {
-          res.status(400).json({ error: `currency must be a string for ${subjectId}` });
-          return;
-        }
-        if (config.description && typeof config.description !== 'string') {
-          res.status(400).json({ error: `description must be a string for ${subjectId}` });
-          return;
-        }
-      }
-    }
-    store.settings.feeConfig = feeConfig;
+    store.settings.defaultMonthlyFee = fee;
     saveStore();
-    res.json({ feeConfig });
+    res.json({ defaultMonthlyFee: fee });
   });
 
   // Create anti-copy online test
@@ -2108,11 +2122,18 @@ async function startServer() {
 
     const store = getStore();
     const msg = req.body?.message;
-    const chatId = String(msg?.chat?.id ?? '');
+    const callbackQuery = req.body?.callback_query;
+
+    // Determine chatId from message or callback query
+    const chatId = msg
+      ? String(msg.chat?.id ?? '')
+      : callbackQuery
+        ? String(callbackQuery.message?.chat?.id ?? '')
+        : '';
 
     // Acknowledge with 200 as soon as the request is authenticated: Telegram
     // retries non-2xx responses, so a rejected chat would loop forever.
-    if (!msg || !chatId) {
+    if (!chatId) {
       res.json({ ok: true, ignored: 'no-message' });
       return;
     }
@@ -2129,23 +2150,246 @@ async function startServer() {
       return;
     }
 
-    const reply = async (text: string) => {
-      await sendTelegramMessage(chatId, text);
+    const reply = async (text: string, replyMarkup?: TelegramReplyMarkup) => {
+      return sendTelegramMessage(chatId, text, replyMarkup);
     };
 
+    const edit = async (messageId: number, text: string, replyMarkup?: TelegramReplyMarkup) => {
+      return editTelegramMessage(chatId, messageId, text, replyMarkup);
+    };
+
+    // Handle callback queries (inline keyboard button presses)
+    if (callbackQuery) {
+      const cqId = String(callbackQuery.id || '');
+      const cqData = String(callbackQuery.data || '');
+      const cqMessage = callbackQuery.message;
+      const cqMessageId = cqMessage?.message_id;
+
+      const session = store.telegramSessions[chatId];
+
+      // Handle callback data
+      if (cqData.startsWith('class:')) {
+        const classId = cqData.slice(6);
+        const matchedClass = store.classes.find((c) => c.id === classId);
+        if (!matchedClass) {
+          await answerCallbackQuery(cqId, 'Class not found.', true);
+          res.json({ ok: true });
+          return;
+        }
+        const subjects = store.subjects.filter((s) => s.classId === classId);
+        if (subjects.length === 0) {
+          await answerCallbackQuery(cqId, 'No subjects for this class.', true);
+          res.json({ ok: true });
+          return;
+        }
+        store.telegramSessions[chatId] = {
+          ...session,
+          state: 'awaiting_subject',
+          classId,
+          className: matchedClass.name,
+          updatedAt: new Date().toISOString(),
+        };
+        saveStore();
+        await edit(cqMessageId!, `Class: ${matchedClass.name}\n\nSelect subject:`, TelegramKeyboards.subjectSelection(subjects.map(s => ({ id: s.id, name: s.name }))));
+        await answerCallbackQuery(cqId);
+        res.json({ ok: true });
+        return;
+      }
+
+      if (cqData.startsWith('subject:')) {
+        const subjectId = cqData.slice(8);
+        const matchedSubject = store.subjects.find((s) => s.id === subjectId);
+        if (!matchedSubject || matchedSubject.classId !== session?.classId) {
+          await answerCallbackQuery(cqId, 'Subject not found.', true);
+          res.json({ ok: true });
+          return;
+        }
+        store.telegramSessions[chatId] = {
+          ...session,
+          state: 'awaiting_title',
+          subjectId,
+          subjectName: matchedSubject.name,
+          updatedAt: new Date().toISOString(),
+        };
+        saveStore();
+        // Send a new message with force_reply for title input (editMessageText doesn't support force_reply)
+        const sent = await reply(`Class: ${session?.className}\nSubject: ${matchedSubject.name}\n\nEnter a title for this resource:`, TelegramKeyboards.titleInput());
+        if (sent.ok && sent.result && typeof sent.result === 'object' && 'message_id' in sent.result) {
+          store.telegramSessions[chatId].messageId = (sent.result as { message_id: number }).message_id;
+          saveStore();
+        }
+        await answerCallbackQuery(cqId);
+        res.json({ ok: true });
+        return;
+      }
+
+      if (cqData.startsWith('downloads:')) {
+        const downloadsEnabled = cqData.slice(10) === 'true';
+        store.telegramSessions[chatId] = {
+          ...session,
+          state: 'awaiting_confirm',
+          downloadsEnabled,
+          updatedAt: new Date().toISOString(),
+        };
+        saveStore();
+        await edit(
+          cqMessageId!,
+          `Class: ${session?.className}\nSubject: ${session?.subjectName}\nTitle: ${session?.title || '(not set)'}\nDownloads: ${downloadsEnabled ? 'Enabled' : 'Disabled'}\n\nConfirm and publish?`,
+          TelegramKeyboards.confirmPublish()
+        );
+        await answerCallbackQuery(cqId);
+        res.json({ ok: true });
+        return;
+      }
+
+      if (cqData === 'publish:confirm') {
+        if (!session?.classId || !session?.subjectId || !session?.title || !session?.tempFilePath) {
+          await answerCallbackQuery(cqId, 'Missing information. Please start over.', true);
+          res.json({ ok: true });
+          return;
+        }
+
+        const matchedClass = store.classes.find((c) => c.id === session.classId);
+        const matchedSubject = store.subjects.find((s) => s.id === session.subjectId);
+        if (!matchedClass || !matchedSubject) {
+          await answerCallbackQuery(cqId, 'Class or subject not found.', true);
+          res.json({ ok: true });
+          return;
+        }
+
+        const storedFile = session.tempFilePath;
+        const storedPath = storedFile ? path.resolve(UPLOADS_DIR, path.basename(storedFile)) : '';
+        if (!storedPath || !storedPath.startsWith(UPLOADS_DIR + path.sep) || !fs.existsSync(storedPath)) {
+          store.telegramSessions[chatId] = { chatId, state: 'idle', updatedAt: new Date().toISOString() };
+          saveStore();
+          await answerCallbackQuery(cqId, 'File missing. Please upload again.', true);
+          res.json({ ok: true });
+          return;
+        }
+
+        const mat: MaterialItem = {
+          id: newId('mat'),
+          title: session.title,
+          description: `Uploaded via Teacher Telegram Bot (${matchedClass.name} · ${matchedSubject.name})`,
+          classId: matchedClass.id,
+          subjectId: matchedSubject.id,
+          studentId: null,
+          fileType: session.fileType || 'pdf',
+          fileName: session.tempFileName || 'telegram-file',
+          filePath: storedFile!,
+          downloadEnabled: session.downloadsEnabled ?? true,
+          uploadedVia: 'telegram',
+          createdAt: new Date().toISOString(),
+        };
+
+        store.materials.unshift(mat);
+        store.telegramSessions[chatId] = { chatId, state: 'idle', updatedAt: new Date().toISOString() };
+        logTelegramEvent({
+          chatId,
+          action: session.fileType === 'video' ? 'Video published' : 'PDF published',
+          fileName: mat.fileName || storedFile!,
+          status: 'published',
+          summary: `Published "${mat.title}" to ${matchedClass.name} · ${matchedSubject.name}`,
+        });
+        saveStore();
+
+        broadcastEvent('material', hydrateMaterial(mat, store), (c) => c.role === 'admin' || c.classId === matchedClass.id);
+
+        await edit(cqMessageId!, `✅ Published "${mat.title}" to ${matchedClass.name} · ${matchedSubject.name}.\nDownloads ${session.downloadsEnabled ? 'enabled' : 'disabled'}.`);
+        await answerCallbackQuery(cqId);
+        res.json({ ok: true, published: true });
+        return;
+      }
+
+      // Navigation: back buttons
+      if (cqData === 'back:class') {
+        store.telegramSessions[chatId] = { chatId, state: 'awaiting_class', updatedAt: new Date().toISOString() };
+        saveStore();
+        await edit(cqMessageId!, 'Select class:', TelegramKeyboards.classSelection(store.classes.map(c => ({ id: c.id, name: c.name }))));
+        await answerCallbackQuery(cqId);
+        res.json({ ok: true });
+        return;
+      }
+
+      if (cqData === 'back:subject') {
+        store.telegramSessions[chatId] = { ...session, state: 'awaiting_class', subjectId: undefined, subjectName: undefined, updatedAt: new Date().toISOString() };
+        saveStore();
+        await edit(cqMessageId!, `Class: ${session?.className}\n\nSelect subject:`, TelegramKeyboards.subjectSelection(store.subjects.filter(s => s.classId === session?.classId).map(s => ({ id: s.id, name: s.name }))));
+        await answerCallbackQuery(cqId);
+        res.json({ ok: true });
+        return;
+      }
+
+      if (cqData === 'back:title') {
+        store.telegramSessions[chatId] = { ...session, state: 'awaiting_subject', title: undefined, updatedAt: new Date().toISOString() };
+        saveStore();
+        await edit(cqMessageId!, `Class: ${session?.className}\nSubject: ${session?.subjectName}\n\nEnter a title for this resource:`, TelegramKeyboards.titleInput());
+        await answerCallbackQuery(cqId);
+        res.json({ ok: true });
+        return;
+      }
+
+      if (cqData === 'back:downloads') {
+        store.telegramSessions[chatId] = { ...session, state: 'awaiting_title', downloadsEnabled: undefined, updatedAt: new Date().toISOString() };
+        saveStore();
+        await edit(cqMessageId!, `Class: ${session?.className}\nSubject: ${session?.subjectName}\n\nEnter a title for this resource:`, TelegramKeyboards.titleInput());
+        await answerCallbackQuery(cqId);
+        res.json({ ok: true });
+        return;
+      }
+
+      if (cqData === 'cancel') {
+        store.telegramSessions[chatId] = { chatId, state: 'idle', updatedAt: new Date().toISOString() };
+        saveStore();
+        await edit(cqMessageId!, 'Upload cancelled. Send a PDF or video to start again.');
+        await answerCallbackQuery(cqId);
+        res.json({ ok: true });
+        return;
+      }
+
+      if (cqData === 'status') {
+        const activeSession = store.telegramSessions[chatId];
+        const waiting = activeSession?.state !== 'idle';
+        await answerCallbackQuery(cqId);
+        await reply(
+          [
+            'D3V3NDRA teacher bot is online.',
+            waiting
+              ? `Upload in progress: ${activeSession?.tempFileName || 'file'} (step: ${activeSession?.state})`
+              : 'No upload in progress. Send a PDF or video to publish a resource.',
+          ].join('\n')
+        );
+        res.json({ ok: true });
+        return;
+      }
+
+      if (cqData === 'help:pdf' || cqData === 'help:video') {
+        await answerCallbackQuery(cqId);
+        await reply(formatTelegramHelpMessage());
+        res.json({ ok: true });
+        return;
+      }
+
+      // Unknown callback
+      await answerCallbackQuery(cqId, 'Unknown action.', true);
+      res.json({ ok: true });
+      return;
+    }
+
+    // Handle regular messages (text, documents, videos)
     const text = typeof msg.text === 'string' ? msg.text.trim() : '';
     const command = text.startsWith('/') ? text.split(/[\s@]/)[0].toLowerCase() : '';
 
     if (command) {
       if (command === '/status') {
         const activeSession = store.telegramSessions[chatId];
-        const waiting = activeSession?.state === 'waiting_metadata';
+        const waiting = activeSession?.state !== 'idle';
         await reply(
           [
             'D3V3NDRA teacher bot is online.',
             waiting
-              ? `Waiting for details about "${activeSession?.tempFileName || 'your file'}".`
-              : 'No upload in progress. Send a PDF to publish a note.',
+              ? `Upload in progress: ${activeSession?.tempFileName || 'file'} (step: ${activeSession?.state})`
+              : 'No upload in progress. Send a PDF or video to publish a resource.',
           ].join('\n')
         );
       } else {
@@ -2155,21 +2399,39 @@ async function startServer() {
       return;
     }
 
-    if (msg.document) {
-      const fileName = String(msg.document.file_name || 'telegram-note.pdf');
-      const mimeType = String(msg.document.mime_type || '');
-      const isPdf = mimeType === 'application/pdf' || /\.pdf$/i.test(fileName);
-      if (!isPdf) {
-        await reply('I can only publish PDF notes. Please send the note as a PDF file.');
-        res.json({ ok: true, rejected: 'not-a-pdf' });
+    // Handle file uploads (PDF documents, videos)
+    if (msg.document || msg.video || msg.video_note) {
+      let fileId: string;
+      let fileName: string;
+      let mimeType: string;
+      let fileType: 'pdf' | 'video';
+
+      if (msg.document) {
+        fileId = String(msg.document.file_id || '');
+        fileName = String(msg.document.file_name || 'telegram-file');
+        mimeType = String(msg.document.mime_type || '');
+        fileType = mimeType === 'application/pdf' || /\.pdf$/i.test(fileName) ? 'pdf' : 'video';
+      } else if (msg.video) {
+        fileId = String(msg.video.file_id || '');
+        fileName = String(msg.video.file_name || `video-${Date.now()}.mp4`);
+        mimeType = String(msg.video.mime_type || 'video/mp4');
+        fileType = 'video';
+      } else {
+        // video_note (round video message)
+        fileId = String(msg.video_note!.file_id || '');
+        fileName = `video-note-${Date.now()}.mp4`;
+        mimeType = 'video/mp4';
+        fileType = 'video';
+      }
+
+      const isPdf = fileType === 'pdf';
+      if (!isPdf && !mimeType.startsWith('video/')) {
+        await reply('I can only publish PDF notes or video files. Please send a PDF or video.', TelegramKeyboards.help());
+        res.json({ ok: true, rejected: 'unsupported-type' });
         return;
       }
 
-      const download = await downloadTelegramFile(
-        String(msg.document.file_id || ''),
-        fileName,
-        UPLOADS_DIR
-      );
+      const download = await downloadTelegramFile(fileId, fileName, UPLOADS_DIR, mimeType);
       if (!download.ok) {
         logTelegramEvent({
           chatId,
@@ -2183,12 +2445,14 @@ async function startServer() {
         return;
       }
 
+      // Start the inline keyboard flow
       store.telegramSessions[chatId] = {
         chatId,
-        state: 'waiting_metadata',
+        state: 'awaiting_class',
         tempFileName: fileName,
         tempFilePath: download.storedName,
-        fileType: 'pdf',
+        fileType,
+        mimeType: download.mimeType,
         updatedAt: new Date().toISOString(),
       };
       logTelegramEvent({
@@ -2196,130 +2460,56 @@ async function startServer() {
         action: 'File received',
         fileName,
         status: 'received',
-        summary: `Saved ${formatFileSize(download.bytes)}; waiting for Class / Subject / Title / Downloads.`,
+        summary: `Saved ${formatFileSize(download.bytes)} (${download.mimeType}); select Class.`,
       });
       saveStore();
 
-      await reply(
-        [
-          `Got "${fileName}" (${formatFileSize(download.bytes)}).`,
-          '',
-          'Reply with:',
-          'Class: Class 10',
-          'Subject: Mathematics',
-          'Title: Chapter 4 Notes',
-          'Downloads: yes',
-        ].join('\n')
+      const sent = await sendTelegramMessage(
+        chatId,
+        `Got "${fileName}" (${formatFileSize(download.bytes)}).\n\nSelect class:`,
+        TelegramKeyboards.classSelection(store.classes.map(c => ({ id: c.id, name: c.name })))
       );
+      if (sent.ok && sent.result && typeof sent.result === 'object' && 'message_id' in sent.result) {
+        store.telegramSessions[chatId].messageId = (sent.result as { message_id: number }).message_id;
+        saveStore();
+      }
+
       res.json({ ok: true, staged: true });
       return;
     }
 
+    // Handle text input for title (when in awaiting_title state)
     const session = store.telegramSessions[chatId];
-    if (text && session?.state === 'waiting_metadata') {
+    if (text && session?.state === 'awaiting_title') {
       const sessionAgeMs = Date.now() - new Date(session.updatedAt).getTime();
       if (!Number.isFinite(sessionAgeMs) || sessionAgeMs > TELEGRAM_SESSION_TTL_MS) {
-        store.telegramSessions[chatId] = {
-          chatId,
-          state: 'idle',
-          updatedAt: new Date().toISOString(),
-        };
+        store.telegramSessions[chatId] = { chatId, state: 'idle', updatedAt: new Date().toISOString() };
         saveStore();
-        await reply('That upload expired. Please send the PDF again.');
+        await reply('That upload expired. Please send the file again.');
         res.json({ ok: true, error: 'session-expired' });
         return;
       }
 
-      const parsed = parseTelegramMetadata(text);
-      if (!parsed) {
-        await reply('I could not read that. Include Class:, Subject:, and Title: lines.');
-        res.json({ ok: true, error: 'unparsed' });
+      if (text.length > 120) {
+        await reply('Title too long (max 120 characters). Please enter a shorter title.', TelegramKeyboards.titleInput());
+        res.json({ ok: true, error: 'title-too-long' });
         return;
       }
 
-      const matchedClass = store.classes.find((c) =>
-        c.name.toLowerCase().includes(parsed.className.toLowerCase())
-      );
-      if (!matchedClass) {
-        await reply(
-          `I could not match "${parsed.className}" to a class.\nAvailable: ${store.classes
-            .map((c) => c.name)
-            .join(', ')}`
-        );
-        res.json({ ok: true, error: 'class-not-found' });
-        return;
-      }
-
-      const matchedSubject = store.subjects.find(
-        (s) =>
-          s.classId === matchedClass.id &&
-          s.name.toLowerCase().includes(parsed.subjectName.toLowerCase())
-      );
-      if (!matchedSubject) {
-        await reply(
-          `"${parsed.subjectName}" is not a subject in ${matchedClass.name}.\nAvailable: ${store.subjects
-            .filter((s) => s.classId === matchedClass.id)
-            .map((s) => s.name)
-            .join(', ')}`
-        );
-        res.json({ ok: true, error: 'subject-not-found' });
-        return;
-      }
-
-      const storedFile = session.tempFilePath;
-      const storedPath = storedFile
-        ? path.resolve(UPLOADS_DIR, path.basename(storedFile))
-        : '';
-      if (!storedPath || !storedPath.startsWith(UPLOADS_DIR + path.sep) || !fs.existsSync(storedPath)) {
-        store.telegramSessions[chatId] = {
-          chatId,
-          state: 'idle',
-          updatedAt: new Date().toISOString(),
-        };
-        saveStore();
-        await reply('The uploaded file is no longer on the server. Please send the PDF again.');
-        res.json({ ok: true, error: 'file-missing' });
-        return;
-      }
-
-      const mat: MaterialItem = {
-        id: newId('mat'),
-        title: parsed.title,
-        description: `Uploaded via Teacher Telegram Bot (${matchedClass.name} · ${matchedSubject.name})`,
-        classId: matchedClass.id,
-        subjectId: matchedSubject.id,
-        studentId: null,
-        fileType: 'pdf',
-        fileName: session.tempFileName || 'telegram-note.pdf',
-        filePath: storedFile!,
-        downloadEnabled: parsed.downloadEnabled,
-        uploadedVia: 'telegram',
-        createdAt: new Date().toISOString(),
-      };
-
-      store.materials.unshift(mat);
       store.telegramSessions[chatId] = {
-        chatId,
-        state: 'idle',
+        ...session,
+        state: 'awaiting_downloads',
+        title: text,
         updatedAt: new Date().toISOString(),
       };
-      logTelegramEvent({
-        chatId,
-        action: 'PDF published',
-        fileName: mat.fileName || storedFile!,
-        status: 'published',
-        summary: `Published "${mat.title}" to ${matchedClass.name} · ${matchedSubject.name}`,
-      });
       saveStore();
 
-      broadcastEvent('material', hydrateMaterial(mat, store), (c) => c.role === 'admin' || c.classId === matchedClass.id);
-      await reply(
-        [
-          `Published "${mat.title}" to ${matchedClass.name} · ${matchedSubject.name}.`,
-          `Downloads ${parsed.downloadEnabled ? 'enabled' : 'disabled'}.`,
-        ].join('\n')
+      await edit(
+        session.messageId!,
+        `Class: ${session.className}\nSubject: ${session.subjectName}\nTitle: ${text}\n\nEnable downloads for students?`,
+        TelegramKeyboards.downloadsToggle()
       );
-      res.json({ ok: true, published: true });
+      res.json({ ok: true });
       return;
     }
 
@@ -2327,7 +2517,8 @@ async function startServer() {
     await reply(
       text
         ? formatTelegramHelpMessage()
-        : 'I can only publish PDF notes. Send the note as a PDF file, or /help for instructions.'
+        : 'I can only publish PDF notes or videos. Send a file, or /help for instructions.',
+      TelegramKeyboards.help()
     );
     res.json({ ok: true });
   });

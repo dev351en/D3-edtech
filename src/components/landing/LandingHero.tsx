@@ -1,6 +1,6 @@
 import React from 'react';
 import { ArrowRight, Phone } from 'lucide-react';
-import { BRAND, CONTACT, METRICS } from '../../lib/instituteContent';
+import { BRAND, CONTACT, METRICS, HERO } from '../../lib/instituteContent';
 
 /**
  * Hero — decision in 5 seconds.
@@ -14,7 +14,7 @@ export const LandingHero: React.FC = () => (
         <div className="flex flex-col items-start gap-6" data-enter="fade-up">
           {/* Clean headline — service first, credential as evidence */}
           <h1 className="max-w-[19ch] font-display text-[34px] font-bold leading-[1.04] tracking-[-0.03em] text-foreground sm:text-[46px] lg:text-[58px]">
-            Maths & Science tuition in Gandhinagar, taught personally.
+            {HERO.title}
           </h1>
 
           <p className="max-w-[46ch] text-[16px] leading-[1.6] text-foreground/85 sm:text-[17px]">
@@ -124,7 +124,7 @@ export const LandingHero: React.FC = () => (
             </p>
 
             <p className="m-0 mt-5 rounded-xl bg-primary/8 px-3.5 py-3 text-[12.5px] leading-relaxed text-foreground/80 text-center">
-              Every class on this page is taught by me — there is no second teacher and no substitute.
+              All classes are monitored by me; specialist teachers for specialist subjects if required.
             </p>
           </div>
         </aside>

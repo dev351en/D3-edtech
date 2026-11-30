@@ -31,7 +31,7 @@ export const BRAND = {
 export const HERO = {
   eyebrow: '',
   /** Short enough to hold two or three lines at display size. */
-  title: 'Maths & Science tuition in Gandhinagar, taught personally.',
+  title: 'Learn from an IITian',
   lead:
     'Home tuition · Individual · Small groups · Classes 1–12 · Boards · NEET · JEE · Olympiads.',
   support:
@@ -52,7 +52,6 @@ export interface NavLink {
 
 export const NAV_LINKS: NavLink[] = [
   { href: '#classes', label: 'Classes' },
-  { href: '#how-we-teach', label: 'Tuition Options' },
   { href: '#educator', label: 'About' },
   { href: '#results', label: 'Results' },
   { href: '#admissions', label: 'Enquire' },
@@ -469,7 +468,7 @@ export const ACADEMIC_GOAL_OPTIONS = [
 export const FAQS = [
   {
     q: 'Who teaches the classes?',
-    a: 'I do — Devendra Dubey, M.Sc. Chemistry from IIT Gandhinagar (CGPA 8.45), IIT JAM AIR 403. Every class is taught by me personally; there are no other teachers.',
+    a: 'I do — Devendra Dubey, M.Sc. Chemistry from IIT Gandhinagar (CGPA 8.45), IIT JAM AIR 403. All classes are monitored by me; specialist teachers for specialist subjects if required.',
   },
   {
     q: 'Which classes and subjects do you teach?',

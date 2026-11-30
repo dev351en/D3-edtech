@@ -40,7 +40,7 @@ export interface MaterialItem {
   className?: string;
   studentId: string | null;
   studentName?: string | null;
-  fileType: 'pdf' | 'video_link';
+  fileType: 'pdf' | 'video' | 'video_link';
   fileName?: string;
   filePath?: string;
   externalUrl?: string;
@@ -304,7 +304,7 @@ export interface PortalStatus {
     fullName: string;
     className: string;
   }>;
-  feeConfig?: Record<string, Record<string, { monthlyFee: number; currency: string; description: string }>>;
+  defaultMonthlyFee?: number;
   /**
    * Durable-storage diagnostics. Safe to expose: booleans plus a short reason
    * code (e.g. `missing_service_key`, `table_missing`), never URLs or keys.
