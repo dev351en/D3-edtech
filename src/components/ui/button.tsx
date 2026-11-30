@@ -31,18 +31,18 @@ export const buttonVariants = cva(
       },
       variant: {
         default:
-          "border-[#103BA0] bg-[#1447B8] text-white hover:bg-[#103BA0] data-pressed:bg-[#0D328A] *:data-[slot=button-loading-indicator]:text-white",
+          "border-primary bg-primary text-primary-foreground hover:bg-[var(--primary-hover)] data-pressed:bg-[var(--primary-hover)] *:data-[slot=button-loading-indicator]:text-primary-foreground",
         destructive:
-          "border-[#B91C1C] bg-[#C81E1E] text-white hover:bg-[#A61B1B] data-pressed:bg-[#8E1616] *:data-[slot=button-loading-indicator]:text-white",
+          "border-destructive bg-destructive text-destructive-foreground hover:bg-[var(--destructive-hover)] data-pressed:bg-[var(--destructive-hover)] *:data-[slot=button-loading-indicator]:text-destructive-foreground",
         "destructive-outline":
-          "border-[#F0C2C2] bg-white text-[#9B1C1C] hover:border-[#E29A9A] hover:bg-[#FEF2F2] *:data-[slot=button-loading-indicator]:text-[#9B1C1C]",
+          "border-[color-mix(in_oklab,var(--destructive)_30%,transparent)] bg-card text-destructive hover:border-[color-mix(in_oklab,var(--destructive)_50%,transparent)] hover:bg-[color-mix(in_oklab,var(--destructive)_10%,var(--card))] *:data-[slot=button-loading-indicator]:text-destructive",
         ghost:
           "border-transparent text-foreground hover:bg-accent data-pressed:bg-accent *:data-[slot=button-loading-indicator]:text-foreground",
         link: "border-transparent text-primary underline-offset-4 hover:underline *:data-[slot=button-loading-indicator]:text-primary",
         outline:
-          "border-[#CFD7E3] bg-white text-[#0D1B2A] hover:border-[#A9B7CA] hover:bg-[#F4F6F9] data-pressed:bg-[#EBEEF3] *:data-[slot=button-loading-indicator]:text-[#0D1B2A]",
+          "border-border bg-card text-foreground hover:border-[color-mix(in_oklab,var(--border)_70%,transparent)] hover:bg-accent data-pressed:bg-accent *:data-[slot=button-loading-indicator]:text-foreground",
         secondary:
-          "border-transparent bg-secondary text-secondary-foreground hover:bg-[#E2E7EF] data-pressed:bg-[#D8DFEA] *:data-[slot=button-loading-indicator]:text-secondary-foreground",
+          "border-transparent bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklab,var(--secondary)_80%,var(--muted))] data-pressed:bg-[color-mix(in_oklab,var(--secondary)_60%,var(--muted))] *:data-[slot=button-loading-indicator]:text-secondary-foreground",
       },
     },
   },

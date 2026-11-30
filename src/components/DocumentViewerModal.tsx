@@ -302,8 +302,8 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
               {!loading && !error && (
                 <div className="flex flex-wrap items-center justify-between gap-2 p-2 rounded-lg bg-muted/50 border border-border">
                   <div className="flex items-center gap-2">
-                    <SafetyCertificateOutlined className="text-[#1677ff]" />
-                    <Text strong className="text-xs text-[#1677ff]">
+                    <SafetyCertificateOutlined className="text-primary" />
+                    <Text strong className="text-xs text-primary">
                       D3V3NDRA Official PDF Study Document
                     </Text>
                   </div>
@@ -349,7 +349,7 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
 
               {/* Native PDF embed (iframe) - "Raw PDF Frame" */}
               {!loading && !error && viewMode === 'native' && nativeBlobUrl && (
-                <div className="h-[65vh] w-full overflow-hidden rounded-lg border border-[#e6ebf2]">
+                <div className="h-[65vh] w-full overflow-hidden rounded-lg border border-border">
                   <iframe
                     ref={pdfIframeRef}
                     title={material.title}
@@ -362,7 +362,7 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
 
               {/* Clean Reader mode - shows original PDF pages via iframe with branding overlay */}
               {!loading && !error && viewMode === 'reader' && (
-                <div className="h-[65vh] w-full overflow-hidden rounded-lg border border-[#e6ebf2] relative">
+                <div className="h-[65vh] w-full overflow-hidden rounded-lg border border-border relative">
                   <iframe
                     ref={pdfIframeRef}
                     title={material.title}
@@ -371,10 +371,10 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
                     style={{ transform: `scale(${pdfScale})`, transformOrigin: 'top center', width: `${100 / pdfScale}%` }}
                   />
                   {/* D3V3NDRA branding overlay at bottom */}
-                  <div className="absolute bottom-0 left-0 right-0 h-10 bg-gradient-to-t from-white/95 via-white/80 to-transparent flex items-center justify-between px-4 pointer-events-none">
+                  <div className="absolute bottom-0 left-0 right-0 h-10 bg-gradient-to-t from-background/95 via-background/80 to-transparent flex items-center justify-between px-4 pointer-events-none dark:from-background/95 dark:via-background/80">
                     <div className="flex items-center gap-2 text-xs text-muted-foreground pointer-events-auto">
-                      <FilePdfOutlined className="text-[#1677ff]" size={12} />
-                      <span className="font-medium text-[#141e2e]">D3V3NDRA Classes</span>
+                      <FilePdfOutlined className="text-primary" size={12} />
+                      <span className="font-medium text-foreground">D3V3NDRA Classes</span>
                       <span className="text-muted-foreground/50">|</span>
                       <span>{material.className || 'Class'} · {material.subjectName || 'Subject'}</span>
                     </div>
@@ -389,10 +389,10 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
               {!loading && !error && viewMode === 'reader' && preview && (
                 <Card
                   size="small"
-                  className="border-[#e6ebf2] bg-[#fafbfd]"
+                  className="border-border bg-card"
                   title={
                     <Space size={8}>
-                      <SafetyCertificateOutlined className="text-[#1677ff]" />
+                      <SafetyCertificateOutlined className="text-primary" />
                       <Text strong className="text-xs">
                         Extracted Text Preview (for search/reference)
                       </Text>
@@ -406,7 +406,7 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
                 >
                   <div className="flex flex-col gap-3">
                     <div>
-                      <Title level={5} className="!mb-1 !text-[#141e2e]">
+                      <Title level={5} className="!mb-1 !text-foreground">
                         {preview.title}
                       </Title>
                       {preview.description && (
@@ -417,16 +417,16 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
                     </div>
 
                     {preview.lines.length > 0 ? (
-                      <div className="flex flex-col gap-2 rounded-lg border border-[#e6ebf2] bg-white p-5 text-sm leading-relaxed text-[#141e2e] max-h-[300px] overflow-y-auto">
+                      <div className="flex flex-col gap-2 rounded-lg border border-border bg-card p-5 text-sm leading-relaxed text-foreground max-h-[300px] overflow-y-auto">
                         {preview.lines.map((line, i) => (
                           <p
                             key={i}
                             className={
                               i === 0
-                                ? 'm-0 text-xs font-semibold tracking-wide text-[#1677ff]'
+                                ? 'm-0 text-xs font-semibold tracking-wide text-primary'
                                 : i === 1
-                                  ? 'm-0 pt-1 text-base font-bold text-[#141e2e]'
-                                  : 'm-0 text-sm text-[#141e2e]'
+                                  ? 'm-0 pt-1 text-base font-bold text-foreground'
+                                  : 'm-0 text-sm text-foreground'
                             }
                           >
                             {line}
@@ -453,7 +453,7 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
             <div className="flex flex-col gap-4">
               {error && <Alert type="error" showIcon title={error} />}
 
-              <div className="aspect-video w-full overflow-hidden rounded-lg border border-[#e6ebf2] bg-black relative">
+              <div className="aspect-video w-full overflow-hidden rounded-lg border border-border bg-background relative">
                 <video
                   ref={videoRef}
                   src={`${apiUrl(`/api/materials/${material.id}/file`)}`}
@@ -463,14 +463,14 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
                   className="size-full"
                 />
                 {/* D3V3NDRA branding overlay on video */}
-                <div className="absolute bottom-0 left-0 right-0 h-10 bg-gradient-to-t from-black/90 via-black/60 to-transparent flex items-center justify-between px-4 pointer-events-none">
-                  <div className="flex items-center gap-2 text-xs text-white/90 pointer-events-auto">
-                    <PlaySquareOutlined className="text-[#60a5fa]" size={12} />
+                <div className="absolute bottom-0 left-0 right-0 h-10 bg-gradient-to-t from-background/90 via-background/60 to-transparent flex items-center justify-between px-4 pointer-events-none">
+                  <div className="flex items-center gap-2 text-xs text-foreground/90 pointer-events-auto">
+                    <PlaySquareOutlined className="text-primary" size={12} />
                     <span className="font-medium">D3V3NDRA Classes</span>
-                    <span className="text-white/40">|</span>
+                    <span className="text-muted-foreground/40">|</span>
                     <span>{material.className || 'Class'} · {material.subjectName || 'Subject'}</span>
                   </div>
-                  <div className="flex items-center gap-2 text-xs text-white/70">
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground/70">
                     <span>{material.fileName || 'Video Lesson'}</span>
                   </div>
                 </div>
@@ -507,7 +507,7 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
             </div>
           ) : (
             <div className="flex flex-col gap-4">
-              <div className="aspect-video w-full overflow-hidden rounded-lg border border-[#e6ebf2] bg-black relative">
+              <div className="aspect-video w-full overflow-hidden rounded-lg border border-border bg-background relative">
                 <iframe
                   title={material.title}
                   src={material.externalUrl}
@@ -516,14 +516,14 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
                   className="size-full border-0"
                 />
                 {/* D3V3NDRA branding overlay on external video */}
-                <div className="absolute bottom-0 left-0 right-0 h-10 bg-gradient-to-t from-black/90 via-black/60 to-transparent flex items-center justify-between px-4 pointer-events-none">
-                  <div className="flex items-center gap-2 text-xs text-white/90 pointer-events-auto">
-                    <PlaySquareOutlined className="text-[#60a5fa]" size={12} />
+                <div className="absolute bottom-0 left-0 right-0 h-10 bg-gradient-to-t from-background/90 via-background/60 to-transparent flex items-center justify-between px-4 pointer-events-none">
+                  <div className="flex items-center gap-2 text-xs text-foreground/90 pointer-events-auto">
+                    <PlaySquareOutlined className="text-primary" size={12} />
                     <span className="font-medium">D3V3NDRA Classes</span>
-                    <span className="text-white/40">|</span>
+                    <span className="text-muted-foreground/40">|</span>
                     <span>{material.className || 'Class'} · {material.subjectName || 'Subject'}</span>
                   </div>
-                  <div className="flex items-center gap-2 text-xs text-white/70">
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground/70">
                     <span>External Video (YouTube/embed)</span>
                   </div>
                 </div>

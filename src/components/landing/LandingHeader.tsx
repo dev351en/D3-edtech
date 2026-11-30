@@ -240,7 +240,7 @@ export const LandingHeader: React.FC = () => {
         inert={!menuOpen}
       >
         <div
-          className={`absolute inset-0 bg-[#071a36]/40 transition-opacity duration-300 ease-[var(--ease-smooth)] ${
+          className={`absolute inset-0 bg-[var(--brand-deep)]/40 transition-opacity duration-300 ease-[var(--ease-smooth)] ${
             menuOpen ? 'opacity-100' : 'opacity-0'
           }`}
           onClick={dismissMenu}
