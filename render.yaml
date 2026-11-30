@@ -21,7 +21,7 @@ services:
       - key: INSTITUTE_UPI_NAME
         value: D3V3NDRA Classes
       - key: FRONTEND_URL
-        value: https://d3v3ndra.vercel.app
+        value: https://d3v3ndra-classes.vercel.app,https://d3v3ndra.vercel.app
       - key: SUPABASE_URL
         sync: false
       - key: SUPABASE_ANON_KEY

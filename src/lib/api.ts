@@ -1,3 +1,19 @@
+const RAW_API_BASE = (import.meta.env.VITE_API_URL as string | undefined)?.trim() ?? '';
+const API_BASE = RAW_API_BASE.replace(/\/+$/, '');
+
+/**
+ * Resolves an app path against the API host.
+ *
+ * When the frontend is served by the same origin as the API (e.g. Render),
+ * `VITE_API_URL` is empty and paths stay relative. When the frontend is
+ * hosted separately (e.g. Vercel), set `VITE_API_URL` at build time.
+ */
+export function apiUrl(path: string): string {
+  if (!API_BASE) return path;
+  if (/^https?:\/\//i.test(path)) return path;
+  return `${API_BASE}${path.startsWith('/') ? path : `/${path}`}`;
+}
+
 export async function apiRequest<T>(
   path: string,
   options: {
@@ -15,7 +31,7 @@ export async function apiRequest<T>(
     headers['Content-Type'] = 'application/json';
   }
 
-  const res = await fetch(path, {
+  const res = await fetch(apiUrl(path), {
     method: options.method || 'GET',
     headers,
     body: options.formData ? options.formData : options.body !== undefined ? JSON.stringify(options.body) : undefined,
@@ -35,7 +51,7 @@ export async function apiRequest<T>(
 }
 
 export async function fetchAuthorizedBlob(path: string, token: string): Promise<Blob> {
-  const res = await fetch(path, {
+  const res = await fetch(apiUrl(path), {
     headers: { Authorization: `Bearer ${token}` },
   });
   if (!res.ok) {
@@ -59,7 +75,7 @@ export function subscribePortalEvents(
 
   (async () => {
     try {
-      const res = await fetch('/api/events', {
+      const res = await fetch(apiUrl('/api/events'), {
         headers: { Authorization: `Bearer ${token}` },
         signal: controller.signal,
       });

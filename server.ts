@@ -232,8 +232,29 @@ function normalizeIndianMobile(raw: unknown): string {
 
 async function startServer() {
   const app = express();
+
+  // Allowed browser origins. Comma-separate FRONTEND_URL to allow more than one
+  // (e.g. a Vercel frontend plus the Render-hosted site).
+  const allowedOrigins = new Set<string>([
+    'https://d3v3ndra-classes.vercel.app',
+    'https://d3v3ndra.vercel.app',
+    'http://localhost:3000',
+    'http://localhost:5173',
+    ...(process.env.FRONTEND_URL || '')
+      .split(',')
+      .map((value) => value.trim())
+      .filter(Boolean),
+  ]);
+  // Render sets this automatically; the API also serves the built frontend.
+  const selfOrigin = process.env.RENDER_EXTERNAL_URL?.trim();
+  if (selfOrigin) allowedOrigins.add(selfOrigin);
+
   app.use(cors({
-    origin: process.env.FRONTEND_URL || 'https://d3v3ndra-classes.vercel.app',
+    origin(origin, callback) {
+      // No Origin header: same-origin navigation, curl, server-to-server.
+      if (!origin) return callback(null, true);
+      return callback(null, allowedOrigins.has(origin));
+    },
     credentials: true,
   }));
   app.use(express.json({ limit: '4mb' }));
