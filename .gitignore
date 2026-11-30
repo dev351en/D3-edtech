@@ -6,6 +6,8 @@ coverage/
 *.log
 .env*
 !.env.example
+image_base64.txt
+uploaded_image.png
 
 # Raw upstream clones used by the skill installer. The individual skills are
 # vendored under .agents/skills/<name>/ and pinned in skills-lock.json.

@@ -1,0 +1,36 @@
+services:
+  - type: web
+    name: d3v3ndra-api
+    runtime: node
+    plan: free
+    region: singapore
+    branch: master
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm run start
+    healthCheckPath: /api/status
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 20.18.1
+      - key: NODE_ENV
+        value: production
+      - key: ADMIN_EMAIL
+        value: 3512devstuff@gmail.com
+      - key: INSTITUTE_UPI_ID
+        value: 8779851143@slc
+      - key: INSTITUTE_UPI_NAME
+        value: D3V3NDRA Classes
+      - key: FRONTEND_URL
+        value: https://d3v3ndra.vercel.app
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ADMIN_CLAIM_SECRET
+        sync: false
+      - key: SESSION_SECRET
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_ADMIN_CHAT_ID
+        sync: false
+      - key: TELEGRAM_WEBHOOK_SECRET
+        sync: false
