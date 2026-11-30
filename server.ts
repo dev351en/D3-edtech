@@ -1739,6 +1739,80 @@ async function startServer() {
     res.json({ invoice: hydrated });
   });
 
+  // Edit an individual fee notice (amount, title, due date, status) or delete it.
+  app.patch('/api/admin/invoices/:id', requireAdmin, async (req, res) => {
+    const store = getStore();
+    const inv = store.invoices.find((i) => i.id === req.params.id);
+    if (!inv) {
+      res.status(404).json({ error: 'Invoice not found.' });
+      return;
+    }
+
+    if (typeof req.body?.title === 'string') {
+      const title = req.body.title.trim();
+      if (title) inv.title = title.slice(0, 120);
+    }
+    if (typeof req.body?.billingPeriod === 'string' && req.body.billingPeriod.trim()) {
+      inv.billingPeriod = req.body.billingPeriod.trim().slice(0, 80);
+    }
+    if (req.body?.amountInr !== undefined) {
+      const amount = Number(req.body.amountInr);
+      if (!Number.isFinite(amount) || amount <= 0) {
+        res.status(400).json({ error: 'Amount must be a positive number.' });
+        return;
+      }
+      inv.amountInr = Math.round(amount);
+    }
+    if (typeof req.body?.dueDate === 'string' && req.body.dueDate.trim()) {
+      inv.dueDate = req.body.dueDate.trim().slice(0, 40);
+    }
+    if (req.body?.status !== undefined) {
+      const allowed = ['due', 'pending_verification', 'paid', 'rejected'];
+      if (!allowed.includes(req.body.status)) {
+        res.status(400).json({ error: 'Invalid invoice status.' });
+        return;
+      }
+      inv.status = req.body.status as typeof inv.status;
+      inv.verifiedAt =
+        inv.status === 'paid' ? inv.verifiedAt || new Date().toISOString() : null;
+    }
+    if (req.body?.adminRemarks !== undefined) {
+      inv.adminRemarks =
+        String(req.body.adminRemarks || '').trim().slice(0, 180) || null;
+    }
+
+    // Keep the QR / UPI intent in sync with the edited amount and title.
+    inv.upiUri = buildUpiPaymentUri({
+      pa: inv.upiId,
+      pn: inv.upiPayeeName,
+      am: inv.amountInr,
+      tn: `${inv.invoiceCode} ${inv.title}`,
+      tr: inv.invoiceCode.replace(/[^A-Za-z0-9]/g, ''),
+    });
+
+    saveStore();
+    const hydrated = await hydrateInvoice(inv, store);
+    broadcastEvent('invoice', hydrated, (c) => c.userId === inv.studentId || c.role === 'admin');
+    res.json({ invoice: hydrated });
+  });
+
+  app.delete('/api/admin/invoices/:id', requireAdmin, (req, res) => {
+    const store = getStore();
+    const idx = store.invoices.findIndex((i) => i.id === req.params.id);
+    if (idx === -1) {
+      res.status(404).json({ error: 'Invoice not found.' });
+      return;
+    }
+    const [removed] = store.invoices.splice(idx, 1);
+    saveStore();
+    broadcastEvent(
+      'invoice',
+      { id: removed.id, deleted: true },
+      (c) => c.userId === removed.studentId || c.role === 'admin'
+    );
+    res.json({ ok: true });
+  });
+
   // Update institute UPI configuration
   app.patch('/api/admin/settings/upi', requireAdmin, (req, res) => {
     const store = getStore();

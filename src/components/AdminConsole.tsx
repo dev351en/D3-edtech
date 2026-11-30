@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Badge as AntBadge,
   Breadcrumb as AntBreadcrumb,
@@ -50,6 +50,7 @@ import {
 } from 'lucide-react';
 import { apiRequest, subscribePortalEvents } from '../lib/api';
 import { formatInr, formatShortDate } from '../lib/portalLogic';
+import { parseQuestionsJson } from '../lib/testQuestionImport';
 import type {
   AdminOverviewStats,
   AnnouncementItem,
@@ -57,6 +58,7 @@ import type {
   DocumentViewLog,
   EnquiryRecord,
   FeeInvoice,
+  InvoiceStatus,
   MaterialItem,
   OnlineTestSummary,
   ScoreRecord,
@@ -269,6 +271,13 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
   const [upiIdInput, setUpiIdInput] = useState('');
   const [upiNameInput, setUpiNameInput] = useState('');
   const [qrPreviewInvoice, setQrPreviewInvoice] = useState<FeeInvoice | null>(null);
+  const [invoiceFilterStudent, setInvoiceFilterStudent] = useState('');
+  const [invoiceEditor, setInvoiceEditor] = useState<FeeInvoice | null>(null);
+  const [invEditTitle, setInvEditTitle] = useState('');
+  const [invEditAmount, setInvEditAmount] = useState('');
+  const [invEditDue, setInvEditDue] = useState('');
+  const [invEditStatus, setInvEditStatus] = useState<InvoiceStatus>('due');
+  const [invEditSaving, setInvEditSaving] = useState(false);
 
   // Fee Configuration
   const [feeConfig, setFeeConfig] = useState<Record<string, Record<string, { monthlyFee: number; currency: string; description: string }>>>({});
@@ -302,6 +311,7 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
     },
   ]);
   const [testSaving, setTestSaving] = useState(false);
+  const testImportInputRef = useRef<HTMLInputElement>(null);
 
   const notify = useCallback((type: 'ok' | 'err', text: string) => {
     toastManager.add({
@@ -353,6 +363,13 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
         `${s.fullName} ${s.email} ${s.rollNumber} ${s.className || ''}`.toLowerCase().includes(q)
     );
   }, [data, studentSearch]);
+
+  const filteredInvoices = useMemo(() => {
+    const list = data?.invoices || [];
+    return invoiceFilterStudent
+      ? list.filter((inv) => inv.studentId === invoiceFilterStudent)
+      : list;
+  }, [data, invoiceFilterStudent]);
 
   const matClassSubjects = useMemo(
     () => (data?.subjects || []).filter((s) => s.classId === matClass),
@@ -584,6 +601,88 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
       await fetchBootstrap();
     } catch (err) {
       notify('err', err instanceof Error ? err.message : 'Could not update invoice.');
+    }
+  };
+
+  const handleUpdateInvoiceStatus = async (inv: FeeInvoice, status: InvoiceStatus) => {
+    try {
+      await apiRequest(`/api/admin/invoices/${inv.id}`, {
+        method: 'PATCH',
+        token,
+        body: { status },
+      });
+      notify('ok', `${inv.invoiceCode} marked ${status.replace('_', ' ')}.`);
+      await fetchBootstrap();
+    } catch (err) {
+      notify('err', err instanceof Error ? err.message : 'Could not update invoice status.');
+    }
+  };
+
+  const openInvoiceEditor = (inv: FeeInvoice) => {
+    setInvoiceEditor(inv);
+    setInvEditTitle(inv.title);
+    setInvEditAmount(String(inv.amountInr));
+    setInvEditDue(inv.dueDate);
+    setInvEditStatus(inv.status);
+  };
+
+  const handleSaveInvoiceEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!invoiceEditor) return;
+    setInvEditSaving(true);
+    try {
+      await apiRequest(`/api/admin/invoices/${invoiceEditor.id}`, {
+        method: 'PATCH',
+        token,
+        body: {
+          title: invEditTitle,
+          amountInr: Number(invEditAmount),
+          dueDate: invEditDue,
+          status: invEditStatus,
+        },
+      });
+      notify('ok', `Updated ${invoiceEditor.invoiceCode}.`);
+      setInvoiceEditor(null);
+      await fetchBootstrap();
+    } catch (err) {
+      notify('err', err instanceof Error ? err.message : 'Could not update invoice.');
+    } finally {
+      setInvEditSaving(false);
+    }
+  };
+
+  const handleDeleteInvoice = async (inv: FeeInvoice) => {
+    const label = `${inv.invoiceCode} (${formatInr(inv.amountInr)})`;
+    if (!window.confirm(`Delete fee notice ${label}? This cannot be undone.`)) {
+      return;
+    }
+    try {
+      await apiRequest(`/api/admin/invoices/${inv.id}`, { method: 'DELETE', token });
+      notify('ok', `Deleted ${inv.invoiceCode}.`);
+      if (invoiceEditor?.id === inv.id) setInvoiceEditor(null);
+      await fetchBootstrap();
+    } catch (err) {
+      notify('err', err instanceof Error ? err.message : 'Could not delete invoice.');
+    }
+  };
+
+  const handleImportQuestionsFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const imported = parseQuestionsJson(await file.text());
+      setTestQuestions((prev) => {
+        const isBlank = (q: { prompt: string; options: string[] }) =>
+          !q.prompt.trim() && q.options.every((opt) => !opt.trim());
+        return [...prev.filter((q) => !isBlank(q)), ...imported];
+      });
+      notify(
+        'ok',
+        `Imported ${imported.length} question${imported.length === 1 ? '' : 's'} from ${file.name}.`
+      );
+    } catch (err) {
+      notify('err', err instanceof Error ? err.message : 'Could not read that JSON file.');
     }
   };
 
@@ -1283,14 +1382,27 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                                   </span>
                                 </TableCell>
                                 <TableCell className="px-5 text-right">
-                                  <Button
-                                    type="button"
-                                    variant="ghost"
-                                    size="xs"
-                                    onClick={() => handleToggleStudentApproval(stu)}
-                                  >
-                                    {stu.approved ? 'Pause' : 'Activate'}
-                                  </Button>
+                                  <div className="flex items-center justify-end gap-1">
+                                    <Button
+                                      type="button"
+                                      variant="ghost"
+                                      size="xs"
+                                      onClick={() => {
+                                        setInvoiceFilterStudent(stu.id);
+                                        setSection('fees');
+                                      }}
+                                    >
+                                      Fees
+                                    </Button>
+                                    <Button
+                                      type="button"
+                                      variant="ghost"
+                                      size="xs"
+                                      onClick={() => handleToggleStudentApproval(stu)}
+                                    >
+                                      {stu.approved ? 'Pause' : 'Activate'}
+                                    </Button>
+                                  </div>
                                 </TableCell>
                               </TableRow>
                             );
@@ -1644,30 +1756,66 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
 
                         {/* Questions Editor */}
                         <div className="flex flex-col gap-4">
-                          <div className="flex items-center justify-between">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
                             <h3 className="text-sm font-semibold text-foreground">
                               Questions ({testQuestions.length})
                             </h3>
-                            <Button
-                              type="button"
-                              variant="outline"
-                              size="xs"
-                              onClick={() =>
-                                setTestQuestions((prev) => [
-                                  ...prev,
-                                  {
-                                    prompt: '',
-                                    options: ['', '', '', ''],
-                                    correctIndex: 0,
-                                    marks: 2,
-                                  },
-                                ])
-                              }
-                            >
-                              <Plus aria-hidden="true" />
-                              <span>Add Question</span>
-                            </Button>
+                            <div className="flex items-center gap-2">
+                              <input
+                                ref={testImportInputRef}
+                                type="file"
+                                accept="application/json,.json"
+                                onChange={handleImportQuestionsFile}
+                                className="hidden"
+                              />
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="xs"
+                                onClick={() => testImportInputRef.current?.click()}
+                              >
+                                <Upload aria-hidden="true" />
+                                <span>Import JSON</span>
+                              </Button>
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="xs"
+                                onClick={() =>
+                                  setTestQuestions((prev) => [
+                                    ...prev,
+                                    {
+                                      prompt: '',
+                                      options: ['', '', '', ''],
+                                      correctIndex: 0,
+                                      marks: 2,
+                                    },
+                                  ])
+                                }
+                              >
+                                <Plus aria-hidden="true" />
+                                <span>Add Question</span>
+                              </Button>
+                            </div>
                           </div>
+                          <details className="rounded-lg border border-border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
+                            <summary className="cursor-pointer font-medium text-foreground">
+                              JSON import format
+                            </summary>
+                            <pre className="mt-2 overflow-x-auto whitespace-pre-wrap font-mono text-[11px] leading-relaxed">{`[
+  {
+    "prompt": "What is 2 + 2?",
+    "options": ["1", "2", "3", "4"],
+    "correctIndex": 3,
+    "marks": 2
+  }
+]`}</pre>
+                            <p className="mt-2">
+                              Also accepts an object with a <code>questions</code> array. The correct
+                              answer can be <code>correctIndex</code> (0-based),{' '}
+                              <code>answer</code> as a letter (A–D), or the exact option text.
+                            </p>
+                          </details>
 
                           {testQuestions.map((q, qIdx) => (
                             <div
@@ -1726,7 +1874,7 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                                     />
                                     <Input
                                       type="text"
-                                      required
+                                      required={optIdx < 2}
                                       size="sm"
                                       value={opt}
                                       onChange={(e) =>
@@ -2078,8 +2226,28 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
 
                   {/* Full Invoices Ledger */}
                   <Frame>
-                    <FrameHeader className="py-3.5">
-                      <FrameTitle>All Student Invoices</FrameTitle>
+                    <FrameHeader className="flex-col justify-between gap-3 py-3.5 sm:flex-row sm:items-center">
+                      <div>
+                        <FrameTitle>All Student Invoices</FrameTitle>
+                        <FrameDescription>
+                          Change a notice&apos;s amount, due date or status, or delete it. Filter by
+                          student to manage one learner&apos;s fee notices.
+                        </FrameDescription>
+                      </div>
+                      <div className="w-full sm:w-64">
+                        <CossSelect
+                          value={invoiceFilterStudent}
+                          onValueChange={setInvoiceFilterStudent}
+                          items={[
+                            { label: 'All students', value: '' },
+                            ...(data?.students || []).map((s) => ({
+                              label: `${s.fullName} (${s.rollNumber})`,
+                              value: s.id,
+                            })),
+                          ]}
+                          placeholder="Filter by student"
+                        />
+                      </div>
                     </FrameHeader>
                     <FramePanel className="overflow-hidden p-0">
                       <Table>
@@ -2090,57 +2258,88 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                             <TableHead className="px-5 text-right">Amount</TableHead>
                             <TableHead className="px-5">Status</TableHead>
                             <TableHead className="px-5">UTR</TableHead>
-                            <TableHead className="px-5 text-right">QR</TableHead>
+                            <TableHead className="px-5 text-right">Actions</TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
-                          {data.invoices.map((inv) => (
-                            <TableRow key={inv.id}>
-                              <TableCell className="px-5">
-                                <p className="font-semibold text-foreground">{inv.studentName}</p>
-                                <p className="text-xs text-muted-foreground">{inv.className}</p>
-                              </TableCell>
-                              <TableCell className="px-5">
-                                <p className="font-mono text-xs font-semibold text-foreground">
-                                  {inv.invoiceCode}
-                                </p>
-                                <p className="text-xs text-muted-foreground">{inv.title}</p>
-                              </TableCell>
-                              <TableCell className="px-5 text-right font-mono font-semibold text-foreground tabular-nums">
-                                {formatInr(inv.amountInr)}
-                              </TableCell>
-                              <TableCell className="px-5 text-xs font-semibold capitalize">
-                                <span
-                                  className={
-                                    inv.status === 'paid'
-                                      ? 'text-success'
-                                      : inv.status === 'pending_verification'
-                                        ? 'text-warning'
-                                        : inv.status === 'rejected'
-                                          ? 'text-destructive'
-                                          : 'text-info'
-                                  }
-                                >
-                                  {inv.status.replace('_', ' ')}
-                                </span>
-                              </TableCell>
-                              <TableCell className="px-5 font-mono text-xs text-muted-foreground">
-                                {inv.utrReference || '-'}
-                              </TableCell>
-                              <TableCell className="px-5 text-right">
-                                <Button
-                                  type="button"
-                                  variant="ghost"
-                                  size="xs"
-                                  onClick={() => setQrPreviewInvoice(inv)}
-                                  className="text-info-foreground"
-                                >
-                                  <QrCode aria-hidden="true" />
-                                  <span>Preview</span>
-                                </Button>
+                          {filteredInvoices.length === 0 ? (
+                            <TableRow>
+                              <TableCell
+                                colSpan={6}
+                                className="px-5 py-8 text-center text-sm text-muted-foreground"
+                              >
+                                No fee notices yet. Generate one above.
                               </TableCell>
                             </TableRow>
-                          ))}
+                          ) : (
+                            filteredInvoices.map((inv) => (
+                              <TableRow key={inv.id}>
+                                <TableCell className="px-5">
+                                  <p className="font-semibold text-foreground">{inv.studentName}</p>
+                                  <p className="text-xs text-muted-foreground">{inv.className}</p>
+                                </TableCell>
+                                <TableCell className="px-5">
+                                  <p className="font-mono text-xs font-semibold text-foreground">
+                                    {inv.invoiceCode}
+                                  </p>
+                                  <p className="text-xs text-muted-foreground">{inv.title}</p>
+                                </TableCell>
+                                <TableCell className="px-5 text-right font-mono font-semibold text-foreground tabular-nums">
+                                  {formatInr(inv.amountInr)}
+                                </TableCell>
+                                <TableCell className="px-5">
+                                  <CossSelect
+                                    value={inv.status}
+                                    onValueChange={(next) =>
+                                      handleUpdateInvoiceStatus(inv, next as InvoiceStatus)
+                                    }
+                                    items={[
+                                      { label: 'Due', value: 'due' },
+                                      { label: 'Pending verification', value: 'pending_verification' },
+                                      { label: 'Paid', value: 'paid' },
+                                      { label: 'Rejected', value: 'rejected' },
+                                    ]}
+                                    className="w-[170px]"
+                                  />
+                                </TableCell>
+                                <TableCell className="px-5 font-mono text-xs text-muted-foreground">
+                                  {inv.utrReference || '-'}
+                                </TableCell>
+                                <TableCell className="px-5 text-right">
+                                  <div className="flex items-center justify-end gap-1">
+                                    <Button
+                                      type="button"
+                                      variant="ghost"
+                                      size="xs"
+                                      onClick={() => setQrPreviewInvoice(inv)}
+                                      className="text-info-foreground"
+                                    >
+                                      <QrCode aria-hidden="true" />
+                                      <span>QR</span>
+                                    </Button>
+                                    <Button
+                                      type="button"
+                                      variant="ghost"
+                                      size="xs"
+                                      onClick={() => openInvoiceEditor(inv)}
+                                    >
+                                      <span>Edit</span>
+                                    </Button>
+                                    <Button
+                                      type="button"
+                                      variant="ghost"
+                                      size="xs"
+                                      onClick={() => handleDeleteInvoice(inv)}
+                                      className="text-destructive-foreground"
+                                      aria-label={`Delete ${inv.invoiceCode}`}
+                                    >
+                                      <Trash2 aria-hidden="true" />
+                                    </Button>
+                                  </div>
+                                </TableCell>
+                              </TableRow>
+                            ))
+                          )}
                         </TableBody>
                       </Table>
                     </FramePanel>
@@ -2619,6 +2818,94 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                 <DialogClose render={<Button type="button" variant="ghost" />}>Close</DialogClose>
               </DialogFooter>
             </>
+          )}
+        </DialogPopup>
+      </Dialog>
+
+      {/* Edit Individual Fee Notice Dialog */}
+      <Dialog
+        open={Boolean(invoiceEditor)}
+        onOpenChange={(open) => {
+          if (!open) setInvoiceEditor(null);
+        }}
+      >
+        <DialogPopup className="max-w-md">
+          {invoiceEditor && (
+            <form onSubmit={handleSaveInvoiceEdit}>
+              <DialogHeader>
+                <DialogTitle>Edit Fee Notice</DialogTitle>
+                <DialogDescription>
+                  {invoiceEditor.studentName} · {invoiceEditor.invoiceCode}
+                </DialogDescription>
+              </DialogHeader>
+              <DialogPanel className="flex flex-col gap-4">
+                <Field>
+                  <FieldLabel htmlFor="inv-edit-title">Title</FieldLabel>
+                  <Input
+                    id="inv-edit-title"
+                    type="text"
+                    required
+                    value={invEditTitle}
+                    onChange={(e) => setInvEditTitle(e.target.value)}
+                  />
+                </Field>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <Field>
+                    <FieldLabel htmlFor="inv-edit-amount">Amount (INR)</FieldLabel>
+                    <Input
+                      id="inv-edit-amount"
+                      type="number"
+                      min={1}
+                      required
+                      value={invEditAmount}
+                      onChange={(e) => setInvEditAmount(e.target.value)}
+                      className="font-mono"
+                    />
+                  </Field>
+                  <Field>
+                    <FieldLabel htmlFor="inv-edit-due">Due Date</FieldLabel>
+                    <Input
+                      id="inv-edit-due"
+                      type="date"
+                      value={invEditDue}
+                      onChange={(e) => setInvEditDue(e.target.value)}
+                    />
+                  </Field>
+                </div>
+                <Field>
+                  <FieldLabel htmlFor="inv-edit-status">Status</FieldLabel>
+                  <CossSelect
+                    id="inv-edit-status"
+                    value={invEditStatus}
+                    onValueChange={(next) => setInvEditStatus(next as InvoiceStatus)}
+                    items={[
+                      { label: 'Due', value: 'due' },
+                      { label: 'Pending verification', value: 'pending_verification' },
+                      { label: 'Paid', value: 'paid' },
+                      { label: 'Rejected', value: 'rejected' },
+                    ]}
+                  />
+                </Field>
+              </DialogPanel>
+              <DialogFooter className="flex-col-reverse gap-2 sm:flex-row sm:justify-between">
+                <Button
+                  type="button"
+                  variant="destructive-outline"
+                  onClick={() => handleDeleteInvoice(invoiceEditor)}
+                >
+                  <Trash2 aria-hidden="true" />
+                  <span>Delete notice</span>
+                </Button>
+                <div className="flex justify-end gap-2">
+                  <DialogClose render={<Button type="button" variant="ghost" />}>
+                    Cancel
+                  </DialogClose>
+                  <Button type="submit" loading={invEditSaving}>
+                    Save changes
+                  </Button>
+                </div>
+              </DialogFooter>
+            </form>
           )}
         </DialogPopup>
       </Dialog>
