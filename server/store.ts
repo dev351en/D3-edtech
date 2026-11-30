@@ -1401,7 +1401,35 @@ async function flushSupabasePersist(): Promise<void> {
 /**
  * Pulls the latest state from Supabase into the local working copy.
  * Must be awaited before the first `getStore()` call.
+ *
+ * If the remote table does not exist yet (or the project is briefly
+ * unreachable), it retries in the background for a few minutes so that
+ * creating the table is enough — no redeploy required.
  */
+const HYDRATION_MAX_RETRIES = 12;
+const HYDRATION_RETRY_MS = 20_000;
+let hydrationRetries = 0;
+let hydrationRetryTimer: ReturnType<typeof setTimeout> | null = null;
+
+function scheduleHydrationRetry(): void {
+  if (supabaseStoreActive || hydrationRetryTimer) return;
+  if (hydrationRetries >= HYDRATION_MAX_RETRIES) return;
+  hydrationRetryTimer = setTimeout(() => {
+    hydrationRetryTimer = null;
+    hydrationRetries += 1;
+    void hydrateStoreFromSupabase();
+  }, HYDRATION_RETRY_MS);
+}
+
+function markHydrated(): void {
+  supabaseStoreActive = true;
+  supabaseStoreError = null;
+  if (hydrationRetryTimer) {
+    clearTimeout(hydrationRetryTimer);
+    hydrationRetryTimer = null;
+  }
+}
+
 export async function hydrateStoreFromSupabase(): Promise<void> {
   const configIssue = supabaseConfigIssue();
   if (configIssue) {
@@ -1419,15 +1447,13 @@ export async function hydrateStoreFromSupabase(): Promise<void> {
       fs.writeFileSync(tmpPath, JSON.stringify(snapshot, null, 2), 'utf8');
       fs.renameSync(tmpPath, STORE_PATH);
       memoryStore = null;
-      supabaseStoreActive = true;
-      supabaseStoreError = null;
+      markHydrated();
       console.log('[store] Loaded portal state from Supabase.');
       return;
     }
     const db = getStore();
     await saveStoreSnapshot(db);
-    supabaseStoreActive = true;
-    supabaseStoreError = null;
+    markHydrated();
     console.log('[store] Supabase table was empty — uploaded the current local state.');
   } catch (err) {
     supabaseStoreError = classifySupabaseError(err);
@@ -1435,6 +1461,9 @@ export async function hydrateStoreFromSupabase(): Promise<void> {
       `[store] Supabase hydration failed (${supabaseStoreError}); continuing with the local JSON file:`,
       err instanceof Error ? err.message : err
     );
+    if (supabaseStoreError === 'table_missing' || supabaseStoreError === 'unreachable') {
+      scheduleHydrationRetry();
+    }
   }
 }
 
