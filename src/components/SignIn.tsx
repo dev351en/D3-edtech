@@ -32,14 +32,13 @@ export const SignIn: React.FC<SignInProps> = ({ onAuthenticated, onBackToHome })
       return;
     }
 
-    // Detect admin login by email
-    const isAdminLogin = email.trim().toLowerCase() === '3512devstuff@gmail.com';
-    
+    // The server decides whether this is an admin or student login from the
+    // identifier, so the client does not need to know admin emails.
     setSubmitting(true);
     try {
       const res = await apiRequest<{ token: string; user: UserProfile }>('/api/auth/login', {
         method: 'POST',
-        body: { email: email.trim(), password, role: isAdminLogin ? 'admin' : 'student' },
+        body: { email: email.trim(), password },
       });
       onAuthenticated(res.token, res.user);
     } catch (err) {

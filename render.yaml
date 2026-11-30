@@ -15,7 +15,7 @@ services:
       - key: NODE_ENV
         value: production
       - key: ADMIN_EMAIL
-        value: 3512devstuff@gmail.com
+        value: 3512dev.stuff@gmail.com
       - key: INSTITUTE_UPI_ID
         value: 8779851143@slc
       - key: INSTITUTE_UPI_NAME

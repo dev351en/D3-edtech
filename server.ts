@@ -450,7 +450,15 @@ async function startServer() {
     const rawPassword = req.body?.password;
     const email = typeof rawIdentifier === 'string' ? rawIdentifier.trim().toLowerCase() : '';
     const password = typeof rawPassword === 'string' ? rawPassword : '';
-    const requestedRole = req.body?.role === 'admin' ? 'admin' : 'student';
+    // Decide the role server-side from the identifier. The browser is not
+    // trusted to know which accounts are admins, and the admin email can be
+    // set via ADMIN_EMAIL or the in-app claim flow. This keeps admin sign-in
+    // working even if the client sends no role (or the wrong one).
+    const envAdminEmail = (process.env.ADMIN_EMAIL || '3512dev.stuff@gmail.com').trim().toLowerCase();
+    const claimedAdminEmail = (store.settings.adminClaimedEmail || '').trim().toLowerCase();
+    const isAdminIdentifier =
+      email === envAdminEmail || (claimedAdminEmail !== '' && email === claimedAdminEmail);
+    const requestedRole = req.body?.role === 'admin' || isAdminIdentifier ? 'admin' : 'student';
 
     if (!email || !password || email.length > 200 || password.length > 200) {
       res.status(400).json({ error: 'Student ID or email and password are required.' });
@@ -460,7 +468,6 @@ async function startServer() {
     // 1. Admin login check (env secret always overrides claimed fallback)
     if (requestedRole === 'admin') {
       const envAdminPass = process.env.ADMIN_PASSWORD?.trim();
-      const envAdminEmail = (process.env.ADMIN_EMAIL || '3512devstuff@gmail.com').trim().toLowerCase();
 
       if (envAdminPass) {
         if (email === envAdminEmail && verifyConstantTimeSecret(password, envAdminPass)) {
