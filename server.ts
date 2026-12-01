@@ -1,4 +1,6 @@
 import 'dotenv/config';
+import {registerDrive,streamDrive,mediaTicket,availableAsset} from './server/drive.ts';
+import {registerNotices,addNotice,runCalendar} from './server/notices.ts';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import cors from 'cors';
 import fs from 'node:fs';
@@ -350,14 +352,22 @@ async function startServer() {
   }));
   app.use(express.json({ limit: '4mb' }));
 
+  registerDrive(app,requireAdmin);
+  registerNotices(app,requireStudent);
   // Pull durable state from Supabase (if configured) before serving requests.
   await hydrateStoreFromSupabase();
 
-  // Initialize store on boot
-  getStore();
+  // Include integrated NCERT science alongside the existing physics and chemistry subjects.
+  const initialStore=getStore();
+  for(const cls of initialStore.classes.filter(c=>c.grade===7)) {
+    if(!initialStore.subjects.some(s=>s.classId===cls.id && s.name==='Science')) {
+      initialStore.subjects.push({id:`${cls.id}-science`,classId:cls.id,name:'Science'});saveStore();
+    }
+  }
 
   // ─── PUBLIC PORTAL STATUS ──────────────────────────────────────────────────
   app.get('/api/status', (_req, res) => {
+    runCalendar();
     const store = getStore();
     const supabaseActive = isSupabaseStoreActive();
     const adminConfiguredViaEnv = Boolean(
@@ -420,8 +430,8 @@ async function startServer() {
       res.status(400).json({ error: "Enter the student's name." });
       return;
     }
-    if (guardianName.length > 0 && guardianName.length < 2) {
-      res.status(400).json({ error: "Enter the parent's or guardian's name, or leave it blank." });
+    if (guardianName.length < 2) {
+      res.status(400).json({ error: "Enter the parent's or guardian's name." });
       return;
     }
     if (!/^[6-9]\d{9}$/.test(contactNumber)) {
@@ -715,6 +725,8 @@ async function startServer() {
   });
 
   // ─── STUDENT PORTAL ROUTES ─────────────────────────────────────────────────
+  app.use('/api', (_req,_res,next)=>{runCalendar();next();});
+  setInterval(runCalendar,60000).unref();
   app.get('/api/student/bootstrap', requireStudent, async (req: AuthRequest, res) => {
     const store = getStore();
     const student = store.users.find((u) => u.id === req.session!.userId);
@@ -774,10 +786,12 @@ async function startServer() {
           durationMinutes: t.durationMinutes,
           passingPercent: t.passingPercent,
           maxViolations: t.maxViolations,
+          opensAt:t.opensAt, closesAt:t.closesAt,
           isPublished: t.isPublished,
           questionCount: t.questions.length,
           totalMarks: t.questions.reduce((acc, q) => acc + q.marks, 0),
           createdAt: t.createdAt,
+          activeAttempt:!!store.activeExamSessions[`${student.id}:${t.id}`],
           attempted: attempts.length > 0,
           latestAttempt: attempts[0] || null,
         };
@@ -807,7 +821,7 @@ async function startServer() {
 
     res.json({
       profile: toPublicProfile(student, store),
-      homework: (store.homework ?? []).filter(h => h.classId === student.classId),
+      homework: (store.homework ?? []).filter(h => h.classId === student.classId).map(h=>({...h,feedback:h.feedback?.[student.id] ? {[student.id]:h.feedback[student.id]} : {}})),
       paymentAccount: {
         upiId: store.settings.instituteUpiId,
         qr: await QRCode.toDataURL('upi://pay?' + new URLSearchParams({
@@ -986,7 +1000,7 @@ async function startServer() {
   app.get('/api/materials/:id/preview', requireAuth, async (req: AuthRequest, res) => {
     const store = getStore();
     const mat = store.materials.find((m) => m.id === req.params.id);
-    if (!mat || mat.fileType !== 'pdf' || !mat.filePath) {
+    if (!mat || mat.fileType !== 'pdf' || (!mat.filePath && !mat.driveId)) {
       res.status(404).json({ error: 'PDF document not found.' });
       return;
     }
@@ -1007,7 +1021,8 @@ async function startServer() {
       }
     }
 
-    const safeFileName = path.basename(mat.filePath);
+    if (mat.driveId) {res.json({id:mat.id,title:mat.title,fileName:mat.fileName,sizeBytes:availableAsset(mat.driveId)?.size,lines:[]});return;}
+    const safeFileName = path.basename(mat.filePath!);
     const resolved = await materialFilePath(mat, res);
     if (!resolved) return;
 
@@ -1035,7 +1050,7 @@ async function startServer() {
   app.get('/api/materials/:id/file', requireAuth, async (req: AuthRequest, res) => {
     const store = getStore();
     const mat = store.materials.find((m) => m.id === req.params.id);
-    if (!mat || !mat.filePath || (mat.fileType !== 'pdf' && mat.fileType !== 'video')) {
+    if (!mat || (!mat.driveId && (!mat.filePath || (mat.fileType !== 'pdf' && mat.fileType !== 'video')))) {
       res.status(404).json({ error: 'File not found.' });
       return;
     }
@@ -1062,7 +1077,11 @@ async function startServer() {
       return;
     }
 
-    const safeFileName = path.basename(mat.filePath);
+    if (mat.driveId) {
+      if (req.query.ticket==='1') {res.json({ticket:mediaTicket(mat.driveId)});return;}
+      await streamDrive(mat.driveId,req,res);return;
+    }
+    const safeFileName = path.basename(mat.filePath!);
     const resolved = await materialFilePath(mat, res);
     if (!resolved) return;
 
@@ -1184,18 +1203,21 @@ async function startServer() {
     }
 
     const nowMs = Date.now();
-    const durationSeconds = Math.max(60, Math.round(testObj.durationMinutes * 60));
+    const end=testObj.closesAt ? Date.parse(testObj.closesAt) : Infinity;
+    if ((testObj.opensAt && nowMs<Date.parse(testObj.opensAt)) || (nowMs>=end && !store.activeExamSessions[`${student.id}:${testObj.id}`])) {res.status(409).json({error:'Outside the scheduled test window.'});return;}
+    if (testObj.sourceAsset && store.attempts.some(a=>a.testId===testObj.id && a.studentId===student.id)) {res.status(409).json({error:'Paper already submitted.'});return;}
+    const durationSeconds = Math.min(Math.max(60, Math.round(testObj.durationMinutes * 60)),Math.ceil((end-nowMs)/1000));
     const sessionKey = `${student.id}:${testObj.id}`;
     let activeSession = store.activeExamSessions[sessionKey];
 
     // Resume an in-progress session if it has not yet expired; otherwise start a fresh countdown.
-    if (!activeSession || new Date(activeSession.expiresAt).getTime() <= nowMs) {
+    if (!activeSession) {
       activeSession = {
         sessionId: newId('exm'),
         testId: testObj.id,
         studentId: student.id,
         startedAt: new Date(nowMs).toISOString(),
-        expiresAt: new Date(nowMs + durationSeconds * 1000).toISOString(),
+        expiresAt: new Date(Math.min(end,nowMs + durationSeconds * 1000)).toISOString(),
         durationSeconds,
       };
       store.activeExamSessions[sessionKey] = activeSession;
@@ -1204,6 +1226,7 @@ async function startServer() {
 
     res.json({
       id: testObj.id,
+      answers:activeSession.answers || {}, revision:activeSession.revision || 0,
       sessionId: activeSession.sessionId,
       startedAt: activeSession.startedAt,
       expiresAt: activeSession.expiresAt,
@@ -1217,6 +1240,7 @@ async function startServer() {
       maxViolations: testObj.maxViolations,
       questions: testObj.questions.map((q) => ({
         id: q.id,
+        imageTicket:q.imageAsset ? mediaTicket(q.imageAsset) : undefined,
         prompt: q.prompt,
         options: q.options,
         marks: q.marks,
@@ -1224,6 +1248,55 @@ async function startServer() {
     });
   });
 
+  app.put(
+    '/api/student/tests/:id/draft',
+    requireStudent,
+    (req: AuthRequest, res) => {
+      const session =
+        getStore().activeExamSessions[`${req.session!.userId}:${req.params.id}`];
+      if (
+        !session ||
+        session.sessionId !== req.body.sessionId ||
+        Date.now() >= Date.parse(session.expiresAt)
+      ) {
+        res.status(409).json({ error: 'Attempt closed.' });
+        return;
+      }
+      if (
+        !Number.isSafeInteger(req.body.revision) ||
+        req.body.revision <= (session.revision || 0)
+      ) {
+        res.status(409).json({ error: 'Older draft.' });
+        return;
+      }
+      const questions =
+        getStore().tests.find((t) => t.id === session.testId)?.questions || [];
+      const answers = req.body.answers;
+      if (
+        !answers ||
+        typeof answers !== 'object' ||
+        Array.isArray(answers) ||
+        Object.entries(answers).some(
+          ([id, choice]) =>
+            !questions.some(
+              (q) =>
+                q.id === id &&
+                typeof choice === 'number' &&
+                Number.isInteger(choice) &&
+                choice >= 0 &&
+                choice < q.options.length
+            )
+        )
+      ) {
+        res.status(400).json({ error: 'Invalid answer selection.' });
+        return;
+      }
+      session.answers = req.body.answers;
+      session.revision = req.body.revision;
+      saveStore();
+      res.json({ ok: true });
+    }
+  );
   // Submit anti-copy test for server-side grading
   app.post('/api/student/tests/:id/submit', requireStudent, (req: AuthRequest, res) => {
     const store = getStore();
@@ -1234,7 +1307,9 @@ async function startServer() {
       return;
     }
 
-    const answers =
+    const submitted=store.attempts.find(a=>req.body.sessionId && a.sessionId===req.body.sessionId && a.testId===testObj.id && a.studentId===student.id);
+    if (submitted) {res.json({attempt:submitted});return;}
+    let answers =
       req.body?.answers && typeof req.body.answers === 'object'
         ? (req.body.answers as Record<string, number>)
         : {};
@@ -1246,8 +1321,12 @@ async function startServer() {
     const durationSeconds = Math.max(60, Math.round(testObj.durationMinutes * 60));
     const sessionKey = `${student.id}:${testObj.id}`;
     const activeSession = store.activeExamSessions[sessionKey];
+    if (!activeSession || activeSession.sessionId!==req.body.sessionId) {res.status(409).json({error:'No matching active attempt.'});return;}
+    const offlineReview=nowMs>=Date.parse(activeSession.expiresAt) && testObj.questions.some(q=>answers[q.id]!==activeSession.answers?.[q.id]);
+    const lateAnswers=offlineReview ? answers : undefined;
+    if (Date.now()>=Date.parse(activeSession.expiresAt)) answers=activeSession.answers || {};
     const serverExpired = Boolean(
-      activeSession && nowMs >= new Date(activeSession.expiresAt).getTime() + 1500
+      activeSession && nowMs >= new Date(activeSession.expiresAt).getTime()
     );
 
     let submissionReason: ExamSubmissionReason;
@@ -1293,6 +1372,7 @@ async function startServer() {
     const submittedAt = new Date(nowMs).toISOString();
 
     const attempt = {
+      sessionId:activeSession.sessionId, lateAnswers, offlineReview,
       id: newId('att'),
       testId: testObj.id,
       testTitle: testObj.title,
@@ -1360,6 +1440,111 @@ async function startServer() {
     res.status(201).json({ id: item.id });
   });
 
+  app.patch('/api/admin/enquiries/:id', requireAdmin, (req, res) => {
+    const item = getStore().enquiries.find((e) => e.id === req.params.id);
+    if (!item || !['new', 'contacted', 'closed'].includes(req.body.status)) {
+      res.sendStatus(400);
+      return;
+    }
+    item.status = req.body.status;
+    saveStore();
+    res.json({ ok: true });
+  });
+  app.put(
+    '/api/admin/homework/:id/feedback/:student',
+    requireAdmin,
+    (req, res) => {
+      const h = getStore().homework?.find((h) => h.id === req.params.id);
+      const student = getStore().users.find(
+        (u) => u.id === req.params.student && u.role === 'student'
+      );
+      if (
+        !h ||
+        !student ||
+        student.classId !== h.classId ||
+        !['Done', 'Not done'].includes(req.body.status)
+      ) {
+        res.sendStatus(400);
+        return;
+      }
+      const status = req.body.status,
+        note = String(req.body.note || '').slice(0, 500);
+      const previous = h.feedback?.[student.id];
+      if (previous?.status !== status || previous?.note !== note) {
+        (h.feedback ??= {})[student.id] = {
+          status,
+          note,
+          checkedAt: new Date().toISOString(),
+        };
+        addNotice(
+          'Homework checked',
+          `${h.title}: ${status}. ${note}`,
+          student.id,
+          null,
+          'homework',
+          h.id
+        );
+        saveStore();
+        broadcastEvent('homework', { id: h.id }, (c) => c.userId === student.id);
+      }
+      res.json({ ok: true });
+    }
+  );
+  app.post('/api/admin/drive/materials', requireAdmin, (req, res) => {
+    const { driveId, title, classId, subjectId, studentId, chapter } = req.body;
+    const asset = availableAsset(driveId),
+      store = getStore();
+    if (
+      !asset ||
+      asset.mime === 'image/jpeg' ||
+      !String(title || '').trim() ||
+      !store.subjects.some((s) => s.id === subjectId && s.classId === classId) ||
+      (studentId &&
+        !store.users.some((s) => s.id === studentId && s.classId === classId))
+    ) {
+      res.sendStatus(400);
+      return;
+    }
+    if (
+      store.tests.some(
+        (t) =>
+          t.sourceAsset === driveId &&
+          t.closesAt &&
+          Date.parse(t.closesAt) > Date.now()
+      )
+    ) {
+      res
+        .status(409)
+        .json({ error: 'This paper is locked until its test closes.' });
+      return;
+    }
+    const mat: MaterialItem = {
+      id: newId('mat'),
+      title: String(title).trim(),
+      description: [chapter, req.body.description].filter(Boolean).join(' — '),
+      chapter,
+      driveId,
+      classId,
+      subjectId,
+      studentId: studentId || null,
+      fileName: String(req.body.name || title),
+      fileType:
+        asset.mime === 'application/pdf'
+          ? 'pdf'
+          : asset.mime.startsWith('audio/')
+            ? 'audio'
+            : 'video',
+      downloadEnabled: req.body.downloadEnabled === 'on',
+      uploadedVia: 'web',
+      createdAt: new Date().toISOString(),
+    };
+    store.materials.unshift(mat);
+    saveStore();
+    broadcastEvent('material', { id: mat.id }, (c) =>
+      studentId ? c.userId === studentId : c.classId === classId
+    );
+    res.status(201).json({ id: mat.id });
+  });
   app.get('/api/admin/bootstrap', requireAdmin, async (_req, res) => {
     const store = getStore();
     const students = store.users
@@ -1402,6 +1587,7 @@ async function startServer() {
         className: store.classes.find((c) => c.id === t.classId)?.name,
         subjectId: t.subjectId,
         subjectName: store.subjects.find((s) => s.id === t.subjectId)?.name,
+        opensAt:t.opensAt,closesAt:t.closesAt,
         durationMinutes: t.durationMinutes,
         passingPercent: t.passingPercent,
         maxViolations: t.maxViolations,
@@ -1608,6 +1794,7 @@ async function startServer() {
       createdAt: new Date().toISOString(),
     };
     store.invoices.unshift(newInvoice);
+    addNotice('Fee requested',`${newInvoice.title} is due on ${newInvoice.dueDate}.`,studentId,null,'fees',newInvoice.id);
     saveStore();
 
     res.status(201).json({
@@ -1925,6 +2112,7 @@ async function startServer() {
     };
 
     store.invoices.unshift(inv);
+    addNotice('Fee requested',`${inv.title} is due on ${inv.dueDate}.`,inv.studentId,null,'fees',inv.id);
     saveStore();
 
     const hydrated = await hydrateInvoice(inv, store);
@@ -1941,6 +2129,7 @@ async function startServer() {
     }
 
     const decision = req.body?.decision === 'reject' ? 'rejected' : 'paid';
+    if(inv.status!==decision) addNotice(decision==='paid'?'Payment verified':'Payment requires review',inv.title,inv.studentId,null,'fees',inv.id);
     inv.status = decision;
     inv.adminRemarks = String(req.body?.adminRemarks || '').trim().slice(0, 180) || null;
     inv.verifiedAt = decision === 'paid' ? new Date().toISOString() : null;
@@ -1976,6 +2165,7 @@ async function startServer() {
       inv.amountInr = Math.round(amount);
     }
     if (typeof req.body?.dueDate === 'string' && req.body.dueDate.trim()) {
+      if(inv.dueDate!==req.body.dueDate.trim()) addNotice('Fee due date changed',`${inv.title}: ${req.body.dueDate.trim()}`,inv.studentId,null,'fees',inv.id);
       inv.dueDate = req.body.dueDate.trim().slice(0, 40);
     }
     if (req.body?.status !== undefined) {
@@ -1984,6 +2174,7 @@ async function startServer() {
         res.status(400).json({ error: 'Invalid invoice status.' });
         return;
       }
+      if(inv.status!=='paid' && req.body.status==='paid') addNotice('Payment verified',inv.title,inv.studentId,null,'fees',inv.id);
       inv.status = req.body.status as typeof inv.status;
       inv.verifiedAt =
         inv.status === 'paid' ? inv.verifiedAt || new Date().toISOString() : null;
@@ -2094,12 +2285,17 @@ async function startServer() {
       return;
     }
 
+    const {sourceAsset,opensAt,closesAt}=req.body;
+    const published=sourceAsset && store.tests.find(t=>t.sourceAsset===sourceAsset && t.classId===classId && t.opensAt===opensAt && t.closesAt===closesAt);
+    if (published) {res.json({test:published});return;}
+    if (sourceAsset && (!store.subjects.some(s=>s.id===subjectId && s.classId===classId) || !availableAsset(sourceAsset,'application/pdf') || !Number.isFinite(Date.parse(opensAt)) || !(Date.parse(closesAt)>Math.max(Date.now(),Date.parse(opensAt))) || rawQuestions.some((q:any)=>!availableAsset(q.imageAsset,'image/jpeg') || !Number.isInteger(q.correctIndex) || q.correctIndex<0 || q.correctIndex>3))) {res.status(400).json({error:'Invalid PDF, key or schedule.'});return;}
     const questions = rawQuestions.map((q: Record<string, unknown>, idx: number) => {
       const options = Array.isArray(q.options)
         ? q.options.map((o) => String(o || '').trim()).filter(Boolean)
         : [];
       const correctIndex = Number(q.correctIndex || 0);
       return {
+        imageAsset:sourceAsset ? String(q.imageAsset) : undefined,
         id: newId(`q${idx + 1}`),
         prompt: String(q.prompt || '').trim(),
         options,
@@ -2114,6 +2310,7 @@ async function startServer() {
     }
 
     const testObj = {
+      sourceAsset, opensAt:sourceAsset?opensAt:undefined, closesAt:sourceAsset?closesAt:undefined,
       id: newId('tst'),
       title,
       description,
@@ -2128,6 +2325,8 @@ async function startServer() {
     };
 
     store.tests.unshift(testObj);
+    addNotice('Test published',title,null,classId,'tests',testObj.id);
+    broadcastEvent('test_published',{id:testObj.id},c=>c.classId===classId);
     saveStore();
     res.status(201).json({ test: testObj });
   });

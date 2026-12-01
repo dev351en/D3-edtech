@@ -135,8 +135,8 @@ export const LandingAdmissions: React.FC = () => {
     if (!candidate.studentClass) next.studentClass = "Select the student's class.";
     if (!candidate.subject) next.subject = 'Select a subject.';
     if (!candidate.academicGoal) next.academicGoal = 'Select an academic goal.';
-    if (candidate.guardianName.trim() && candidate.guardianName.trim().length < 2) {
-      next.guardianName = 'Enter the full name, or leave this blank.';
+    if (candidate.guardianName.trim().length < 2) {
+      next.guardianName = 'Enter the full name of the parent or guardian.';
     }
     return next;
   };
@@ -516,7 +516,7 @@ export const LandingAdmissions: React.FC = () => {
                         id="enquiry-guardianName"
                         size="lg"
                         autoComplete="off"
-                        placeholder="Optional"
+                        required
                         value={values.guardianName}
                         onChange={(e) => setField('guardianName', e.target.value)}
                         ref={(node: HTMLInputElement | null) => {

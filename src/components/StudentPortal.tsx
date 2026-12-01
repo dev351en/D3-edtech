@@ -114,7 +114,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
 }) => {
   const { notification, message } = AntdApp.useApp();
 
-  const [tab, setTab] = useState<StudentTab>('home');
+  const [tab, setTab] = useState<StudentTab>(()=>{const section=new URLSearchParams(location.search).get('section');return ['fees','homework','tests','notices'].includes(section || '') ? section as StudentTab : 'home';});
   const [testsSubTab, setTestsSubTab] = useState<TestsSubTab>('tests');
   const [siderCollapsed, setSiderCollapsed] = useState(false);
   const [data, setData] = useState<StudentBootstrapData | null>(null);
@@ -123,7 +123,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
 
   // Library filters & viewer
   const [subjectFilter, setSubjectFilter] = useState<string>('all');
-  const [typeFilter, setTypeFilter] = useState<'all' | 'pdf' | 'video_link'>('all');
+  const [typeFilter, setTypeFilter] = useState<'notes' | 'past' | 'media'>('notes');
   const [searchQuery, setSearchQuery] = useState('');
   const [activeMaterial, setActiveMaterial] = useState<MaterialItem | null>(null);
 
@@ -132,7 +132,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
   const [examError, setExamError] = useState<string | null>(null);
 
   // Fee UTR form state
-  const [selectedInvoiceId, setSelectedInvoiceId] = useState<string | null>(null);
+  const [selectedInvoiceId, setSelectedInvoiceId] = useState<string | null>(()=>new URLSearchParams(location.search).get('section')==='fees'?new URLSearchParams(location.search).get('item'):null);
   const [utrInput, setUtrInput] = useState('');
   const [paymentNote, setPaymentNote] = useState('');
   const [utrSubmitting, setUtrSubmitting] = useState(false);
@@ -180,6 +180,15 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
     fetchBootstrap();
   }, [fetchBootstrap]);
 
+  // Refresh at the next opening/closing boundary, including after a sleeping tab resumes.
+  useEffect(()=>{
+    const boundaries=(data?.tests || []).flatMap(t=>[t.opensAt,t.closesAt]).map(v=>Date.parse(v || '')).filter(t=>t>Date.now());
+    const next=Math.min(...boundaries);
+    const timer=Number.isFinite(next)?window.setTimeout(fetchBootstrap,Math.min(next-Date.now()+100,2147483647)):undefined;
+    window.addEventListener('focus',fetchBootstrap);
+    return ()=>{clearTimeout(timer);window.removeEventListener('focus',fetchBootstrap);};
+  },[data,fetchBootstrap]);
+
   // Real-time SSE notifications from teacher admin
   useEffect(() => {
     const unsubscribe = subscribePortalEvents(token, (eventType, payload) => {
@@ -203,7 +212,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
           }
         }
         fetchBootstrap();
-      } else if (eventType === 'fee_update') {
+      } else if (eventType === 'invoice') {
         const update = (payload || {}) as { invoiceCode?: string; status?: string };
         const statusLabel =
           update.status === 'paid'
@@ -217,7 +226,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
           placement: 'topRight',
         });
         fetchBootstrap();
-      } else if (eventType === 'homework' || eventType === 'material_published' || eventType === 'test_published') {
+      } else if (eventType === 'homework' || eventType === 'material' || eventType === 'test_published') {
         fetchBootstrap();
       }
     });
@@ -233,7 +242,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
     const q = deferredSearchQuery.trim().toLowerCase();
     return data.materials.filter((m) => {
       if (subjectFilter !== 'all' && m.subjectId !== subjectFilter) return false;
-      if (typeFilter !== 'all' && m.fileType !== typeFilter) return false;
+      if ((m.category || (m.fileType==='pdf'?'notes':'media')) !== typeFilter) return false;
       if (q) {
         const hay = `${m.title} ${m.description} ${m.subjectName || ''}`.toLowerCase();
         if (!hay.includes(q)) return false;
@@ -405,10 +414,30 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
     const perm = await Notification.requestPermission();
     setNotifPermission(perm);
     if (perm === 'granted') {
-      message.success('Browser alerts enabled.');
+      try {
+        const {key}=await apiRequest<{key?:string}>('/api/student/push',{token});
+        if (!key || !('serviceWorker' in navigator) || !('PushManager' in window)) throw Error('Background alerts are not configured on this device. Your inbox still works.');
+        const registration=await navigator.serviceWorker.ready;
+        const applicationServerKey=Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+        const sub=await registration.pushManager.getSubscription() || await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey});
+        await apiRequest('/api/student/push',{method:'POST',token,body:sub.toJSON()});message.success('Phone alerts enabled.');
+      } catch(e){message.error((e as Error).message);}
     }
   };
 
+  const [focusItem,setFocusItem]=useState<string|null>(()=>new URLSearchParams(location.search).get('item'));
+  useEffect(()=>{
+    if(!focusItem || !data || tab==='fees')return;
+    const element=document.getElementById(focusItem);
+    if(element){element.scrollIntoView({block:'center'});setFocusItem(null);}
+  },[focusItem,tab,data]);
+  function openNotice(ann:AnnouncementItem) {
+    if(!ann.destination)return;
+    if(ann.destination==='fees')setSelectedInvoiceId(ann.itemId || null);
+    if(ann.destination==='tests')setTestsSubTab('tests');
+    setFocusItem(ann.itemId || null);setTab(ann.destination);
+    if(!ann.read)void apiRequest(`/api/student/announcements/${ann.id}/read`,{method:'POST',token}).then(fetchBootstrap).catch(()=>{});
+  }
   const markAllNoticesRead = async () => {
     if (!data) return;
     const unread = data.announcements.filter((a) => !a.read);
@@ -878,7 +907,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                         />
                         <Text type="secondary" className="mt-1 block text-xs">
                           {data.materials.filter((m) => m.fileType === 'pdf').length} PDF notes ·{' '}
-                          {data.materials.filter((m) => m.fileType === 'video_link').length} video
+                          {data.materials.filter((m) => m.fileType !== 'pdf').length} media
                           lessons
                         </Text>
                         <Button
@@ -1011,6 +1040,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                               </Text>
                               <Text type="secondary" className="line-clamp-2 text-xs leading-relaxed">
                                 {ann.body}
+                              {ann.destination && <Button type="link" onClick={()=>openNotice(ann)}>Open update</Button>}
                               </Text>
                             </div>
                           </Col>
@@ -1166,15 +1196,9 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                           ...data.subjects.map((sub) => ({ label: sub.name, value: sub.id })),
                         ]}
                       />
-                      <Segmented
-                        value={typeFilter}
-                        onChange={(val) => setTypeFilter(val as 'all' | 'pdf' | 'video_link')}
-                        options={[
-                          { label: 'All', value: 'all' },
-                          { label: 'PDF Notes', value: 'pdf' },
-                          { label: 'Videos', value: 'video_link' },
-                        ]}
-                      />
+                      <div className="flex min-w-0 flex-wrap gap-2" aria-label="Library sections">
+                        {([['notes','Learning Notes'],['past','Past Tests'],['media','Videos and Podcasts']] as const).map(([value,label])=><Button key={value} aria-pressed={typeFilter===value} type={typeFilter===value?'primary':'default'} onClick={()=>setTypeFilter(value)}>{label}</Button>)}
+                      </div>
                     </div>
                   </Card>
 
@@ -1184,7 +1208,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                         <Button
                           onClick={() => {
                             setSubjectFilter('all');
-                            setTypeFilter('all');
+                            setTypeFilter('notes');
                             setSearchQuery('');
                           }}
                         >
@@ -1215,7 +1239,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                                     {mat.subjectName}
                                   </Tag>
                                   <Tag className="m-0">
-                                    {mat.fileType === 'pdf' ? 'PDF Note' : 'Video'}
+                                    {mat.category==='past'?'Past test':mat.fileType === 'pdf' ? 'PDF Note' : mat.fileType==='audio'?'Podcast':'Video'}
                                   </Tag>
                                 </Space>
                                 <Text type="secondary" className="text-xs">
@@ -1240,7 +1264,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                                     ? 'In-app stream'
                                     : mat.downloadEnabled
                                       ? 'Download allowed'
-                                      : 'View-only PDF'}
+                                      : mat.fileType==='pdf'?'View-only PDF':'In-app playback'}
                               </Text>
                               <Button
                                 type="primary"
@@ -1254,7 +1278,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                                 }
                                 onClick={() => setActiveMaterial(mat)}
                               >
-                                {mat.fileType === 'pdf' ? 'Open PDF' : 'Watch Video'}
+                                {mat.fileType === 'pdf' ? 'Open PDF' : mat.fileType==='audio'?'Play podcast':'Watch video'}
                               </Button>
                             </div>
                           </Card>
@@ -1305,7 +1329,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
 
                       <Row gutter={[16, 16]}>
                         {data.tests.map((tst) => (
-                          <Col xs={24} md={12} key={tst.id}>
+                          <Col xs={24} md={12} key={tst.id} id={tst.id}>
                             <Card className="h-full border-border">
                               <div className="flex h-full flex-col justify-between gap-4">
                                 <div className="flex flex-col gap-2">
@@ -1314,6 +1338,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                                       {tst.subjectName}
                                     </Tag>
                                     <Tag className="m-0">{tst.durationMinutes} mins</Tag>
+                                    {tst.opensAt && tst.closesAt && <Text>{new Date(tst.opensAt).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})} to {new Date(tst.closesAt).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})} IST</Text>}
                                     <Tag className="m-0">{tst.totalMarks} marks</Tag>
                                   </Space>
                                   <Title level={5} className="!mb-0 !text-foreground">
@@ -1344,9 +1369,10 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                                   <Button
                                     type="primary"
                                     icon={<LockOutlined />}
-                                    onClick={() => handleStartTest(tst.id)}
+                                    disabled={!!tst.opensAt && (Date.parse(tst.opensAt)>Date.now() || (!!tst.attempted && Date.parse(tst.closesAt!)>Date.now()))}
+                                    onClick={() => {if(tst.closesAt && Date.parse(tst.closesAt)<=Date.now() && !tst.activeAttempt){setTypeFilter('past');setSubjectFilter('all');setTab('library');}else void handleStartTest(tst.id);}}
                                   >
-                                    {tst.attempted ? 'Retake Test' : 'Start Proctored Test'}
+                                    {tst.closesAt && Date.parse(tst.closesAt)<=Date.now()?(tst.activeAttempt?'Finish expired attempt':'View past tests'):tst.opensAt && Date.parse(tst.opensAt)>Date.now()?'Scheduled':tst.attempted ? (tst.closesAt?'Submitted':'Retake Test') : 'Start Proctored Test'}
                                   </Button>
                                 </div>
                               </div>
@@ -1590,7 +1616,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                         </Text>
                       </div>
                       <Space wrap>
-                        {notifPermission !== 'granted' && typeof Notification !== 'undefined' && (
+                        {notifPermission !== 'denied' && typeof Notification !== 'undefined' && (
                           <Button
                             type="primary"
                             icon={<BellOutlined />}
@@ -1648,6 +1674,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                             </Text>
                             <Paragraph type="secondary" className="!mb-0 whitespace-pre-line text-sm">
                               {ann.body}
+                              {ann.destination && <Button type="link" onClick={()=>openNotice(ann)}>Open update</Button>}
                             </Paragraph>
                           </div>
                         ))}

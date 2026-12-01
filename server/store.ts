@@ -31,6 +31,10 @@ export interface StoredTest {
   passingPercent: number;
   maxViolations: number;
   isPublished: boolean;
+  opensAt?: string;
+  closesAt?: string;
+  sourceAsset?: string;
+  archived?: boolean;
   questions: TestQuestionFull[];
   createdAt: string;
 }
@@ -62,6 +66,8 @@ export interface ActiveExamSession {
   startedAt: string;
   expiresAt: string;
   durationSeconds: number;
+  answers?: Record<string,number>;
+  revision?: number;
 }
 
 export interface EnquiryRecord {
@@ -79,6 +85,8 @@ export interface EnquiryRecord {
 }
 
 export interface PortalDatabase {
+  drive?: import('./drive.ts').DriveState;
+  pushDevices?: Record<string, {studentId:string; subscription:import('web-push').PushSubscription}>;
   settings: {
     adminClaimedEmail: string | null;
     adminClaimedHash: string | null;

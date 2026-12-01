@@ -32,6 +32,7 @@ export interface UserProfile {
 }
 
 export interface Homework {
+  feedback?: Record<string,{status:'Done'|'Not done';note:string;checkedAt:string}>;
   id: string;
   classId: string;
   title: string;
@@ -41,6 +42,9 @@ export interface Homework {
 }
 
 export interface MaterialItem {
+  driveId?: string;
+  chapter?: string;
+  category?: 'notes'|'past'|'media';
   id: string;
   title: string;
   description: string;
@@ -50,7 +54,7 @@ export interface MaterialItem {
   className?: string;
   studentId: string | null;
   studentName?: string | null;
-  fileType: 'pdf' | 'video' | 'video_link';
+  fileType: 'pdf' | 'video' | 'video_link' | 'audio';
   fileName?: string;
   filePath?: string;
   externalUrl?: string;
@@ -72,6 +76,8 @@ export interface DocumentViewLog {
 }
 
 export interface AnnouncementItem {
+  destination?: 'fees'|'homework'|'tests';
+  itemId?: string;
   id: string;
   title: string;
   body: string;
@@ -112,6 +118,8 @@ export interface FeeInvoice {
 }
 
 export interface TestQuestionPublic {
+  imageAsset?: string;
+  imageTicket?: string;
   id: string;
   prompt: string;
   options: string[];
@@ -124,6 +132,8 @@ export interface TestQuestionFull extends TestQuestionPublic {
 }
 
 export interface OnlineTestSummary {
+  opensAt?: string;
+  closesAt?: string;
   id: string;
   title: string;
   description: string;
@@ -138,6 +148,7 @@ export interface OnlineTestSummary {
   questionCount: number;
   totalMarks: number;
   createdAt: string;
+  activeAttempt?:boolean;
   attempted?: boolean;
   latestAttempt?: TestAttemptSummary | null;
 }
@@ -155,6 +166,9 @@ export interface QuestionAttemptResult {
 }
 
 export interface TestAttemptSummary {
+  sessionId?:string;
+  offlineReview?:boolean;
+  lateAnswers?:Record<string,number>;
   id: string;
   testId: string;
   testTitle: string;

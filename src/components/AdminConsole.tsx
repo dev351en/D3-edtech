@@ -1,3 +1,4 @@
+import {DrivePublisher} from './DrivePublisher';
 import { HomeworkPanel } from './HomeworkPanel';
 import type { Homework } from '../types';
 import React, { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
@@ -225,7 +226,9 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
   adminUser,
   onLogout,
 }) => {
-  const [section, setSection] = useState<AdminSection>('overview');
+  const [section, setSection] = useState<AdminSection>(() =>
+    new URLSearchParams(location.search).get('drive') === 'connected' ? 'materials' : 'overview'
+  );
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [data, setData] = useState<AdminBootstrapData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -242,17 +245,6 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
   const [stuFee, setStuFee] = useState('4000');
   const [stuSaving, setStuSaving] = useState(false);
 
-  // Material Upload Form (PDF or Video)
-  const [matMode, setMatMode] = useState<'pdf' | 'video'>('pdf');
-  const [matTitle, setMatTitle] = useState('');
-  const [matDesc, setMatDesc] = useState('');
-  const [matClass, setMatClass] = useState('');
-  const [matSubject, setMatSubject] = useState('');
-  const [matStudent, setMatStudent] = useState('__all__');
-  const [matDownloadEnabled, setMatDownloadEnabled] = useState(true);
-  const [matFile, setMatFile] = useState<File | null>(null);
-  const [matVideoUrl, setMatVideoUrl] = useState('');
-  const [matSaving, setMatSaving] = useState(false);
   const [previewMaterial, setPreviewMaterial] = useState<MaterialItem | null>(null);
   const [analyticsModal, setAnalyticsModal] = useState<{
     material: MaterialItem;
@@ -368,7 +360,6 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
       setData(res);
       const firstClass = res.classes[0]?.id || '';
       setStuClass((prev) => prev || firstClass);
-      setMatClass((prev) => prev || firstClass);
       setTestClass((prev) => prev || firstClass);
       setAnnClass((prev) => prev || firstClass);
       setInvStudent((prev) => prev || res.students[0]?.id || '');
@@ -465,11 +456,6 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
       : list;
   }, [data, invoiceFilterStudent]);
 
-  const matClassSubjects = useMemo(
-    () => (data?.subjects || []).filter((s) => s.classId === matClass),
-    [data, matClass]
-  );
-
   const testClassSubjects = useMemo(
     () => (data?.subjects || []).filter((s) => s.classId === testClass),
     [data, testClass]
@@ -561,58 +547,6 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
       fetchBootstrap();
     } catch (err) {
       notify('err', err instanceof Error ? err.message : 'Could not update student fee.');
-    }
-  };
-
-  const handleUploadMaterial = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setMatSaving(true);
-    try {
-      const targetSubject = matSubject || matClassSubjects[0]?.id || '';
-      const targetStudent = matStudent === '__all__' ? '' : matStudent;
-      if (matMode === 'pdf') {
-        if (!matFile) {
-          notify('err', 'Choose a PDF file before uploading.');
-          setMatSaving(false);
-          return;
-        }
-        const fd = new FormData();
-        fd.append('file', matFile);
-        fd.append('title', matTitle);
-        fd.append('description', matDesc);
-        fd.append('classId', matClass);
-        fd.append('subjectId', targetSubject);
-        if (targetStudent) fd.append('studentId', targetStudent);
-        fd.append('downloadEnabled', String(matDownloadEnabled));
-        await apiRequest('/api/admin/materials/pdf', { method: 'POST', token, formData: fd });
-      } else {
-        await apiRequest('/api/admin/materials/video', {
-          method: 'POST',
-          token,
-          body: {
-            title: matTitle,
-            description: matDesc,
-            classId: matClass,
-            subjectId: targetSubject,
-            studentId: targetStudent || null,
-            externalUrl: matVideoUrl,
-          },
-        });
-      }
-      setMatTitle('');
-      setMatDesc('');
-      setMatFile(null);
-      setMatVideoUrl('');
-      setMatStudent('__all__');
-      notify(
-        'ok',
-        `Published ${matMode === 'pdf' ? 'PDF note' : 'reference video'} to student portals.`
-      );
-      await fetchBootstrap();
-    } catch (err) {
-      notify('err', err instanceof Error ? err.message : 'Failed to upload material.');
-    } finally {
-      setMatSaving(false);
     }
   };
 
@@ -1344,7 +1278,7 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
               )}
 
               {/* ─── STUDENTS & LOGIN PROVISIONING ────────────────────────── */}
-              {section === 'homework' && <HomeworkPanel homework={data.homework ?? []} materials={data.materials} admin={{ classes: data.classes, token, refresh: fetchBootstrap }} />}
+              {section === 'homework' && <HomeworkPanel homework={data.homework ?? []} materials={data.materials} admin={{ classes: data.classes, students:data.students, token, refresh: fetchBootstrap }} />}
               {section === 'students' && (
                 <>
                   <Frame>
@@ -1582,143 +1516,7 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
               {/* ─── NOTES & VIDEOS MANAGEMENT ────────────────────────────── */}
               {section === 'materials' && (
                 <>
-                  <Frame>
-                    <FrameHeader className="flex-col justify-between gap-3 py-3.5 sm:flex-row sm:items-center">
-                      <div>
-                        <FrameTitle>Upload Study Notes or Reference Videos</FrameTitle>
-                        <FrameDescription>
-                          Publish class-wide or student-specific PDFs with view-only protection and
-                          reader tracking.
-                        </FrameDescription>
-                      </div>
-                      <Tabs
-                        value={matMode}
-                        onValueChange={(v) => setMatMode(v as 'pdf' | 'video')}
-                      >
-                        <TabsList>
-                          <TabsTab value="pdf">Upload PDF Note</TabsTab>
-                          <TabsTab value="video">Add Video Link</TabsTab>
-                        </TabsList>
-                      </Tabs>
-                    </FrameHeader>
-                    <FramePanel className="p-6">
-                      <form
-                        onSubmit={handleUploadMaterial}
-                        className="grid grid-cols-1 gap-4 md:grid-cols-2"
-                      >
-                        <Field>
-                          <FieldLabel htmlFor="mat-title">Resource Title</FieldLabel>
-                          <Input
-                            id="mat-title"
-                            type="text"
-                            required
-                            value={matTitle}
-                            onChange={(e) => setMatTitle(e.target.value)}
-                            placeholder="e.g. Organic Chemistry Named Reactions PDF"
-                          />
-                        </Field>
-
-                        <div className="grid grid-cols-2 gap-3">
-                          <Field>
-                            <FieldLabel htmlFor="mat-class">Target Class</FieldLabel>
-                            <CossSelect
-                              id="mat-class"
-                              value={matClass}
-                              onValueChange={(v) => {
-                                setMatClass(v);
-                                setMatSubject('');
-                              }}
-                              items={classOptions}
-                            />
-                          </Field>
-
-                          <Field>
-                            <FieldLabel htmlFor="mat-sub">Subject</FieldLabel>
-                            <CossSelect
-                              id="mat-sub"
-                              value={matSubject || matClassSubjects[0]?.id || ''}
-                              onValueChange={setMatSubject}
-                              items={matClassSubjects.map((s) => ({ label: s.name, value: s.id }))}
-                            />
-                          </Field>
-                        </div>
-
-                        <Field>
-                          <FieldLabel htmlFor="mat-desc">Short Description</FieldLabel>
-                          <Input
-                            id="mat-desc"
-                            type="text"
-                            value={matDesc}
-                            onChange={(e) => setMatDesc(e.target.value)}
-                            placeholder="Chapter summary or exam focus"
-                          />
-                        </Field>
-
-                        <Field>
-                          <FieldLabel htmlFor="mat-student">
-                            Scope (Whole Batch or Individual Student)
-                          </FieldLabel>
-                          <CossSelect
-                            id="mat-student"
-                            value={matStudent}
-                            onValueChange={setMatStudent}
-                            items={materialScopeOptions}
-                          />
-                        </Field>
-
-                        {matMode === 'pdf' ? (
-                          <div className="flex flex-col justify-between gap-4 rounded-xl border border-dashed bg-muted/40 p-4 sm:flex-row sm:items-center md:col-span-2">
-                            <div className="flex flex-col gap-1.5">
-                              <label
-                                htmlFor="mat-pdf-file"
-                                className="text-xs font-semibold text-foreground"
-                              >
-                                Select PDF File (Max 25 MB)
-                              </label>
-                              <input
-                                id="mat-pdf-file"
-                                type="file"
-                                accept="application/pdf,.pdf"
-                                onChange={(e) => setMatFile(e.target.files?.[0] || null)}
-                                className="text-xs text-muted-foreground file:me-3 file:rounded-md file:border file:border-input file:bg-background file:px-2.5 file:py-1 file:text-xs file:font-medium file:text-foreground"
-                              />
-                            </div>
-                            <label className="inline-flex cursor-pointer items-center gap-2.5 text-xs font-medium text-foreground">
-                              <Switch
-                                checked={matDownloadEnabled}
-                                onCheckedChange={(checked) => setMatDownloadEnabled(checked)}
-                              />
-                              <span>Allow Student PDF Download</span>
-                            </label>
-                          </div>
-                        ) : (
-                          <Field className="md:col-span-2">
-                            <FieldLabel htmlFor="mat-video-url">YouTube or Vimeo URL</FieldLabel>
-                            <Input
-                              id="mat-video-url"
-                              type="url"
-                              required
-                              value={matVideoUrl}
-                              onChange={(e) => setMatVideoUrl(e.target.value)}
-                              placeholder="https://www.youtube.com/watch?v=..."
-                            />
-                          </Field>
-                        )}
-
-                        <div className="flex justify-end md:col-span-2">
-                          <Button type="submit" loading={matSaving}>
-                            {matMode === 'pdf' ? (
-                              <Upload aria-hidden="true" />
-                            ) : (
-                              <Video aria-hidden="true" />
-                            )}
-                            <span>Publish Material</span>
-                          </Button>
-                        </div>
-                      </form>
-                    </FramePanel>
-                  </Frame>
-
+                  <DrivePublisher token={token} classes={data.classes} subjects={data.subjects} students={data.students} refresh={fetchBootstrap} />
                   <Frame>
                     <FrameHeader className="py-3.5">
                       <FrameTitle>Published Materials &amp; Reader Analytics</FrameTitle>
@@ -1741,14 +1539,14 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                               <TableCell className="px-5">
                                 <p className="font-semibold text-foreground">{mat.title}</p>
                                 <p className="text-xs text-muted-foreground">
-                                  {mat.subjectName} · {mat.fileType === 'pdf' ? 'PDF' : 'Video'}
+                                  {mat.subjectName} · {mat.category==='past'?'Past test':mat.fileType === 'pdf' ? 'PDF' : mat.fileType==='audio'?'Podcast':'Video'}
                                 </p>
                               </TableCell>
                               <TableCell className="px-5 text-xs text-foreground">
                                 {mat.studentName ? `Only ${mat.studentName}` : mat.className}
                               </TableCell>
                               <TableCell className="px-5 text-xs capitalize text-muted-foreground">
-                                {mat.uploadedVia}
+                                {mat.driveId?'Google Drive':mat.uploadedVia}
                               </TableCell>
                               <TableCell className="px-5">
                                 {mat.fileType === 'pdf' ? (
@@ -1822,6 +1620,8 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
               {/* ─── ONLINE ANTI-COPY TEST BUILDER & SCORES ───────────────── */}
               {section === 'tests' && (
                 <>
+                  {data.attempts.filter(a=>a.offlineReview).map(a=><details key={a.id} className="rounded border p-3"><summary>Offline answers for review: {a.studentName}: {a.testTitle}</summary><p>These selections arrived after the deadline and were not used for automatic grading.</p>{a.questionResults?.map((q,i)=><p key={q.questionId}>Q{i+1}: {a.lateAnswers?.[q.questionId]!==undefined ? String.fromCharCode(65+a.lateAnswers[q.questionId]) : 'Unanswered'}</p>)}</details>)}
+                  <DrivePublisher paper token={token} classes={data.classes} subjects={data.subjects} students={data.students} refresh={fetchBootstrap} />
                   <Frame>
                     <FrameHeader className="flex-col justify-between gap-3 py-3.5 sm:flex-row sm:items-center">
                       <div>
@@ -2941,6 +2741,7 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                                 </AntTag>
                                 <span className="text-xs text-muted-foreground">
                                   {formatShortDate(enquiry.createdAt)}
+                                  <select aria-label="Follow-up status" value={enquiry.status} onChange={async e=>{try{await apiRequest(`/api/admin/enquiries/${enquiry.id}`,{token,method:'PATCH',body:{status:e.target.value}});await fetchBootstrap();}catch{notify('err','Could not update follow-up.');}}}>{['new','contacted','closed'].map(v=><option key={v}>{v}</option>)}</select>
                                 </span>
                               </div>
                             </div>

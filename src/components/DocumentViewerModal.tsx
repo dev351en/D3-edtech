@@ -11,7 +11,7 @@ import {
   FullscreenOutlined,
   FullscreenExitOutlined,
 } from '@ant-design/icons';
-import { apiRequest, fetchAuthorizedBlob } from '../lib/api';
+import { apiUrl, apiRequest, fetchAuthorizedBlob } from '../lib/api';
 import { formatShortDate } from '../lib/portalLogic';
 import type { MaterialItem } from '../types';
 
@@ -69,11 +69,11 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
       }).catch(() => {});
     }
 
-    if (material.fileType === 'video') {
+    if (material.fileType === 'video' || material.fileType==='audio') {
       setError(null);
       setLoading(true);
-      fetchAuthorizedBlob(`/api/materials/${material.id}/file`, token)
-        .then(blob => { if (active) setNativeBlobUrl(URL.createObjectURL(blob)); })
+      (material.driveId ? apiRequest<{ticket:string}>(`/api/materials/${material.id}/file?ticket=1`,{token}).then(r=>apiUrl(`/api/drive/media/${r.ticket}`)) : fetchAuthorizedBlob(`/api/materials/${material.id}/file`, token).then(blob=>URL.createObjectURL(blob)))
+        .then(url => { if (active) setNativeBlobUrl(url);else URL.revokeObjectURL(url); })
         .catch(err => { if (active) setError(err.message || 'Unable to load video.'); })
         .finally(() => { if (active) setLoading(false); });
     }
@@ -460,7 +460,7 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
                 </Card>
               )}
             </div>
-          ) : material.fileType === 'video' ? (
+          ) : material.fileType==='audio' ? (<div>{error || (loading?'Loading podcast...':<audio aria-label={material.title} controls src={nativeBlobUrl || undefined}/>)}</div>) : material.fileType === 'video' ? (
             <div className="flex flex-col gap-4">
               {error && <Alert type="error" showIcon title={error} />}
 

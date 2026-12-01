@@ -9,7 +9,7 @@ import {
   ShieldCheck,
   TimerOff,
 } from 'lucide-react';
-import { apiRequest } from '../lib/api';
+import { apiUrl, apiRequest } from '../lib/api';
 import {
   calculateTimeSpentSeconds,
   computeRemainingSeconds,
@@ -32,6 +32,8 @@ import { Separator } from './ui/separator';
 
 export interface ActiveExamPayload {
   id: string;
+  answers?:Record<string,number>;
+  revision?:number;
   sessionId?: string;
   startedAt?: string;
   expiresAt?: string;
@@ -62,8 +64,9 @@ function getDraftStorageKey(exam: ActiveExamPayload): string {
 
 function loadDraftAnswers(exam: ActiveExamPayload): Record<string, number> {
   try {
-    const raw = window.sessionStorage.getItem(getDraftStorageKey(exam));
-    if (!raw) return {};
+    const key = getDraftStorageKey(exam);
+    const raw = window.localStorage.getItem(key) ?? window.sessionStorage.getItem(key);
+    if (!raw) return exam.answers || {};
     const parsed = JSON.parse(raw);
     if (parsed && typeof parsed === 'object') {
       return parsed as Record<string, number>;
@@ -71,7 +74,7 @@ function loadDraftAnswers(exam: ActiveExamPayload): Record<string, number> {
   } catch {
     // ignore storage errors
   }
-  return {};
+  return exam.answers || {};
 }
 
 export const AntiCopyTestRunner: React.FC<AntiCopyTestRunnerProps> = ({
@@ -120,6 +123,7 @@ export const AntiCopyTestRunner: React.FC<AntiCopyTestRunnerProps> = ({
 
   const timing = timingRef.current;
 
+  const [zoom,setZoom]=useState(false);
   const [currentIdx, setCurrentIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>(() => loadDraftAnswers(exam));
   const [secondsLeft, setSecondsLeft] = useState<number>(() =>
@@ -140,15 +144,25 @@ export const AntiCopyTestRunner: React.FC<AntiCopyTestRunnerProps> = ({
   answersRef.current = answers;
   violationsRef.current = violations;
 
-  // Persist draft answers in sessionStorage so accidental reloads do not lose selections
-  useEffect(() => {
-    if (result) return;
+  const [syncLabel,setSyncLabel]=useState('Saved on this device');
+  const revision=useRef(exam.revision || 0);
+  useEffect(()=>{
+    if(result || submittedRef.current)return;
+    let alive=true;
+    let localStatus='Saved on this device';
     try {
-      window.sessionStorage.setItem(getDraftStorageKey(exam), JSON.stringify(answers));
+      window.localStorage.setItem(getDraftStorageKey(exam),JSON.stringify(answers));
     } catch {
-      // ignore storage quota issues
+      localStatus='Device storage unavailable';
     }
-  }, [answers, exam, result]);
+    const sync=async()=>{
+      if(Date.now()+timing.clockOffsetMs>=timing.expiresAtMs)return;
+      try {await apiRequest(`/api/student/tests/${exam.id}/draft`,{token,method:'PUT',body:{sessionId:exam.sessionId,answers,revision:++revision.current}});if(alive)setSyncLabel('Saved to portal');}
+      catch {if(alive)setSyncLabel(`${localStatus} - waiting for connection`);}
+    };
+    setSyncLabel(localStatus);void sync();window.addEventListener('online',sync);
+    return ()=>{alive=false;window.removeEventListener('online',sync);};
+  },[answers,exam.id,exam.sessionId,token,result,timing]);
 
   const submitExam = useCallback(
     async (submissionReason: ExamSubmissionReason, finalViolationCount?: number) => {
@@ -183,7 +197,7 @@ export const AntiCopyTestRunner: React.FC<AntiCopyTestRunnerProps> = ({
           }
         );
         try {
-          window.sessionStorage.removeItem(getDraftStorageKey(exam));
+          window.localStorage.removeItem(getDraftStorageKey(exam));
         } catch {
           // ignore
         }
@@ -652,7 +666,7 @@ export const AntiCopyTestRunner: React.FC<AntiCopyTestRunnerProps> = ({
                 </div>
 
                 <h2 className="text-lg leading-relaxed font-semibold text-foreground sm:text-xl">
-                  <MathText text={question.prompt} />
+                  <MathText text={question.prompt} /><small className="block text-xs" role="status">{syncLabel}</small>{question.imageTicket && <><button type="button" className="text-sm text-primary" onClick={()=>setZoom(!zoom)}>{zoom?'Fit question':'Enlarge question'}</button><span className="block overflow-auto"><img style={{width:zoom?'180%':'100%',maxWidth:'none'}} alt={question.prompt} src={apiUrl(`/api/drive/media/${question.imageTicket}`)} /></span></>}
                 </h2>
 
                 <div
@@ -691,7 +705,7 @@ export const AntiCopyTestRunner: React.FC<AntiCopyTestRunnerProps> = ({
                         >
                           {letter}
                         </span>
-                        <span className="leading-snug"><MathText text={opt} /></span>
+                        {!question.imageTicket && <span className="leading-snug"><MathText text={opt} /></span>}
                       </button>
                     );
                   })}

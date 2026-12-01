@@ -1,0 +1,14 @@
+name: Process next-day fee reminders
+on:
+  schedule:
+    # Wake the API at 09:15 IST even when nobody has the portal open.
+    - cron: '45 3 * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  reminders:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Run the portal calendar
+        run: curl --fail --silent --show-error --retry 3 --max-time 90 https://d3v3ndra-api.onrender.com/api/status --output /dev/null
