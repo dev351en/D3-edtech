@@ -262,7 +262,7 @@ export const LandingPhilosophy: React.FC = () => (
           </ol>
         </div>
 
-        <figure className="relative m-0 overflow-hidden rounded-2xl bg-[linear-gradient(150deg,var(--brand-deep-2)_0%,var(--brand-deep)_100%)] p-7 text-white shadow-[0_30px_70px_-40px_rgba(7,26,54,0.7)] sm:p-9">
+        <figure className="relative m-0 overflow-hidden rounded-2xl bg-[linear-gradient(150deg,var(--brand-deep-2)_0%,var(--brand-deep)_100%)] p-7 text-white shadow-[0_30px_70px_-40px_rgba(23,26,43,0.6)] sm:p-9">
           <Quote className="absolute right-6 top-6 size-16 text-white/10" aria-hidden="true" />
           <div className="relative flex flex-col gap-4">
             <span className="inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/70">

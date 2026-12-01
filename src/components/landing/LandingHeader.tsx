@@ -145,7 +145,7 @@ export const LandingHeader: React.FC = () => {
       <header
         className={`sticky top-0 z-40 transition-[background-color,border-color,box-shadow] duration-300 ease-[var(--ease-smooth)] ${
           scrolled
-            ? 'material border-b border-border/80 shadow-[0_12px_32px_-28px_rgba(7,26,54,0.55)]'
+            ? 'material border-b border-border/80 shadow-[0_12px_32px_-28px_rgba(79,70,229,0.35)]'
             : 'border-b border-transparent bg-transparent'
         }`}
       >
@@ -255,7 +255,7 @@ export const LandingHeader: React.FC = () => {
           role="dialog"
           aria-modal="true"
           aria-label="Site navigation"
-          className={`material absolute inset-x-0 top-0 flex max-h-[100dvh] origin-top flex-col overflow-hidden rounded-b-3xl border-b border-border shadow-[0_32px_64px_-32px_rgba(7,26,54,0.6)] transition-[transform,opacity] duration-[420ms] ease-[var(--ease-smooth)] ${
+          className={`material absolute inset-x-0 top-0 flex max-h-[100dvh] origin-top flex-col overflow-hidden rounded-b-3xl border-b border-border shadow-[0_32px_64px_-32px_rgba(79,70,229,0.4)] transition-[transform,opacity] duration-[420ms] ease-[var(--ease-smooth)] ${
             menuOpen ? 'translate-y-0 opacity-100' : '-translate-y-4 opacity-0'
           }`}
         >

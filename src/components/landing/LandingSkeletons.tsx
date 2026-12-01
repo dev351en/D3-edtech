@@ -21,7 +21,7 @@ export function LandingHeroSkeleton() {
           </div>
 
           <aside className="relative">
-            <div className="rounded-3xl border border-border bg-card/80 p-6 shadow-[0_30px_70px_-44px_rgba(7,26,54,0.5)] backdrop-blur-xl sm:p-7">
+            <div className="rounded-3xl border border-border bg-card/80 p-6 shadow-[0_30px_70px_-44px_rgba(79,70,229,0.35)] backdrop-blur-xl sm:p-7">
               <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6">
                 <div className="relative shrink-0">
                   <Skeleton className="aspect-square w-28 sm:w-32 rounded-2xl" />

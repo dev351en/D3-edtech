@@ -265,24 +265,6 @@ function createInitialSeed(): PortalDatabase {
       approved: true,
       createdAt: '2026-11-10T00:00:00.000Z',
     },
-    {
-      // The only student record that may be published on the public landing
-      // page. It carries no personal details on purpose — the public preview
-      // must never expose a real student's name, class or fees.
-      id: 'stu-demo',
-      email: 'demo.student',
-      passwordHash: defaultStudentHash,
-      fullName: 'Demo Student',
-      role: 'student',
-      classId: 'cls-10',
-      rollNumber: 'DEMO-10-001',
-      phone: '',
-      guardianName: '',
-      guardianPhone: '',
-      monthlyFee: 0,
-      approved: true,
-      createdAt: daysAgo(1),
-    },
   ];
 
   const pdfQuad = writeSeededPdf(
@@ -1228,15 +1210,8 @@ export function getStore(): PortalDatabase {
         upgraded = true;
       }
 
-      // Non-destructively hydrate the public demo account (no personal data)
-      if (!memoryStore.users.some((u) => u.id === 'stu-demo')) {
-        const freshSeed = createInitialSeed();
-        const demo = freshSeed.users.find((u) => u.id === 'stu-demo');
-        if (demo) {
-          memoryStore.users.push(demo);
-          upgraded = true;
-        }
-      }
+      // The public demo account is intentionally NOT re-hydrated: re-adding
+      // it on every boot resurrected the deleted demo student.
 
       // Environment settings win over the persisted store, so changing
       // INSTITUTE_UPI_ID on the host takes effect without a data migration.
