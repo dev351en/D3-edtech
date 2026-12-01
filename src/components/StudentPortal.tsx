@@ -24,6 +24,7 @@ import {
   Tabs,
   Tag,
   Typography,
+  Upload,
 } from 'antd';
 import type { MenuProps } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
@@ -357,6 +358,26 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
       setProfileFeedback({
         type: 'err',
         text: err instanceof Error ? err.message : 'Unable to save profile.',
+      });
+    } finally {
+      setProfileSaving(false);
+    }
+  };
+
+  const handleRemoveAvatar = async () => {
+    setProfileSaving(true);
+    try {
+      const res = await apiRequest('/api/student/profile', {
+        method: 'PATCH',
+        token,
+        body: { removeAvatar: true },
+      });
+      setProfileFeedback({ type: 'ok', text: 'Photo removed.' });
+      await fetchBootstrap();
+    } catch (err) {
+      setProfileFeedback({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'Failed to remove photo.',
       });
     } finally {
       setProfileSaving(false);
@@ -1637,7 +1658,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                     <Col xs={24} lg={10}>
                       <Card className="h-full border-[#e6ebf2]">
                         <div className="mb-5 flex items-center gap-3.5">
-                          <Avatar size={52} className="!bg-[#1677ff] !text-lg font-semibold">
+                          <Avatar size={52} src={profile.avatarPath} alt={profile.fullName} className="!bg-[#1677ff] !text-lg font-semibold">
                             {initials}
                           </Avatar>
                           <div className="min-w-0">
@@ -1650,46 +1671,84 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                           </div>
                         </div>
 
-                        <Descriptions
-                          column={1}
-                          size="small"
-                          bordered
-                          items={[
-                            {
-                              key: 'roll',
-                              label: 'Learner ID / Roll',
-                              children: <Text code>{profile.rollNumber}</Text>,
-                            },
-                            {
-                              key: 'class',
-                              label: 'Assigned Batch',
-                              children: profile.className || 'Assigned Batch',
-                            },
-                            {
-                              key: 'fee',
-                              label: 'Monthly Plan',
-                              children: (
-                                <span className="font-mono font-semibold">
-                                  {formatInr(profile.monthlyFee)}/mo
-                                </span>
-                              ),
-                            },
-                            {
-                              key: 'joined',
-                              label: 'Enrolled On',
-                              children: formatShortDate(profile.createdAt),
-                            },
-                            {
-                              key: 'status',
-                              label: 'Account Status',
-                              children: (
-                                <Tag color={profile.approved ? 'success' : 'error'}>
-                                  {profile.approved ? 'Active' : 'Paused'}
-                                </Tag>
-                              ),
-                            },
-                          ]}
-                        />
+                        {/* Avatar Upload */}
+                        <div className="mt-4 pt-4 border-t border-border">
+                          <Form.Item label="Profile Photo" name="avatar">
+                            {profile.avatarPath ? (
+                              <div className="flex items-center gap-3">
+                                <Avatar size={48} src={profile.avatarPath} alt={profile.fullName} />
+                                <div className="flex flex-col gap-1">
+                                  <Text strong className="text-sm">Current Photo</Text>
+                                  <Text type="secondary" className="text-xs">
+                                    Click to change or remove
+                                  </Text>
+                                </div>
+                              </div>
+                            ) : (
+                              <div className="flex items-center gap-2">
+                                <Text type="secondary" className="text-sm">No photo uploaded</Text>
+                              </div>
+                            )}
+                            <Form.Item>
+                              <Upload.Dragger
+                                name="avatar"
+                                multiple={false}
+                                accept="image/jpeg,image/png,image/webp"
+                                maxCount={1}
+                                onChange={async (info) => {
+                                  if (info.file.status === 'done' && info.file.originFileObj) {
+                                    const file = info.file.originFileObj;
+                                    const formData = new FormData();
+                                    formData.append('avatar', file);
+                                    try {
+                                      const res = await apiRequest('/api/student/profile', {
+                                        method: 'PATCH',
+                                        token,
+                                        formData,
+                                      });
+                                      setProfileFeedback({ type: 'ok', text: 'Photo updated successfully.' });
+                                      await fetchBootstrap();
+                                    } catch (err) {
+                                      setProfileFeedback({
+                                        type: 'err',
+                                        text: err instanceof Error ? err.message : 'Failed to upload photo.',
+                                      });
+                                    }
+                                  }
+                                }}
+                              >
+                                <p className="ant-upload-text">Click or drag photo here to upload</p>
+                                <p className="ant-upload-hint">JPG, PNG, WebP up to 5MB</p>
+                              </Upload.Dragger>
+                            </Form.Item>
+                            {profile.avatarPath && (
+                              <Form.Item>
+                                <Button
+                                  danger
+                                  size="small"
+                                  onClick={async () => {
+                                    try {
+                                      const res = await apiRequest('/api/student/profile', {
+                                        method: 'PATCH',
+                                        token,
+                                        body: { removeAvatar: true },
+                                      });
+                                      setProfileFeedback({ type: 'ok', text: 'Photo removed.' });
+                                      await fetchBootstrap();
+                                    } catch (err) {
+                                      setProfileFeedback({
+                                        type: 'err',
+                                        text: err instanceof Error ? err.message : 'Failed to remove photo.',
+                                      });
+                                    }
+                                  }}
+                                >
+                                  Remove Photo
+                                </Button>
+                              </Form.Item>
+                            )}
+                          </Form.Item>
+                        </div>
                       </Card>
                     </Col>
 

@@ -230,6 +230,38 @@ const uploadPdf = multer({
   },
 });
 
+// Configure avatar upload (images only, max 5MB)
+const avatarStorage = multer.diskStorage({
+  destination: (_req, _file, cb) => {
+    if (!fs.existsSync(UPLOADS_DIR)) fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+    cb(null, UPLOADS_DIR);
+  },
+  filename: (_req, file, cb) => {
+    const cleanBase = path
+      .basename(file.originalname, path.extname(file.originalname))
+      .replace(/[^a-zA-Z0-9_-]/g, '_')
+      .slice(0, 48);
+    const ext = path.extname(file.originalname).toLowerCase();
+    cb(null, `${Date.now()}-${cleanBase || 'avatar'}${ext}`);
+  },
+});
+
+const uploadAvatar = multer({
+  storage: avatarStorage,
+  limits: { fileSize: 5 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    const ext = path.extname(file.originalname).toLowerCase();
+    const mime = file.mimetype;
+    const allowedExt = ['.jpg', '.jpeg', '.png', '.webp'];
+    const allowedMime = ['image/jpeg', 'image/png', 'image/webp'];
+    if (!allowedExt.includes(ext) || !allowedMime.includes(mime)) {
+      cb(new Error('Only image files (JPG, PNG, WebP) are allowed.'));
+      return;
+    }
+    cb(null, true);
+  },
+});
+
 // ─── PUBLIC ENQUIRY RATE LIMITING ──────────────────────────────────────────
 const ENQUIRY_RATE_LIMIT = 5;
 const ENQUIRY_RATE_WINDOW_MS = 10 * 60 * 1000;
@@ -836,8 +868,8 @@ async function startServer() {
     res.json({ ok: true });
   });
 
-  // Update student profile contact details or password
-  app.patch('/api/student/profile', requireStudent, (req: AuthRequest, res) => {
+  // Update student profile contact details, password, or avatar
+  app.patch('/api/student/profile', requireStudent, uploadAvatar.single('avatar'), (req: AuthRequest, res) => {
     const store = getStore();
     const student = store.users.find((u) => u.id === req.session!.userId);
     if (!student) {
@@ -855,7 +887,16 @@ async function startServer() {
       student.guardianPhone = req.body.guardianPhone.trim().slice(0, 24);
     }
 
-    if (req.body?.newPassword) {
+    if (req.body?.removeAvatar) {
+      // Remove avatar
+      if (student.avatarPath && !student.avatarPath.startsWith('/assets/')) {
+        const oldPath = path.resolve(UPLOADS_DIR, path.basename(student.avatarPath));
+        if (fs.existsSync(oldPath)) {
+          fs.unlinkSync(oldPath);
+        }
+      }
+      student.avatarPath = undefined;
+    } else if (req.body?.newPassword) {
       const current = String(req.body.currentPassword || '');
       const next = String(req.body.newPassword || '');
       if (!verifyPassword(current, student.passwordHash)) {
@@ -867,6 +908,16 @@ async function startServer() {
         return;
       }
       student.passwordHash = hashPassword(next);
+    } else if (req.file) {
+      // Handle avatar upload
+      // Remove old avatar if it exists and is not a default
+      if (student.avatarPath && !student.avatarPath.startsWith('/assets/')) {
+        const oldPath = path.resolve(UPLOADS_DIR, path.basename(student.avatarPath));
+        if (fs.existsSync(oldPath)) {
+          fs.unlinkSync(oldPath);
+        }
+      }
+      student.avatarPath = `/uploads/${req.file.filename}`;
     }
 
     saveStore();
@@ -1525,7 +1576,7 @@ async function startServer() {
     });
   });
 
-  app.patch('/api/admin/students/:id', requireAdmin, (req, res) => {
+  app.patch('/api/admin/students/:id', requireAdmin, uploadAvatar.single('avatar'), (req, res) => {
     const store = getStore();
     const stu = store.users.find((u) => u.id === req.params.id && u.role === 'student');
     if (!stu) {
@@ -1547,8 +1598,25 @@ async function startServer() {
         stu.feeOverride = fee;
       }
     }
-    if (typeof req.body?.newPassword === 'string' && req.body.newPassword.length >= 6) {
-      stu.passwordHash = hashPassword(req.body.newPassword);
+    if (req.body?.removeAvatar) {
+      // Remove avatar
+      if (stu.avatarPath && !stu.avatarPath.startsWith('/assets/')) {
+        const oldPath = path.resolve(UPLOADS_DIR, path.basename(stu.avatarPath));
+        if (fs.existsSync(oldPath)) {
+          fs.unlinkSync(oldPath);
+        }
+      }
+      stu.avatarPath = undefined;
+    } else if (req.file) {
+      // Handle avatar upload
+      // Remove old avatar if it exists and is not a default
+      if (stu.avatarPath && !stu.avatarPath.startsWith('/assets/')) {
+        const oldPath = path.resolve(UPLOADS_DIR, path.basename(stu.avatarPath));
+        if (fs.existsSync(oldPath)) {
+          fs.unlinkSync(oldPath);
+        }
+      }
+      stu.avatarPath = `/uploads/${req.file.filename}`;
     }
 
     saveStore();

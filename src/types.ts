@@ -28,6 +28,7 @@ export interface UserProfile {
   feeOverride?: number | null;
   approved: boolean;
   createdAt: string;
+  avatarPath?: string;
 }
 
 export interface MaterialItem {

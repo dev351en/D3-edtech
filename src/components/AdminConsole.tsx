@@ -32,6 +32,7 @@ import {
   Check,
   ClipboardCheck,
   CreditCard,
+  Edit,
   Eye,
   Inbox,
   LayoutDashboard,
@@ -280,6 +281,18 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
   const [invEditDue, setInvEditDue] = useState('');
   const [invEditStatus, setInvEditStatus] = useState<InvoiceStatus>('due');
   const [invEditSaving, setInvEditSaving] = useState(false);
+
+  // Student Editor
+  const [studentEditor, setStudentEditor] = useState<{
+    student: UserProfile | null;
+    mode: 'edit' | 'avatar' | 'password';
+  } | null>(null);
+  const [studentEditorSaving, setStudentEditorSaving] = useState(false);
+  const [studentEditorFeedback, setStudentEditorFeedback] = useState<{
+    type: 'ok' | 'err';
+    text: string;
+  } | null>(null);
+  const [studentAvatarUploading, setStudentAvatarUploading] = useState(false);
 
   // Default Monthly Fee (simple, no per-class/subject complexity)
   const [defaultMonthlyFee, setDefaultMonthlyFee] = useState(4000);
@@ -856,6 +869,99 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
     }
   };
 
+  // Student Editor Handlers
+  const handleOpenStudentEditor = useCallback((student: UserProfile, mode: 'edit' | 'avatar' | 'password' = 'edit') => {
+    setStudentEditor({ student, mode });
+  }, []);
+
+  const handleCloseStudentEditor = useCallback(() => {
+    setStudentEditor(null);
+    setStudentEditorFeedback(null);
+  }, []);
+
+  const handleStudentAvatarUpload = useCallback(async (info: any) => {
+    if (info.file.status !== 'done') return;
+    const { student } = studentEditor || {};
+    if (!student) return;
+    setStudentAvatarUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append('avatar', info.file.originFileObj);
+      const res = await apiRequest('/api/admin/students', {
+        method: 'PATCH',
+        token,
+        body: { id: student.id, avatar: info.file.originFileObj },
+      });
+      setStudentEditorFeedback({ type: 'ok', text: 'Avatar updated.' });
+      await fetchBootstrap();
+      setStudentEditor((prev) => prev ? { ...prev, mode: 'edit' } : null);
+    } catch (err) {
+      notify('err', err instanceof Error ? err.message : 'Failed to upload avatar.');
+    } finally {
+      setStudentAvatarUploading(false);
+    }
+  }, [studentEditor, token, notify, fetchBootstrap]);
+
+  const handleStudentAvatarRemove = useCallback(async () => {
+    const { student } = studentEditor || {};
+    if (!student) return;
+    setStudentEditorSaving(true);
+    try {
+      await apiRequest('/api/admin/students', {
+        method: 'PATCH',
+        token,
+        body: { id: student.id, removeAvatar: true },
+      });
+      setStudentEditorFeedback({ type: 'ok', text: 'Avatar removed.' });
+      await fetchBootstrap();
+      setStudentEditor((prev) => prev ? { ...prev, mode: 'edit' } : null);
+    } catch (err) {
+      notify('err', err instanceof Error ? err.message : 'Failed to remove avatar.');
+    } finally {
+      setStudentEditorSaving(false);
+    }
+  }, [studentEditor, token, notify, fetchBootstrap]);
+
+  const handleStudentPasswordChange = useCallback(async (currentPassword: string, newPassword: string) => {
+    const { student } = studentEditor || {};
+    if (!student) return;
+    setStudentEditorSaving(true);
+    try {
+      await apiRequest('/api/admin/students', {
+        method: 'PATCH',
+        token,
+        body: { id: student.id, newPassword, currentPassword },
+      });
+      setStudentEditorFeedback({ type: 'ok', text: 'Password updated.' });
+      await fetchBootstrap();
+      setStudentEditor((prev) => prev ? { ...prev, mode: 'edit' } : null);
+    } catch (err) {
+      notify('err', err instanceof Error ? err.message : 'Failed to change password.');
+    } finally {
+      setStudentEditorSaving(false);
+    }
+  }, [studentEditor, token, notify, fetchBootstrap]);
+
+  const handleStudentProfileUpdate = useCallback(async (updates: Partial<UserProfile>) => {
+    const { student } = studentEditor || {};
+    if (!student) return;
+    setStudentEditorSaving(true);
+    try {
+      await apiRequest('/api/admin/students', {
+        method: 'PATCH',
+        token,
+        body: { id: student.id, ...updates },
+      });
+      setStudentEditorFeedback({ type: 'ok', text: 'Profile updated.' });
+      await fetchBootstrap();
+      setStudentEditor((prev) => prev ? { ...prev, mode: 'edit' } : null);
+    } catch (err) {
+      notify('err', err instanceof Error ? err.message : 'Failed to update profile.');
+    } finally {
+      setStudentEditorSaving(false);
+    }
+  }, [studentEditor, token, notify, fetchBootstrap]);
+
   const sidebarItems: Array<{
     id: AdminSection;
     label: string;
@@ -1427,6 +1533,14 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                                 </TableCell>
                                 <TableCell className="px-5 text-right">
                                   <div className="flex items-center justify-end gap-1">
+                                    <Button
+                                      type="button"
+                                      variant="ghost"
+                                      size="xs"
+                                      onClick={() => handleOpenStudentEditor(stu, 'edit')}
+                                    >
+                                      <Edit aria-hidden="true" className="h-3.5 w-3.5" />
+                                    </Button>
                                     <Button
                                       type="button"
                                       variant="ghost"
