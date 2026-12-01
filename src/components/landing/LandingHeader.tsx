@@ -152,7 +152,7 @@ export const LandingHeader: React.FC = () => {
         <div className="mx-auto flex h-16 w-full max-w-[1200px] items-center gap-3 px-5 sm:px-8 lg:h-[68px] lg:px-12">
           <a
             href="#overview"
-            className="pressable flex shrink-0 items-center gap-2.5 rounded-lg"
+            className="pressable flex min-w-0 items-center gap-2.5 rounded-lg"
             aria-label={`${BRAND.name} — back to the top`}
           >
             <img

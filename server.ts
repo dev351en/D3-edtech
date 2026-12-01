@@ -790,6 +790,13 @@ async function startServer() {
 
     res.json({
       profile: toPublicProfile(student, store),
+      paymentAccount: {
+        upiId: store.settings.instituteUpiId,
+        qr: await QRCode.toDataURL('upi://pay?' + new URLSearchParams({
+          pa: store.settings.instituteUpiId, pn: store.settings.instituteUpiName,
+          tn: `Tuition ${student.rollNumber}`, cu: 'INR',
+        }).toString().replace(/\+/g, '%20')),
+      },
       subjects,
       materials,
       announcements,

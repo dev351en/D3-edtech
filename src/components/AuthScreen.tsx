@@ -7,7 +7,6 @@ import { LandingClasses } from './landing/LandingClasses';
 import { LandingEducator } from './landing/LandingEducator';
 import { LandingResults } from './landing/LandingResults';
 import { LandingAdmissions, LandingFaq } from './landing/LandingAdmissions';
-import { LandingPortalAccess } from './landing/LandingPortalAccess';
 import { LandingFooter } from './landing/LandingFooter';
 import {
   LandingHeroSkeleton,
@@ -15,7 +14,6 @@ import {
   LandingEducatorSkeleton,
   LandingResultsSkeleton,
   LandingAdmissionsSkeleton,
-  LandingPortalAccessSkeleton,
   LandingFaqSkeleton,
 } from './landing/LandingSkeletons';
 
@@ -73,7 +71,6 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
           <LandingEducatorSkeleton />
           <LandingResultsSkeleton />
           <LandingAdmissionsSkeleton />
-          <LandingPortalAccessSkeleton />
           <LandingFaqSkeleton />
         </main>
         <LandingFooter />
@@ -112,7 +109,6 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
         <LandingEducator />
         <LandingResults />
         <LandingAdmissions />
-        <LandingPortalAccess />
         <LandingFaq />
       </main>
 

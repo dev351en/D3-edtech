@@ -1,11 +1,11 @@
 import React from 'react';
-import { ArrowRight, Phone } from 'lucide-react';
-import { BRAND, CONTACT, METRICS, HERO } from '../../lib/instituteContent';
+import { ArrowRight, LogIn } from 'lucide-react';
+import { BRAND, METRICS, HERO } from '../../lib/instituteContent';
 
 /** Hero background image */
 const heroMain = '/images/hero-main.png';
 /** Hero secondary image (educator panel) */
-const heroEducator = '/images/hero-secondary.png';
+const heroEducator = '/assets/images/gate-profile.jpg';
 
 /**
  * Hero — decision in 5 seconds.
@@ -15,7 +15,7 @@ const heroEducator = '/images/hero-secondary.png';
 export const LandingHero: React.FC = () => (
   <section id="overview" className="relative overflow-hidden bg-background">
     {/* Hero background image - subtle, behind content */}
-    <div className="absolute inset-0 -z-10 opacity-5" aria-hidden="true">
+    <div className="absolute inset-0" aria-hidden="true">
       <img
         src={heroMain}
         alt=""
@@ -23,6 +23,7 @@ export const LandingHero: React.FC = () => (
         loading="eager"
         fetchPriority="high"
       />
+        <div className="absolute inset-0 bg-gradient-to-r from-background/95 via-background/80 to-background/20" />
     </div>
 
     <div className="relative mx-auto w-full max-w-[1200px] px-5 pb-14 pt-10 sm:px-8 sm:pb-16 sm:pt-14 lg:px-12 lg:pb-20 lg:pt-16">
@@ -51,11 +52,11 @@ export const LandingHero: React.FC = () => (
               <ArrowRight className="size-4" aria-hidden="true" />
             </a>
             <a
-              href={CONTACT.telHref}
+              href="/#signin"
               className="pressable inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-card px-6 py-3.5 text-[15px] font-semibold text-foreground hover:bg-muted"
             >
-              <Phone className="size-4 text-primary" aria-hidden="true" />
-              Call the educator
+              <LogIn className="size-4 text-primary" aria-hidden="true" />
+              Sign in
             </a>
           </div>
 

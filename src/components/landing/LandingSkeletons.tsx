@@ -4,18 +4,19 @@ import { Skeleton } from '../ui/skeleton';
 /** Hero background image */
 const heroMain = '/images/hero-main.png';
 /** Hero secondary image (educator panel) */
-const heroEducator = '/images/hero-secondary.png';
+const heroEducator = '/assets/images/gate-profile.jpg';
 
 /** Class tile images mapped by catalogue grade */
 const CLASS_TILES: Record<number, string> = {
   1: '/images/classes/d3v3ndra_class_1_2_512.png',
+  3: '/images/classes/d3v3ndra_class_3_5_512.png',
   6: '/images/classes/d3v3ndra_class_6_8_512.png',
   9: '/images/classes/d3v3ndra_class_9_10_512.png',
   11: '/images/classes/d3v3ndra_class_11_12_512.png',
   13: '/images/classes/d3v3ndra_olympiads_512.png',
 };
 
-const CLASS_GRADES = [1, 6, 9, 11, 13] as const;
+const CLASS_GRADES = [1, 3, 6, 9, 11, 13] as const;
 
 /**
  * Skeleton loader for LandingHero section — uses actual images for SEO pre-render
@@ -24,7 +25,7 @@ export function LandingHeroSkeleton() {
   return (
     <section id="overview" className="relative overflow-hidden bg-background" aria-hidden="true">
       {/* Hero background image - subtle, behind content */}
-      <div className="absolute inset-0 -z-10 opacity-5" aria-hidden="true">
+      <div className="absolute inset-0" aria-hidden="true">
         <img
           src={heroMain}
           alt=""
@@ -32,6 +33,7 @@ export function LandingHeroSkeleton() {
           loading="eager"
           fetchPriority="high"
         />
+        <div className="absolute inset-0 bg-gradient-to-r from-background/95 via-background/80 to-background/20" />
       </div>
 
       <div className="relative mx-auto w-full max-w-[1200px] px-5 pb-14 pt-10 sm:px-8 sm:pb-16 sm:pt-14 lg:px-12 lg:pb-20 lg:pt-16">
@@ -98,7 +100,7 @@ export function LandingClassesSkeleton() {
           <Skeleton className="h-8 w-3/4 mx-auto mb-2" />
           <Skeleton className="h-5 w-5/6 mx-auto" />
         </div>
-        <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {CLASS_GRADES.map((grade) => (
             <article key={grade} className="flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
               <img

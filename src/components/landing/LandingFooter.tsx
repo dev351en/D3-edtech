@@ -1,5 +1,5 @@
 import React from 'react';
-import { MapPin, MessageCircle, Phone, User } from 'lucide-react';
+import { MapPin,  Phone, User } from 'lucide-react';
 import { BRAND, CONTACT } from '../../lib/instituteContent';
 
 const QUICK_LINKS = [
@@ -8,7 +8,7 @@ const QUICK_LINKS = [
   { href: '#results', label: 'Student Results' },
   { href: '#admissions', label: 'Admissions' },
   { href: '#faq', label: 'FAQ' },
-  { href: '#portal-access', label: 'Student Portal' },
+  { href: '/#signin', label: 'Student Portal' },
 ];
 
 export const LandingFooter: React.FC = () => (
@@ -96,7 +96,7 @@ export const LandingFooter: React.FC = () => (
               rel="noreferrer"
               className="pressable inline-flex min-h-10 w-fit items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-3.5 py-2 text-[13px] font-semibold text-white/85 hover:bg-white/10"
             >
-              <MessageCircle className="size-4 text-[var(--brand-whatsapp)]" aria-hidden="true" />
+              <img src="/images/whatsapp.svg" width="16" height="16" alt="" />
               Chat on WhatsApp
             </a>
             <a

@@ -74,6 +74,7 @@ const { Header, Sider, Content } = Layout;
 const { Title, Text, Paragraph } = Typography;
 
 interface StudentBootstrapData {
+  paymentAccount?: { upiId: string; qr: string };
   profile: UserProfile;
   subjects: SubjectItem[];
   materials: MaterialItem[];
@@ -1392,6 +1393,13 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                     </Text>
                   </Card>
 
+                  {data.paymentAccount && (
+                    <Card title="Year-round tuition payment">
+                      <img src={data.paymentAccount.qr} alt="Scan to pay tuition by UPI" width={192} height={192} />
+                      <Text copyable>{data.paymentAccount.upiId}</Text>
+                      <p>Enter the amount in your UPI app. For an issued invoice, use its payment details below.</p>
+                    </Card>
+                  )}
                   {activeInvoice && (
                     <Card className="border-border">
                       <Row gutter={[28, 24]}>

@@ -129,10 +129,18 @@ export interface CourseClass {
 export const COURSE_CATALOGUE: CourseClass[] = [
   {
     grade: 1,
-    name: 'Classes 1–5',
+    name: 'Classes 1–2',
     track: 'Primary foundations',
     formValue: 'Class 2',
     focus: 'Number sense, reading confidence, curiosity about the world.',
+    subjects: ['Maths', 'Science', 'English', 'Social Studies'],
+  },
+  {
+    grade: 3,
+    name: 'Classes 3–5',
+    track: 'Primary foundations',
+    formValue: 'Class 3',
+    focus: 'Reading, arithmetic and the first steps in science.',
     subjects: ['Maths', 'Science', 'English', 'Social Studies'],
   },
   {
@@ -527,6 +535,7 @@ export const SEO = {
 export const ENQUIRY_PREFILL_EVENT = 'd3v:prefill-enquiry';
 
 export interface EnquiryPrefill {
+  academicGoal?: string;
   studentClass?: string;
   tuitionType?: FacilityId;
 }

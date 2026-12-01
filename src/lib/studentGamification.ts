@@ -326,12 +326,12 @@ export function computeLearningProgress(input: {
   const milestoneScore = Math.round((unlockedCount / achievements.length) * 55);
   const accuracyContribution =
     completedTests > 0 ? Math.round((avgPercent / 100) * 45) : hasMaterials ? 15 : 0;
-  const masteryPercent = Math.min(100, Math.max(10, milestoneScore + accuracyContribution));
+  const masteryPercent = completedTests ? Math.min(100, milestoneScore + accuracyContribution) : 0;
 
   const totalSegments = 10;
   const filledSegments = Math.min(
     totalSegments,
-    Math.max(1, Math.round((masteryPercent / 100) * totalSegments))
+    Math.max(0, Math.round((masteryPercent / 100) * totalSegments))
   );
 
   const level = Math.max(1, Math.min(10, 1 + unlockedCount + Math.floor(completedTests / 2)));

@@ -3,7 +3,6 @@ import {
   ArrowRight,
   CheckCircle2,
   ChevronDown,
-  MessageCircle,
   Phone,
   Plus,
   Send,
@@ -112,6 +111,7 @@ export const LandingAdmissions: React.FC = () => {
     const handler = (event: Event) => {
       const detail = (event as CustomEvent<EnquiryPrefill>).detail;
       if (!detail) return;
+      if (detail.academicGoal) setField('academicGoal', detail.academicGoal);
       if (detail.studentClass) setField('studentClass', detail.studentClass);
       if (detail.tuitionType) {
         setField('tuitionType', detail.tuitionType);
@@ -263,7 +263,7 @@ export const LandingAdmissions: React.FC = () => {
                   rel="noreferrer"
                   className="pressable inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-success/30 bg-success/10 px-4 py-2.5 text-[13.5px] font-semibold text-success hover:bg-success/15"
                 >
-                  <MessageCircle className="size-4" aria-hidden="true" />
+                  <img src="/images/whatsapp.svg" width="16" height="16" alt="" />
                   WhatsApp
                 </a>
               </div>
@@ -322,7 +322,7 @@ export const LandingAdmissions: React.FC = () => {
                     rel="noreferrer"
                     className="pressable inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-success/30 bg-success/10 px-4 py-2.5 text-[13.5px] font-semibold text-success hover:bg-success/15"
                   >
-                    <MessageCircle className="size-4" aria-hidden="true" />
+                    <img src="/images/whatsapp.svg" width="16" height="16" alt="" />
                     Send the same details on WhatsApp
                   </a>
                   <Button
