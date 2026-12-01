@@ -4,46 +4,29 @@ const teachers = [
   {
     name: BRAND.founderName,
     photo: '/assets/images/gate-profile.jpg',
-    subject: 'Chemistry',
+    role: 'Founder and teacher',
     qualification: 'M.Sc. Chemistry, IIT Gandhinagar',
-    detail: 'Founder of D3V3NDRA Classes. IIT JAM rank 403.',
+    detail: 'IIT JAM All India Rank 403',
   },
 ];
 
 export function LandingEducator() {
   return (
-    <section id="teachers" className="border-y border-border py-6 sm:py-8">
-      <div
-        id="educator"
-        className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-12"
-      >
-        <h2 className="font-display text-3xl font-bold tracking-tight">
-          Teachers
-        </h2>
-        <div className="mt-3 grid gap-6 md:grid-cols-2">
-          {teachers.map((teacher) => (
-            <article key={teacher.name} className="flex items-center gap-4">
-              <img
-                src={teacher.photo}
-                alt={teacher.name}
-                width="112"
-                height="112"
-                loading="lazy"
-                className="size-16 shrink-0 rounded-xl object-cover"
-              />
-              <div>
-                <p className="text-sm text-muted-foreground">
-                  {teacher.subject}
-                </p>
-                <h3 className="text-xl font-semibold">{teacher.name}</h3>
-                <details className="text-sm text-muted-foreground"><summary className="cursor-pointer">Academic background</summary><p>{teacher.qualification}</p>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {teacher.detail}
-                </p></details>
-              </div>
-            </article>
-          ))}
-        </div>
+    <section id="teachers" aria-labelledby="teachers-title" className="min-w-0 scroll-mt-24 rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-sm sm:p-7">
+      <div id="educator" className="scroll-mt-24">
+        <h2 id="teachers-title" className="text-sm font-semibold text-primary">Teachers</h2>
+        {teachers.map((teacher) => (
+          <article key={teacher.name} className="mt-4 flex flex-wrap items-center gap-5">
+            <img src={teacher.photo} alt={teacher.name} width={144} height={144}
+              className="size-28 shrink-0 rounded-xl object-cover sm:size-36" />
+            <div className="min-w-[14ch] flex-1">
+              <p className="text-sm text-muted-foreground">{teacher.role}</p>
+              <h3 className="mt-1 font-display text-2xl font-bold leading-tight sm:text-3xl">{teacher.name}</h3>
+              <p className="mt-2 text-lg font-semibold leading-snug">{teacher.qualification}</p>
+              <p className="mt-2 text-sm text-muted-foreground">{teacher.detail}</p>
+            </div>
+          </article>
+        ))}
       </div>
     </section>
   );

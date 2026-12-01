@@ -1,5 +1,6 @@
 import React from 'react';
 import { ArrowRight, LogIn } from 'lucide-react';
+import { LandingEducator } from './LandingEducator';
 import { HERO } from '../../lib/instituteContent';
 
 /** Hero background image */
@@ -49,6 +50,7 @@ export const LandingHero: React.FC = () => (
             </a>
           </div>
         </div>
+        <LandingEducator />
       </div>
     </div>
   </section>
