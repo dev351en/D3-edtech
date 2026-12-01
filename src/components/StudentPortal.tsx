@@ -51,6 +51,7 @@ import {
   PushpinOutlined,
   SafetyCertificateOutlined,
   SearchOutlined,
+  StarOutlined,
   UserOutlined,
 } from '@ant-design/icons';
 import { apiRequest, subscribePortalEvents } from '../lib/api';
@@ -69,6 +70,7 @@ import type {
 import { AntiCopyTestRunner, type ActiveExamPayload } from './AntiCopyTestRunner';
 import { DocumentViewerModal } from './DocumentViewerModal';
 import { PWAInstallButton } from './PWAInstallButton';
+import { StudentLeaderboardPanel } from './StudentLeaderboardPanel';
 import { TestAnalyticsDashboard } from './TestAnalyticsDashboard';
 import { ThemeToggle } from './ui/theme-toggle';
 
@@ -88,7 +90,7 @@ interface StudentBootstrapData {
   analytics: StudentTestAnalytics;
 }
 
-type StudentTab = 'homework' | 'home' | 'library' | 'tests' | 'fees' | 'notices' | 'profile';
+type StudentTab = 'homework' | 'home' | 'library' | 'tests' | 'fees' | 'notices' | 'profile' | 'leaderboard';
 type TestsSubTab = 'tests' | 'analytics';
 
 interface StudentPortalProps {
@@ -105,6 +107,7 @@ const TAB_LABELS: Record<StudentTab, string> = {
   fees: 'Tuition & UPI Fees',
   notices: 'Announcements',
   profile: 'Learner Profile',
+  leaderboard: 'My Leaderboard',
 };
 
 export const StudentPortal: React.FC<StudentPortalProps> = ({
@@ -473,6 +476,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
     { key: 'library', icon: <BookOutlined />, label: 'Course Library' },
     { key: 'tests', icon: <SafetyCertificateOutlined />, label: 'Assessments' },
     { key: 'fees', icon: <CreditCardOutlined />, label: 'Tuition & Fees' },
+    { key: 'leaderboard', icon: <StarOutlined />, label: 'My Leaderboard' },
     {
       key: 'notices',
       icon: <NotificationOutlined />,
@@ -492,6 +496,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
     { id: 'library', label: 'Library', icon: <BookOutlined /> },
     { id: 'tests', label: 'Tests', icon: <SafetyCertificateOutlined /> },
     { id: 'fees', label: 'Fees', icon: <CreditCardOutlined /> },
+    { id: 'leaderboard', label: 'Leaderboard', icon: <StarOutlined /> },
     { id: 'notices', label: 'Notices', icon: <BellOutlined /> },
   ];
 
@@ -1867,6 +1872,17 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                     </Col>
                   </Row>
                 </div>
+              )}
+            </>
+          )}
+          {/* ─── STUDENT LEADERBOARD (ANONYMIZED) ────────────────────────── */}
+          {tab === 'leaderboard' && (
+            <>
+              <h2 className="text-lg font-semibold mb-4">My Leaderboard</h2>
+              {data ? (
+                <StudentLeaderboardPanel token={token} tests={data.tests} refresh={fetchBootstrap} />
+              ) : (
+                <p className="text-sm text-muted-foreground">Loading leaderboard data…</p>
               )}
             </>
           )}

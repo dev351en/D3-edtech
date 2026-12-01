@@ -277,8 +277,12 @@ export interface ScoreRecord {
 export interface LeaderboardTestCustom {
   /** Override the class average shown to students for this test. */
   customAverageScore?: number;
+  /** Override the highest marks shown to students for this test. */
+  customHighestMarks?: number;
   /** Per-student percentile override: studentId -> percentile (0-100). */
   customStudentPercentiles?: Record<string, number>;
+  /** Per-student rank override: studentId -> rank (1-based). */
+  customStudentRanks?: Record<string, number>;
 }
 
 /** A single student's leaderboard row, computed from scores + overrides. */
@@ -290,6 +294,20 @@ export interface LeaderboardRow {
   percentage: number;
   rank: number;
   customPercentile?: number;
+  customRank?: number;
+}
+
+/** What a student is allowed to see for their own leaderboard row. */
+export interface StudentLeaderboardView {
+  testId: string;
+  testTitle: string;
+  highestMarks: number;
+  averageMarks: number;
+  myMarks: number;
+  myPercentage: number;
+  myRank: number;
+  myPercentile?: number;
+  totalStudents: number;
 }
 
 export interface TelegramLogEntry {

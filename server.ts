@@ -74,6 +74,7 @@ import type {
   MaterialItem,
   OnlineTestSummary,
   PortalStatus,
+  StudentLeaderboardView,
   TelegramStatus,
   TestAttemptSummary,
   UserProfile,
@@ -2430,7 +2431,7 @@ async function startServer() {
   });
 
   // ─── LEADERBOARD MANIPULATOR ─────────────────────────────────────────────────
-  // Get leaderboard rows for a test, with custom average and per-student percentile overrides.
+  // Get leaderboard rows for a test, with custom average, highest marks, and per-student overrides.
   app.get('/api/admin/leaderboard/:testId', requireAdmin, (req, res) => {
     const store = getStore();
     const testId = req.params.testId;
@@ -2441,7 +2442,9 @@ async function startServer() {
     }
     const custom = store.leaderboardCustom?.[testId];
     const customAverage = custom?.customAverageScore ?? null;
+    const customHighest = custom?.customHighestMarks ?? null;
     const customPct = custom?.customStudentPercentiles ?? {};
+    const customRanks = custom?.customStudentRanks ?? {};
 
     // Collect all attempts for this test, deduplicated by student (keep best).
     const attempts = store.attempts
@@ -2464,6 +2467,7 @@ async function startServer() {
         percentage: attempt.percentage,
         rank: 0, // filled below
         customPercentile: customPct[studentId] ?? undefined,
+        customRank: customRanks[studentId] ?? undefined,
       });
     }
 
@@ -2471,10 +2475,15 @@ async function startServer() {
     rows.sort((a, b) => b.percentage - a.percentage);
     for (let i = 0; i < rows.length; i += 1) rows[i].rank = i + 1;
 
+    // Real highest marks from attempts.
+    const realHighest = rows.length > 0 ? Math.max(...rows.map((r) => r.marksScored)) : 0;
+
     res.json({
       testId,
       testTitle: test.title,
       customAverageScore: customAverage,
+      customHighestMarks: customHighest,
+      realHighestMarks: realHighest,
       rows,
     });
   });
@@ -2500,6 +2509,29 @@ async function startServer() {
     }
     saveStore();
     res.json({ ok: true, customAverageScore: store.leaderboardCustom[testId]?.customAverageScore ?? null });
+  });
+
+  // Set or clear the custom highest marks for a test.
+  app.patch('/api/admin/leaderboard/:testId/highest', requireAdmin, (req, res) => {
+    const store = getStore();
+    const testId = req.params.testId;
+    if (!store.tests.some((t) => t.id === testId)) {
+      res.status(404).json({ error: 'Test not found.' });
+      return;
+    }
+    const { customHighestMarks } = req.body ?? {};
+    if (customHighestMarks != null && (typeof customHighestMarks !== 'number' || customHighestMarks < 0 || customHighestMarks > 100)) {
+      res.status(400).json({ error: 'customHighestMarks must be a number between 0 and 100.' });
+      return;
+    }
+    store.leaderboardCustom ??= {};
+    if (customHighestMarks == null) {
+      delete store.leaderboardCustom[testId]?.customHighestMarks;
+    } else {
+      store.leaderboardCustom[testId] = { ...store.leaderboardCustom[testId], customHighestMarks };
+    }
+    saveStore();
+    res.json({ ok: true, customHighestMarks: store.leaderboardCustom[testId]?.customHighestMarks ?? null });
   });
 
   // Set or clear a custom percentile for a student on a test.
@@ -2531,6 +2563,124 @@ async function startServer() {
     saveStore();
     res.json({ ok: true, percentile: store.leaderboardCustom[testId].customStudentPercentiles[studentId] ?? null });
   });
+
+  // Set or clear a custom rank for a student on a test.
+  app.patch('/api/admin/leaderboard/:testId/student/:studentId/rank', requireAdmin, (req, res) => {
+    const store = getStore();
+    const testId = req.params.testId;
+    const studentId = req.params.studentId;
+    if (!store.tests.some((t) => t.id === testId)) {
+      res.status(404).json({ error: 'Test not found.' });
+      return;
+    }
+    if (!store.users.some((u) => u.id === studentId)) {
+      res.status(404).json({ error: 'Student not found.' });
+      return;
+    }
+    const { rank } = req.body ?? {};
+    if (rank != null && (typeof rank !== 'number' || !Number.isInteger(rank) || rank < 1)) {
+      res.status(400).json({ error: 'rank must be a positive integer.' });
+      return;
+    }
+    store.leaderboardCustom ??= {};
+    if (!store.leaderboardCustom[testId]) store.leaderboardCustom[testId] = {};
+    if (!store.leaderboardCustom[testId].customStudentRanks) store.leaderboardCustom[testId].customStudentRanks = {};
+    if (rank == null) {
+      delete store.leaderboardCustom[testId].customStudentRanks[studentId];
+    } else {
+      store.leaderboardCustom[testId].customStudentRanks[studentId] = rank;
+    }
+    saveStore();
+    res.json({ ok: true, rank: store.leaderboardCustom[testId].customStudentRanks[studentId] ?? null });
+  });
+
+  // Student view: anonymized leaderboard data — only the student's own row plus aggregates.
+  app.get('/api/student/leaderboard/:testId', requireStudent, (req: AuthRequest, res) => {
+    const store = getStore();
+    const testId = req.params.testId;
+    const studentId = req.session!.userId;
+    const test = store.tests.find((t) => t.id === testId);
+    if (!test) {
+      res.status(404).json({ error: 'Test not found.' });
+      return;
+    }
+    const student = store.users.find((u) => u.id === studentId);
+    if (!student) {
+      res.status(404).json({ error: 'Student not found.' });
+      return;
+    }
+    const custom = store.leaderboardCustom?.[testId];
+    const customAverage = custom?.customAverageScore ?? null;
+    const customHighest = custom?.customHighestMarks ?? null;
+    const customPct = custom?.customStudentPercentiles ?? {};
+    const customRanks = custom?.customStudentRanks ?? {};
+
+    const attempts = store.attempts
+      .filter((a) => a.testId === testId)
+      .sort((a, b) => b.percentage - a.percentage);
+
+    const bestByStudent = new Map<string, TestAttemptSummary>();
+    for (const a of attempts) {
+      if (!bestByStudent.has(a.studentId)) bestByStudent.set(a.studentId, a);
+    }
+
+    const rows: Array<{ studentId: string; percentage: number; marksScored: number; marksTotal: number }> = [];
+    for (const [sid, attempt] of bestByStudent) {
+      rows.push({
+        studentId: sid,
+        percentage: attempt.percentage,
+        marksScored: attempt.marksScored,
+        marksTotal: attempt.marksTotal,
+      });
+    }
+
+    rows.sort((a, b) => b.percentage - a.percentage);
+
+    const myRow = rows.find((r) => r.studentId === studentId);
+    if (!myRow) {
+      res.status(404).json({ error: 'You have not attempted this test yet.' });
+      return;
+    }
+
+    // Compute my rank (default by percentage, or custom override).
+    const myCustomRank = customRanks[studentId];
+    const defaultRank = rows.findIndex((r) => r.studentId === studentId) + 1;
+    const myRank = myCustomRank ?? defaultRank;
+
+    // Highest marks: custom override or real max.
+    const realHighest = rows.length > 0 ? Math.max(...rows.map((r) => r.marksScored)) : 0;
+    const highestMarks = customHighest ?? realHighest;
+
+    // Average: custom override or real mean.
+    const realAverage = rows.length > 0 ? rows.reduce((sum, r) => sum + r.percentage, 0) / rows.length : 0;
+    const averageMarks = customAverage != null ? customAverage : Math.round(realAverage * 10) / 10;
+
+    // Percentile: custom override or computed.
+    const myCustomPct = customPct[studentId];
+    let myPercentile: number | undefined;
+    if (myCustomPct != null) {
+      myPercentile = myCustomPct;
+    } else if (rows.length > 1) {
+      const belowOrEqual = rows.filter((r) => r.percentage <= myRow.percentage).length;
+      myPercentile = Math.round((belowOrEqual / rows.length) * 1000) / 10;
+    }
+
+    const view: StudentLeaderboardView = {
+      testId,
+      testTitle: test.title,
+      highestMarks,
+      averageMarks,
+      myMarks: myRow.marksScored,
+      myPercentage: myRow.percentage,
+      myRank,
+      myPercentile,
+      totalStudents: rows.length,
+    };
+
+    res.json(view);
+  });
+
+  // ─── ADMIN TELEGRAM CONTROL ────────────────────────────────────────────────
 
   // ─── ADMIN TELEGRAM CONTROL ────────────────────────────────────────────────
   app.get('/api/admin/telegram', requireAdmin, async (req: AuthRequest, res) => {
