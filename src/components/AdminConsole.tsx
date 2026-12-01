@@ -320,6 +320,9 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
   ]);
   const [testSaving, setTestSaving] = useState(false);
   const testImportInputRef = useRef<HTMLInputElement>(null);
+  const [testStartNow, setTestStartNow] = useState(true);
+  const [testOpensAt, setTestOpensAt] = useState('');
+  const [testClosesAt, setTestClosesAt] = useState('');
 
   // Test Monitoring
   const [testMonitoringEnabled, setTestMonitoringEnabled] = useState(false);
@@ -783,19 +786,28 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
     e.preventDefault();
     setTestSaving(true);
     try {
+      const nowIST = new Date().toISOString().slice(0, 16);
+      const body: Record<string, unknown> = {
+        title: testTitle,
+        description: testDesc,
+        classId: testClass,
+        subjectId: testSubject || testClassSubjects[0]?.id || '',
+        durationMinutes: Number(testDuration),
+        passingPercent: Number(testPassPercent),
+        maxViolations: Number(testMaxViolations),
+        questions: testQuestions,
+      };
+      if (!testStartNow) {
+        if (!testOpensAt || !testClosesAt) {
+          throw new Error('Choose both opening and closing times when not publishing immediately.');
+        }
+        body.opensAt = `${testOpensAt}:00+05:30`;
+        body.closesAt = `${testClosesAt}:00+05:30`;
+      }
       await apiRequest('/api/admin/tests', {
         method: 'POST',
         token,
-        body: {
-          title: testTitle,
-          description: testDesc,
-          classId: testClass,
-          subjectId: testSubject || testClassSubjects[0]?.id || '',
-          durationMinutes: Number(testDuration),
-          passingPercent: Number(testPassPercent),
-          maxViolations: Number(testMaxViolations),
-          questions: testQuestions,
-        },
+        body,
       });
       setTestTitle('');
       setTestDesc('');
@@ -1725,6 +1737,38 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                             />
                           </Field>
                         </div>
+
+                        <Field>
+                          <Label className="flex items-center gap-2 cursor-pointer">
+                            <Switch checked={testStartNow} onCheckedChange={setTestStartNow} />
+                            <span className="text-sm font-medium text-foreground">
+                              Publish test immediately (students can start right away)
+                            </span>
+                          </Label>
+                        </Field>
+
+                        {!testStartNow && (
+                          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                            <Field>
+                              <FieldLabel htmlFor="tst-opens-at">Test opens at (IST)</FieldLabel>
+                              <Input
+                                id="tst-opens-at"
+                                type="datetime-local"
+                                value={testOpensAt}
+                                onChange={(e) => setTestOpensAt(e.target.value)}
+                              />
+                            </Field>
+                            <Field>
+                              <FieldLabel htmlFor="tst-closes-at">Test closes at (IST)</FieldLabel>
+                              <Input
+                                id="tst-closes-at"
+                                type="datetime-local"
+                                value={testClosesAt}
+                                onChange={(e) => setTestClosesAt(e.target.value)}
+                              />
+                            </Field>
+                          </div>
+                        )}
 
                         <Field>
                           <FieldLabel htmlFor="tst-desc">Instructions</FieldLabel>

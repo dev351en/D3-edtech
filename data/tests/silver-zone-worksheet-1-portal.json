@@ -1,0 +1,490 @@
+{
+  "title": "Silver Zone Worksheet One",
+  "description": "D3V3NDRA CLASSES — Class 7 Combined Mathematics (All 15 Chapters)",
+  "durationMinutes": 60,
+  "passingPercent": 50,
+  "maxViolations": 3,
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "How many triangles are there in the given figure?\n\n[DIAGRAM: <div class=\"diagram\"><svg width=\"130\" height=\"95\" viewBox=\"0 0 130 95\">\n      <polygon points=\"65,10 15,80 115,80\" fill=\"none\" stroke=\"#032356\" stroke-width=\"1.8\"/>\n      <line x1=\"40\" y1=\"45\" x2=\"90\" y2=\"45\" stroke=\"#008EF5\" stroke-width=\"1.6\"/>\n      <line x1=\"65\" y1=\"10\" x2=\"65\" y2=\"80\" stroke=\"#032356\" stroke-width=\"1.6\"/>\n      <text x=\"65\" y=\"8\" font-size=\"9\" text-anchor=\"middle\" font-weight=\"bold\">A</text>\n      <text x=\"8\" y=\"88\" font-size=\"9\" font-weight=\"bold\">B</text>\n      <text x=\"118\" y=\"88\" font-size=\"9\" font-weight=\"bold\">C</text>\n      <text x=\"30\" y=\"47\" font-size=\"9\" font-weight=\"bold\">D</text>\n      <text x=\"94\" y=\"47\" font-size=\"9\" font-weight=\"bold\">E</text>\n      <text x=\"65\" y=\"92\" font-size=\"9\" text-anchor=\"middle\" font-weight=\"bold\">M</text>\n    </svg></div>]",
+      "options": [
+        "10",
+        "12",
+        "14",
+        "16"
+      ],
+      "correctIndex": 1,
+      "marks": 2
+    },
+    {
+      "id": "q2",
+      "prompt": "Find the missing number in the sequence: $3,\\; 8,\\; 18,\\; 38,\\; 78,\\; ?$",
+      "options": [
+        "148",
+        "156",
+        "158",
+        "162"
+      ],
+      "correctIndex": 2,
+      "marks": 2
+    },
+    {
+      "id": "q3",
+      "prompt": "In a certain code, $\\text{ANGLE}$ is coded as $\\text{BOHMF}$. Using the same rule, how is $\\text{PRISM}$ coded?",
+      "options": [
+        "QSJTN",
+        "QRJTN",
+        "QSJUM",
+        "PTJTN"
+      ],
+      "correctIndex": 0,
+      "marks": 2
+    },
+    {
+      "id": "q4",
+      "prompt": "Aarav walks $12\\text{ m}$ North, turns right and walks $9\\text{ m}$, then turns right and walks $12\\text{ m}$. Finally, he turns left and walks $6\\text{ m}$. How far and in which direction is he from his starting point?",
+      "options": [
+        "$15\\text{ m}$ West",
+        "$15\\text{ m}$ East",
+        "$21\\text{ m}$ East",
+        "$12\\text{ m}$ North"
+      ],
+      "correctIndex": 1,
+      "marks": 2
+    },
+    {
+      "id": "q5",
+      "prompt": "If $+$ means $\\times$, $-$ means $\\div$, $\\times$ means $-$, and $\\div$ means $+$, then find the value of $18 \\div 6 - 3 \\times 4 + 2$.",
+      "options": [
+        "12",
+        "14",
+        "10",
+        "8"
+      ],
+      "correctIndex": 0,
+      "marks": 2
+    },
+    {
+      "id": "q6",
+      "prompt": "Which of the following is the correct mirror image of the given geometric figure across the vertical mirror line $MN$?\n\n[DIAGRAM: <div class=\"diagram\"><svg width=\"110\" height=\"75\" viewBox=\"0 0 110 75\">\n      <polygon points=\"10,60 55,60 55,15\" fill=\"none\" stroke=\"#032356\" stroke-width=\"1.8\"/>\n      <circle cx=\"42\" cy=\"48\" r=\"3.5\" fill=\"#008EF5\"/>\n      <line x1=\"75\" y1=\"5\" x2=\"75\" y2=\"70\" stroke=\"#64748B\" stroke-width=\"1.5\" stroke-dasharray=\"4,3\"/>\n      <text x=\"75\" y=\"12\" font-size=\"9\" dx=\"5\" font-weight=\"bold\">M</text>\n      <text x=\"75\" y=\"70\" font-size=\"9\" dx=\"5\" font-weight=\"bold\">N</text>\n    </svg></div>]",
+      "options": [
+        "(A) Reflected right-triangle with dot at bottom-left",
+        "(B) Inverted triangle with dot at top-right",
+        "(C) Unchanged triangle",
+        "(D) Rotated $90^\\circ$ clockwise"
+      ],
+      "correctIndex": 0,
+      "marks": 2
+    },
+    {
+      "id": "q7",
+      "prompt": "In the given Venn diagram of 60 students, how many students like \\textbf{only} Mathematics and Science (not Coding)?\n\n[DIAGRAM: <div class=\"diagram\"><svg width=\"135\" height=\"105\" viewBox=\"0 0 135 105\">\n      <circle cx=\"48\" cy=\"42\" r=\"28\" fill=\"none\" stroke=\"#032356\" stroke-width=\"1.5\"/>\n      <circle cx=\"84\" cy=\"42\" r=\"28\" fill=\"none\" stroke=\"#008EF5\" stroke-width=\"1.5\"/>\n      <circle cx=\"66\" cy=\"70\" r=\"28\" fill=\"none\" stroke=\"#D97706\" stroke-width=\"1.5\"/>\n      <text x=\"28\" y=\"12\" font-size=\"8\" font-weight=\"bold\" fill=\"#032356\">Maths</text>\n      <text x=\"88\" y=\"12\" font-size=\"8\" font-weight=\"bold\" fill=\"#008EF5\">Science</text>\n      <text x=\"66\" y=\"103\" font-size=\"8\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#D97706\">Coding</text>\n      <text x=\"35\" y=\"42\" font-size=\"8\" font-weight=\"bold\">15</text>\n      <text x=\"90\" y=\"42\" font-size=\"8\" font-weight=\"bold\">12</text>\n      <text x=\"62\" y=\"82\" font-size=\"8\" font-weight=\"bold\">10</text>\n      <text x=\"62\" y=\"34\" font-size=\"8\" font-weight=\"bold\">7</text>\n      <text x=\"48\" y=\"58\" font-size=\"8\" font-weight=\"bold\">6</text>\n      <text x=\"77\" y=\"58\" font-size=\"8\" font-weight=\"bold\">5</text>\n      <text x=\"63\" y=\"53\" font-size=\"8\" font-weight=\"bold\">5</text>\n    </svg></div>]",
+      "options": [
+        "6",
+        "7",
+        "8",
+        "12"
+      ],
+      "correctIndex": 1,
+      "marks": 2
+    },
+    {
+      "id": "q8",
+      "prompt": "When the given net is folded into a cube, which number will be on the face opposite to the face with number $4$?\n\n[DIAGRAM: <div class=\"diagram\"><svg width=\"90\" height=\"100\" viewBox=\"0 0 90 100\">\n      <g fill=\"#DCEEFF\" stroke=\"#032356\" stroke-width=\"1.4\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\">\n        <rect x=\"33\" y=\"5\" width=\"22\" height=\"22\"/><text x=\"44\" y=\"20\" fill=\"#032356\" stroke=\"none\">1</text>\n        <rect x=\"11\" y=\"27\" width=\"22\" height=\"22\"/><text x=\"22\" y=\"42\" fill=\"#032356\" stroke=\"none\">3</text>\n        <rect x=\"33\" y=\"27\" width=\"22\" height=\"22\"/><text x=\"44\" y=\"42\" fill=\"#032356\" stroke=\"none\">4</text>\n        <rect x=\"55\" y=\"27\" width=\"22\" height=\"22\"/><text x=\"66\" y=\"42\" fill=\"#032356\" stroke=\"none\">6</text>\n        <rect x=\"33\" y=\"49\" width=\"22\" height=\"22\"/><text x=\"44\" y=\"64\" fill=\"#032356\" stroke=\"none\">2</text>\n        <rect x=\"33\" y=\"71\" width=\"22\" height=\"22\"/><text x=\"44\" y=\"86\" fill=\"#032356\" stroke=\"none\">5</text>\n      </g>\n    </svg></div>]",
+      "options": [
+        "1",
+        "2",
+        "5",
+        "6"
+      ],
+      "correctIndex": 2,
+      "marks": 2
+    },
+    {
+      "id": "q9",
+      "prompt": "Find the missing number in the $3 \\times 3$ grid where each row follows the same arithmetic rule.\n\n[DIAGRAM: <div class=\"diagram\"><svg width=\"105\" height=\"80\" viewBox=\"0 0 105 80\">\n      <g fill=\"none\" stroke=\"#032356\" stroke-width=\"1.4\">\n        <rect x=\"10\" y=\"5\" width=\"84\" height=\"69\"/>\n        <line x1=\"38\" y1=\"5\" x2=\"38\" y2=\"74\"/><line x1=\"66\" y1=\"5\" x2=\"66\" y2=\"74\"/>\n        <line x1=\"10\" y1=\"28\" x2=\"94\" y2=\"28\"/><line x1=\"10\" y1=\"51\" x2=\"94\" y2=\"51\"/>\n      </g>\n      <g font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#032356\">\n        <text x=\"24\" y=\"20\">4</text><text x=\"52\" y=\"20\">7</text><text x=\"80\" y=\"20\">22</text>\n        <text x=\"24\" y=\"43\">6</text><text x=\"52\" y=\"43\">5</text><text x=\"80\" y=\"43\">22</text>\n        <text x=\"24\" y=\"66\">9</text><text x=\"52\" y=\"66\">7</text><text x=\"80\" y=\"66\" fill=\"#008EF5\">?</text>\n      </g>\n    </svg></div>]",
+      "options": [
+        "28",
+        "32",
+        "36",
+        "40"
+      ],
+      "correctIndex": 1,
+      "marks": 2
+    },
+    {
+      "id": "q10",
+      "prompt": "Pointing to a photograph, Riya said, ``He is the only son of my grandfather's only daughter.'' How is the person in the photograph related to Riya (assuming Riya is female and has no sisters)?",
+      "options": [
+        "Cousin",
+        "Uncle",
+        "Brother",
+        "Father"
+      ],
+      "correctIndex": 2,
+      "marks": 2
+    },
+    {
+      "id": "q11",
+      "prompt": "What is the difference between the place value and face value of $7$ in the number $5,74,89,210$?",
+      "options": [
+        "$69,99,993$",
+        "$70,00,000$",
+        "$6,99,993$",
+        "$70,00,007$"
+      ],
+      "correctIndex": 0,
+      "marks": 2
+    },
+    {
+      "id": "q12",
+      "prompt": "Evaluate: $48 - [18 - \\{16 - (5 - \\overline{4 - 1})\\}]$.",
+      "options": [
+        "42",
+        "44",
+        "46",
+        "48"
+      ],
+      "correctIndex": 1,
+      "marks": 2
+    },
+    {
+      "id": "q13",
+      "prompt": "In the given figure, $AB \\parallel CD$ and $EF$ is a transversal. If $\\angle AGH = (3x + 15)^\\circ$ and $\\angle GHD = (5x - 25)^\\circ$, find the value of $x$.\n\n[DIAGRAM: <div class=\"diagram\"><svg width=\"145\" height=\"75\" viewBox=\"0 0 145 75\">\n      <line x1=\"15\" y1=\"20\" x2=\"130\" y2=\"20\" stroke=\"#032356\" stroke-width=\"1.6\"/>\n      <line x1=\"15\" y1=\"55\" x2=\"130\" y2=\"55\" stroke=\"#032356\" stroke-width=\"1.6\"/>\n      <line x1=\"40\" y1=\"68\" x2=\"105\" y2=\"7\" stroke=\"#008EF5\" stroke-width=\"1.6\"/>\n      <text x=\"6\" y=\"23\" font-size=\"8\" font-weight=\"bold\">A</text><text x=\"133\" y=\"23\" font-size=\"8\" font-weight=\"bold\">B</text>\n      <text x=\"6\" y=\"58\" font-size=\"8\" font-weight=\"bold\">C</text><text x=\"133\" y=\"58\" font-size=\"8\" font-weight=\"bold\">D</text>\n      <text x=\"32\" y=\"72\" font-size=\"8\" font-weight=\"bold\">E</text><text x=\"108\" y=\"10\" font-size=\"8\" font-weight=\"bold\">F</text>\n      <text x=\"82\" y=\"16\" font-size=\"8\" font-weight=\"bold\">G</text><text x=\"57\" y=\"65\" font-size=\"8\" font-weight=\"bold\">H</text>\n    </svg></div>]",
+      "options": [
+        "$18^\\circ$",
+        "$20^\\circ$",
+        "$22^\\circ$",
+        "$25^\\circ$"
+      ],
+      "correctIndex": 1,
+      "marks": 2
+    },
+    {
+      "id": "q14",
+      "prompt": "In $\\triangle PQR$, $PQ = PR$ and the exterior angle $\\angle PRS = 115^\\circ$. Find the measure of $\\angle P$.\n\n[DIAGRAM: <div class=\"diagram\"><svg width=\"140\" height=\"75\" viewBox=\"0 0 140 75\">\n      <line x1=\"15\" y1=\"60\" x2=\"130\" y2=\"60\" stroke=\"#032356\" stroke-width=\"1.6\"/>\n      <polyline points=\"15,60 55,15 95,60\" fill=\"none\" stroke=\"#032356\" stroke-width=\"1.6\"/>\n      <text x=\"55\" y=\"11\" font-size=\"8\" text-anchor=\"middle\" font-weight=\"bold\">P</text>\n      <text x=\"8\" y=\"68\" font-size=\"8\" font-weight=\"bold\">Q</text>\n      <text x=\"93\" y=\"70\" font-size=\"8\" font-weight=\"bold\">R</text>\n      <text x=\"128\" y=\"68\" font-size=\"8\" font-weight=\"bold\">S</text>\n      <text x=\"102\" y=\"55\" font-size=\"8\" fill=\"#008EF5\" font-weight=\"bold\">115°</text>\n    </svg></div>]",
+      "options": [
+        "$45^\\circ$",
+        "$50^\\circ$",
+        "$55^\\circ$",
+        "$65^\\circ$"
+      ],
+      "correctIndex": 1,
+      "marks": 2
+    },
+    {
+      "id": "q15",
+      "prompt": "Simplify: $\\left(2\\dfrac{1}{3} + 1\\dfrac{3}{4}\\right) \\div \\left(3\\dfrac{1}{2} - 1\\dfrac{1}{6}\\right)$.",
+      "options": [
+        "$1\\dfrac{3}{4}$",
+        "$1\\dfrac{1}{2}$",
+        "$2\\dfrac{1}{4}$",
+        "$\\dfrac{7}{4}$"
+      ],
+      "correctIndex": 0,
+      "marks": 2
+    },
+    {
+      "id": "q16",
+      "prompt": "In the given figure, $AB = DC$ and $\\angle ABC = \\angle DCB = 90^\\circ$. By which congruence criterion is $\\triangle ABC \\cong \\triangle DCB$?\n\n[DIAGRAM: <div class=\"diagram\"><svg width=\"130\" height=\"70\" viewBox=\"0 0 130 70\">\n      <polygon points=\"20,55 110,55 110,15\" fill=\"none\" stroke=\"#032356\" stroke-width=\"1.6\"/>\n      <polygon points=\"20,55 20,15 110,55\" fill=\"none\" stroke=\"#008EF5\" stroke-width=\"1.6\"/>\n      <text x=\"12\" y=\"62\" font-size=\"8\" font-weight=\"bold\">B</text>\n      <text x=\"113\" y=\"62\" font-size=\"8\" font-weight=\"bold\">C</text>\n      <text x=\"12\" y=\"14\" font-size=\"8\" font-weight=\"bold\">A</text>\n      <text x=\"113\" y=\"14\" font-size=\"8\" font-weight=\"bold\">D</text>\n    </svg></div>]",
+      "options": [
+        "SSS",
+        "ASA",
+        "RHS",
+        "SAS"
+      ],
+      "correctIndex": 3,
+      "marks": 2
+    },
+    {
+      "id": "q17",
+      "prompt": "If $a = -3$, $b = 4$, and $c = -2$, find the value of $a \\times (b - c) + b \\times (c - a)$.",
+      "options": [
+        "-14",
+        "-10",
+        "-22",
+        "14"
+      ],
+      "correctIndex": 0,
+      "marks": 2
+    },
+    {
+      "id": "q18",
+      "prompt": "The HCF and LCM of two numbers are $18$ and $378$ respectively. If one of the numbers is $54$, find the other number.",
+      "options": [
+        "108",
+        "126",
+        "144",
+        "162"
+      ],
+      "correctIndex": 1,
+      "marks": 2
+    },
+    {
+      "id": "q19",
+      "prompt": "Find the value of $\\dfrac{0.048 \\times 0.25}{0.006 \\times 0.5}$.",
+      "options": [
+        "0.4",
+        "4",
+        "40",
+        "0.04"
+      ],
+      "correctIndex": 1,
+      "marks": 2
+    },
+    {
+      "id": "q20",
+      "prompt": "What must be subtracted from $5x^2 - 3xy + 7y^2$ to obtain $2x^2 + 4xy - 3y^2$?",
+      "options": [
+        "$3x^2 - 7xy + 10y^2$",
+        "$3x^2 + xy + 4y^2$",
+        "$7x^2 + xy + 4y^2$",
+        "$3x^2 - 7xy - 10y^2$"
+      ],
+      "correctIndex": 0,
+      "marks": 2
+    },
+    {
+      "id": "q21",
+      "prompt": "A water tank holds $4.5\\text{ kL}$ of water. If $1,250\\text{ L}$ is used in the morning and $850\\text{ L}$ in the evening, how many litres of water remain in the tank?",
+      "options": [
+        "$2,200\\text{ L}$",
+        "$2,400\\text{ L}$",
+        "$2,600\\text{ L}$",
+        "$3,250\\text{ L}$"
+      ],
+      "correctIndex": 1,
+      "marks": 2
+    },
+    {
+      "id": "q22",
+      "prompt": "The bar graph shows the number of books read by 4 students in a month. What is the mean number of books read per student?\n\n[DIAGRAM: <div class=\"diagram\"><svg width=\"150\" height=\"85\" viewBox=\"0 0 150 85\">\n      <line x1=\"15\" y1=\"68\" x2=\"142\" y2=\"68\" stroke=\"#032356\" stroke-width=\"1.2\"/>\n      <line x1=\"15\" y1=\"10\" x2=\"15\" y2=\"68\" stroke=\"#032356\" stroke-width=\"1.2\"/>\n      <rect x=\"24\" y=\"38\" width=\"18\" height=\"30\" fill=\"#008EF5\"/><text x=\"33\" y=\"35\" font-size=\"7\" text-anchor=\"middle\">12</text>\n      <rect x=\"52\" y=\"23\" width=\"18\" height=\"45\" fill=\"#032356\"/><text x=\"61\" y=\"20\" font-size=\"7\" text-anchor=\"middle\">18</text>\n      <rect x=\"80\" y=\"33\" width=\"18\" height=\"35\" fill=\"#008EF5\"/><text x=\"89\" y=\"30\" font-size=\"7\" text-anchor=\"middle\">14</text>\n      <rect x=\"108\" y=\"28\" width=\"18\" height=\"40\" fill=\"#032356\"/><text x=\"117\" y=\"25\" font-size=\"7\" text-anchor=\"middle\">16</text>\n      <g font-size=\"7\" text-anchor=\"middle\">\n        <text x=\"33\" y=\"78\">Ananya</text><text x=\"61\" y=\"78\">Rohan</text>\n        <text x=\"89\" y=\"78\">Kabir</text><text x=\"117\" y=\"78\">Sana</text>\n      </g>\n    </svg></div>]",
+      "options": [
+        "14",
+        "15",
+        "16",
+        "18"
+      ],
+      "correctIndex": 1,
+      "marks": 2
+    },
+    {
+      "id": "q23",
+      "prompt": "Meera spends $\\dfrac{1}{3}$ of her pocket money on books, $\\dfrac{1}{4}$ on stationery, and saves the remaining ₹$250$. How much pocket money did she have initially?",
+      "options": [
+        "₹$500$",
+        "₹$600$",
+        "₹$750$",
+        "₹$800$"
+      ],
+      "correctIndex": 1,
+      "marks": 2
+    },
+    {
+      "id": "q24",
+      "prompt": "A car travels $18.5\\text{ km}$ on $1\\text{ litre}$ of petrol. How much distance will it cover using $14.4\\text{ litres}$ of petrol?",
+      "options": [
+        "$256.4\\text{ km}$",
+        "$264.6\\text{ km}$",
+        "$266.4\\text{ km}$",
+        "$276.4\\text{ km}$"
+      ],
+      "correctIndex": 2,
+      "marks": 2
+    },
+    {
+      "id": "q25",
+      "prompt": "The sum of three consecutive odd integers is $93$. Find the largest of the three integers.",
+      "options": [
+        "29",
+        "31",
+        "33",
+        "35"
+      ],
+      "correctIndex": 2,
+      "marks": 2
+    },
+    {
+      "id": "q26",
+      "prompt": "A rectangular courtyard of length $18\\text{ m}$ and breadth $12\\text{ m}$ is to be paved with square tiles of side $60\\text{ cm}$. How many tiles are required?",
+      "options": [
+        "400",
+        "500",
+        "600",
+        "720"
+      ],
+      "correctIndex": 2,
+      "marks": 2
+    },
+    {
+      "id": "q27",
+      "prompt": "A city's population in 2024 was $4,85,60,000$. In 2025, it increased by $12,45,000$. What is the new population in 2025?",
+      "options": [
+        "$4,98,05,000$",
+        "$4,97,05,000$",
+        "$5,08,05,000$",
+        "$4,98,15,000$"
+      ],
+      "correctIndex": 0,
+      "marks": 2
+    },
+    {
+      "id": "q28",
+      "prompt": "Three bells toll at intervals of $12$, $15$, and $18$ minutes respectively. If they toll together at $8:00\\text{ AM}$, at what time will they next toll together?",
+      "options": [
+        "$10:30\\text{ AM}$",
+        "$11:00\\text{ AM}$",
+        "$11:30\\text{ AM}$",
+        "$12:00\\text{ PM}$"
+      ],
+      "correctIndex": 1,
+      "marks": 2
+    },
+    {
+      "id": "q29",
+      "prompt": "A submarine is at $320\\text{ m}$ below sea level. It ascends $145\\text{ m}$ and then descends $85\\text{ m}$. What is its final position relative to sea level?",
+      "options": [
+        "$-260\\text{ m}$",
+        "$-250\\text{ m}$",
+        "$-175\\text{ m}$",
+        "$-405\\text{ m}$"
+      ],
+      "correctIndex": 0,
+      "marks": 2
+    },
+    {
+      "id": "q30",
+      "prompt": "The line graph shows the temperature of a city from $6\\text{ AM}$ to $2\\text{ PM}$. Between which two consecutive hours was the rise in temperature the greatest?\n\n[DIAGRAM: <div class=\"diagram\"><svg width=\"155\" height=\"80\" viewBox=\"0 0 155 80\">\n      <line x1=\"15\" y1=\"65\" x2=\"145\" y2=\"65\" stroke=\"#032356\" stroke-width=\"1.2\"/>\n      <line x1=\"15\" y1=\"10\" x2=\"15\" y2=\"65\" stroke=\"#032356\" stroke-width=\"1.2\"/>\n      <polyline points=\"25,52 52,44 79,22 106,15 133,20\" fill=\"none\" stroke=\"#008EF5\" stroke-width=\"1.8\"/>\n      <g fill=\"#032356\">\n        <circle cx=\"25\" cy=\"52\" r=\"2.5\"/><circle cx=\"52\" cy=\"44\" r=\"2.5\"/>\n        <circle cx=\"79\" cy=\"22\" r=\"2.5\"/><circle cx=\"106\" cy=\"15\" r=\"2.5\"/><circle cx=\"133\" cy=\"20\" r=\"2.5\"/>\n      </g>\n      <g font-size=\"6.5\" text-anchor=\"middle\">\n        <text x=\"25\" y=\"47\">18°</text><text x=\"52\" y=\"39\">21°</text><text x=\"79\" y=\"17\">29°</text>\n        <text x=\"106\" y=\"11\">32°</text><text x=\"133\" y=\"16\">30°</text>\n        <text x=\"25\" y=\"75\">6AM</text><text x=\"52\" y=\"75\">8AM</text><text x=\"79\" y=\"75\">10AM</text>\n        <text x=\"106\" y=\"75\">12PM</text><text x=\"133\" y=\"75\">2PM</text>\n      </g>\n    </svg></div>]",
+      "options": [
+        "$6\\text{ AM} - 8\\text{ AM}$",
+        "$8\\text{ AM} - 10\\text{ AM}$",
+        "$10\\text{ AM} - 12\\text{ PM}$",
+        "$12\\text{ PM} - 2\\text{ PM}$"
+      ],
+      "correctIndex": 1,
+      "marks": 2
+    },
+    {
+      "id": "q31",
+      "prompt": "In the given figure, $PQ \\parallel RS$, $\\angle PQM = 115^\\circ$, and $\\angle RSM = 135^\\circ$. Find the measure of $\\angle QMS$.\n\n[DIAGRAM: <div class=\"diagram\"><svg width=\"130\" height=\"75\" viewBox=\"0 0 130 75\">\n      <line x1=\"15\" y1=\"15\" x2=\"75\" y2=\"15\" stroke=\"#032356\" stroke-width=\"1.6\"/>\n      <line x1=\"15\" y1=\"60\" x2=\"75\" y2=\"60\" stroke=\"#032356\" stroke-width=\"1.6\"/>\n      <polyline points=\"75,15 110,37 75,60\" fill=\"none\" stroke=\"#008EF5\" stroke-width=\"1.6\"/>\n      <text x=\"6\" y=\"18\" font-size=\"8\" font-weight=\"bold\">P</text><text x=\"76\" y=\"12\" font-size=\"8\" font-weight=\"bold\">Q</text>\n      <text x=\"6\" y=\"63\" font-size=\"8\" font-weight=\"bold\">R</text><text x=\"76\" y=\"70\" font-size=\"8\" font-weight=\"bold\">S</text>\n      <text x=\"114\" y=\"40\" font-size=\"8\" font-weight=\"bold\">M</text>\n      <text x=\"55\" y=\"25\" font-size=\"7\" fill=\"#032356\">115°</text>\n      <text x=\"55\" y=\"55\" font-size=\"7\" fill=\"#032356\">135°</text>\n    </svg></div>]",
+      "options": [
+        "$60^\\circ$",
+        "$70^\\circ$",
+        "$80^\\circ$",
+        "$110^\\circ$"
+      ],
+      "correctIndex": 1,
+      "marks": 3
+    },
+    {
+      "id": "q32",
+      "prompt": "A tank is $\\dfrac{3}{5}$ full of water. When $42\\text{ litres}$ of water are drawn out, it becomes $\\dfrac{1}{4}$ full. What is the total capacity of the tank?",
+      "options": [
+        "$100\\text{ L}$",
+        "$110\\text{ L}$",
+        "$120\\text{ L}$",
+        "$140\\text{ L}$"
+      ],
+      "correctIndex": 2,
+      "marks": 3
+    },
+    {
+      "id": "q33",
+      "prompt": "If $P = 3x^2 - 4xy + 2y^2$, $Q = -x^2 + 5xy - 3y^2$, and $R = 2x^2 - xy + y^2$, find the value of $(P + Q - R)$ when $x = 2$ and $y = -1$.",
+      "options": [
+        "-6",
+        "-4",
+        "4",
+        "6"
+      ],
+      "correctIndex": 1,
+      "marks": 3
+    },
+    {
+      "id": "q34",
+      "prompt": "The mean of $8$ observations is $25$. If one observation $18$ is replaced by $34$, and another observation $22$ is removed, what is the new mean of the remaining $7$ observations?",
+      "options": [
+        "26",
+        "27",
+        "28",
+        "29"
+      ],
+      "correctIndex": 2,
+      "marks": 3
+    },
+    {
+      "id": "q35",
+      "prompt": "A rectangular field of $0.45\\text{ km}$ by $240\\text{ m}$ is fenced with $4$ rounds of wire costing ₹$12.50$ per metre. What is the total cost of fencing?",
+      "options": [
+        "₹$65,000$",
+        "₹$69,000$",
+        "₹$72,000$",
+        "₹$75,000$"
+      ],
+      "correctIndex": 1,
+      "marks": 3
+    },
+    {
+      "id": "q36",
+      "prompt": "In the given figure, $ABCD$ is a square and $\\triangle ABE$ is an equilateral triangle drawn inside the square. Find the measure of $\\angle DEC$.\n\n[DIAGRAM: <div class=\"diagram\"><svg width=\"100\" height=\"90\" viewBox=\"0 0 100 90\">\n      <rect x=\"20\" y=\"15\" width=\"60\" height=\"60\" fill=\"none\" stroke=\"#032356\" stroke-width=\"1.6\"/>\n      <polyline points=\"20,15 50,67 80,15\" fill=\"none\" stroke=\"#008EF5\" stroke-width=\"1.6\"/>\n      <polyline points=\"20,75 50,67 80,75\" fill=\"none\" stroke=\"#032356\" stroke-width=\"1.2\" stroke-dasharray=\"3,2\"/>\n      <text x=\"12\" y=\"14\" font-size=\"8\" font-weight=\"bold\">A</text><text x=\"83\" y=\"14\" font-size=\"8\" font-weight=\"bold\">B</text>\n      <text x=\"83\" y=\"80\" font-size=\"8\" font-weight=\"bold\">C</text><text x=\"12\" y=\"80\" font-size=\"8\" font-weight=\"bold\">D</text>\n      <text x=\"50\" y=\"63\" font-size=\"8\" text-anchor=\"middle\" font-weight=\"bold\">E</text>\n    </svg></div>]",
+      "options": [
+        "$120^\\circ$",
+        "$135^\\circ$",
+        "$140^\\circ$",
+        "$150^\\circ$"
+      ],
+      "correctIndex": 3,
+      "marks": 5
+    },
+    {
+      "id": "q37",
+      "prompt": "Find the smallest $4$-digit number which when divided by $12$, $15$, $18$, and $24$ leaves a remainder of $7$ in each case.",
+      "options": [
+        "1080",
+        "1087",
+        "1447",
+        "1157"
+      ],
+      "correctIndex": 1,
+      "marks": 5
+    },
+    {
+      "id": "q38",
+      "prompt": "Evaluate the sum: $\\dfrac{1}{1 \\times 2} + \\dfrac{1}{2 \\times 3} + \\dfrac{1}{3 \\times 4} + \\cdots + \\dfrac{1}{19 \\times 20}$.",
+      "options": [
+        "$\\dfrac{19}{20}$",
+        "$\\dfrac{18}{19}$",
+        "$\\dfrac{20}{21}$",
+        "$\\dfrac{17}{20}$"
+      ],
+      "correctIndex": 0,
+      "marks": 5
+    },
+    {
+      "id": "q39",
+      "prompt": "In a competitive test of $40$ questions, $+3$ marks are awarded for each correct answer and $-1$ mark is deducted for each wrong answer. If Aryan attempted all $40$ questions and scored $88$ marks, how many questions did he answer correctly?",
+      "options": [
+        "30",
+        "31",
+        "32",
+        "33"
+      ],
+      "correctIndex": 2,
+      "marks": 5
+    },
+    {
+      "id": "q40",
+      "prompt": "A pattern of squares is formed using matchsticks: $1$ square uses $4$ sticks, $2$ adjacent squares use $7$ sticks, $3$ adjacent squares use $10$ sticks. How many squares can be formed with $100$ matchsticks?\n\n[DIAGRAM: <div class=\"diagram\"><svg width=\"130\" height=\"52\" viewBox=\"0 0 130 52\">\n      <rect x=\"20\" y=\"8\" width=\"28\" height=\"28\" fill=\"none\" stroke=\"#032356\" stroke-width=\"1.8\"/>\n      <rect x=\"48\" y=\"8\" width=\"28\" height=\"28\" fill=\"none\" stroke=\"#032356\" stroke-width=\"1.8\"/>\n      <rect x=\"76\" y=\"8\" width=\"28\" height=\"28\" fill=\"none\" stroke=\"#032356\" stroke-width=\"1.8\"/>\n      <text x=\"62\" y=\"48\" font-size=\"7.5\" text-anchor=\"middle\" fill=\"#64748B\">3 squares = 10 matchsticks</text>\n    </svg></div>]",
+      "options": [
+        "32",
+        "33",
+        "34",
+        "35"
+      ],
+      "correctIndex": 1,
+      "marks": 5
+    }
+  ],
+  "totalMarks": 100
+}

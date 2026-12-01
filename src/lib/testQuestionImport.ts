@@ -23,18 +23,40 @@ export interface ImportedTestQuestion {
   marks: number;
 }
 
+function objectOptionsToArray(raw: unknown): string[] | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const record = raw as Record<string, string>;
+  const letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+  const values = letters
+    .map((letter) => record[letter])
+    .filter((value) => value != null && String(value).trim().length > 0);
+  return values.length >= 2 ? values : null;
+}
+
 const LETTER_A = 65;
 
 function toOptionTuple(raw: unknown): [string, string, string, string] | null {
-  if (!Array.isArray(raw)) return null;
-  const values = raw.map((value) => String(value ?? '').trim());
-  if (values.filter(Boolean).length < 2) return null;
+  if (Array.isArray(raw)) {
+    const values = raw.map((value) => String(value ?? '').trim());
+    if (values.filter(Boolean).length < 2) return null;
 
-  const four: [string, string, string, string] = ['', '', '', ''];
-  for (let i = 0; i < Math.min(4, values.length); i += 1) {
-    four[i] = values[i];
+    const four: [string, string, string, string] = ['', '', '', ''];
+    for (let i = 0; i < Math.min(4, values.length); i += 1) {
+      four[i] = values[i];
+    }
+    return four;
   }
-  return four;
+
+  const objectValues = objectOptionsToArray(raw);
+  if (objectValues) {
+    const four: [string, string, string, string] = ['', '', '', ''];
+    for (let i = 0; i < Math.min(4, objectValues.length); i += 1) {
+      four[i] = objectValues[i];
+    }
+    return four;
+  }
+
+  return null;
 }
 
 function interpretAnswer(raw: unknown, options: string[]): number | null {
@@ -131,11 +153,20 @@ export function parseQuestionsJson(raw: string): ImportedTestQuestion[] {
     }
 
     const question = entry as Record<string, unknown>;
-    const prompt = String(
-      question.prompt ?? question.question ?? question.text ?? question.title ?? ''
-    ).trim();
-    if (!prompt) {
-      problems.push(`${label} is missing "prompt" (or "question").`);
+    const rawPrompt =
+      question.question_latex ??
+      question.prompt ??
+      question.question ??
+      question.text ??
+      question.title ??
+      '';
+    let prompt = String(rawPrompt).trim();
+    // If an inline SVG diagram is present, embed a note so the admin can see it needs review.
+    if (question.svg) {
+      prompt += '\n[Diagram: an SVG figure is embedded in the source file. Recreate it in the question text if needed.]';
+    }
+    if (!prompt.replace(/\[Diagram[^\]]*\]/, '').trim()) {
+      problems.push(`${label} is missing "prompt" (or "question_latex").`);
       return;
     }
 
