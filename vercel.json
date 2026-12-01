@@ -5,6 +5,14 @@
   "installCommand": "npm install --include=dev",
   "headers": [
     {
+      "source": "/",
+      "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+    },
+    {
+      "source": "/:file(index\\.html|release\\.json|sw\\.js|registerSW\\.js|portal-push\\.js|sw-install-handler\\.js)",
+      "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+    },
+    {
       "source": "/(.*)",
       "headers": [
         {

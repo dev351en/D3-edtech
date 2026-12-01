@@ -6,8 +6,16 @@ import {defineConfig} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
 
 export default defineConfig(() => {
+  const release = crypto.randomUUID();
   return {
+    define: { __PORTAL_RELEASE__: JSON.stringify(release) },
     plugins: [
+      {
+        name: 'portal-release',
+        generateBundle() {
+          this.emitFile({type:'asset',fileName:'release.json',source:JSON.stringify({release})});
+        },
+      },
       react(),
       tailwindcss(),
       VitePWA({
@@ -85,11 +93,27 @@ export default defineConfig(() => {
           prefer_related_applications: false,
         },
         workbox: {
+          navigateFallback: null,
+          globIgnores: ['**/index.html', '**/release.json', '**/registerSW.js'],
           maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
           importScripts: ['/sw-install-handler.js','/portal-push.js'],
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
-          navigateFallbackDenylist: [/^\/api\//],
           runtimeCaching: [
+            {
+              urlPattern: ({request,url}) => request.mode === 'navigate' && url.origin === self.location.origin && !url.pathname.startsWith('/api/'),
+              handler: 'NetworkFirst',
+              options: {
+                cacheName: 'portal-pages',
+                plugins: [{
+                  handlerDidError: async () => {
+                    const fallback = await caches.match('/', {cacheName:'portal-pages'});
+                    return fallback || Response.error();
+                  },
+                }],
+                cacheableResponse: {statuses: [200]},
+                expiration: {maxEntries: 12},
+              },
+            },
             {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
               handler: 'CacheFirst',

@@ -7,6 +7,12 @@
  */
 
 const INSTALL_STATE_CACHE = 'd3v3ndra-pwa-install-state-v1';
+self.addEventListener('install', (event) => {
+  event.waitUntil((async () => {
+    const response = await fetch('/', {cache: 'reload'});
+    if (response.ok) await (await caches.open('portal-pages')).put('/', response);
+  })().catch(() => {}));
+});
 const INSTALL_STATE_KEY = '/__pwa_install_state__';
 const DISMISS_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 

@@ -2892,6 +2892,12 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(process.cwd(), 'dist');
+    app.use((req,res,next)=>{
+      if (req.accepts('html') || ['/release.json','/sw.js','/registerSW.js'].includes(req.path)) {
+        res.set('Cache-Control','no-cache');
+      }
+      next();
+    });
     app.use(express.static(distDir));
     app.get('*', (_req, res) => {
       res.sendFile(path.resolve(distDir, 'index.html'));
