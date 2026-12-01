@@ -1,5 +1,6 @@
 import {DrivePublisher} from './DrivePublisher';
 import { HomeworkPanel } from './HomeworkPanel';
+import { LeaderboardPanel } from './LeaderboardPanel';
 import type { Homework } from '../types';
 import React, { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -25,6 +26,7 @@ import {
   MenuOutlined,
   MobileOutlined,
   SafetyCertificateOutlined,
+  StarOutlined,
   TeamOutlined,
 } from '@ant-design/icons';
 import { motion } from 'motion/react';
@@ -47,6 +49,7 @@ import {
   Search,
   Send,
   Smartphone,
+  Trophy,
   Trash2,
   Upload,
   Users,
@@ -171,6 +174,7 @@ type AdminSection =
   | 'enquiries'
   | 'materials'
   | 'tests'
+  | 'leaderboard'
   | 'fees'
   | 'notifications'
   | 'telegram';
@@ -930,6 +934,7 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
     },
     { id: 'materials', label: 'Materials · Google Drive', icon: BookOpen, count: data?.materials.length },
     { id: 'tests', label: 'Online Tests', icon: ClipboardCheck, count: data?.tests.length },
+    { id: 'leaderboard', label: 'Leaderboard', icon: Trophy },
     {
       id: 'fees',
       label: 'Fees & UPI QR',
@@ -996,6 +1001,11 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
           ) : null}
         </span>
       ),
+    },
+    {
+      key: 'leaderboard',
+      icon: <StarOutlined />,
+      label: 'Leaderboard',
     },
     {
       key: 'fees',
@@ -1982,7 +1992,18 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                   </Frame>
                 </>
               )}
-
+            
+              {/* ─── LEADERBOARD MANIPULATOR ─────────────────────────────────── */}
+              {section === 'leaderboard' && (
+                <LeaderboardPanel
+                  token={token}
+                  classes={data.classes}
+                  students={data.students}
+                  tests={data.tests}
+                  refresh={fetchBootstrap}
+                />
+              )}
+            
               {/* ─── FEES & UPI UTR VERIFICATION ──────────────────────────── */}
               {section === 'fees' && (
                 <>

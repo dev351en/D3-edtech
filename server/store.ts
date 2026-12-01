@@ -7,6 +7,7 @@ import type {
   ClassGroup,
   DocumentViewLog,
   FeeInvoice,
+  LeaderboardTestCustom,
   MaterialItem,
   ScoreRecord,
   SubjectItem,
@@ -112,6 +113,8 @@ export interface PortalDatabase {
   telegramSessions: Record<string, StoredTelegramSession>;
   telegramLogs: TelegramLogEntry[];
   enquiries: EnquiryRecord[];
+  /** Leaderboard manipulation overrides per test. */
+  leaderboardCustom?: Record<string, LeaderboardTestCustom>;
 }
 
 export const DATA_DIR = path.resolve(process.cwd(), 'data');

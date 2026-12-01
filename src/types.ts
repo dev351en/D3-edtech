@@ -273,6 +273,25 @@ export interface ScoreRecord {
   gradedAt: string;
 }
 
+/** Leaderboard manipulation data, stored per test. */
+export interface LeaderboardTestCustom {
+  /** Override the class average shown to students for this test. */
+  customAverageScore?: number;
+  /** Per-student percentile override: studentId -> percentile (0-100). */
+  customStudentPercentiles?: Record<string, number>;
+}
+
+/** A single student's leaderboard row, computed from scores + overrides. */
+export interface LeaderboardRow {
+  studentId: string;
+  studentName: string;
+  marksScored: number;
+  marksTotal: number;
+  percentage: number;
+  rank: number;
+  customPercentile?: number;
+}
+
 export interface TelegramLogEntry {
   id: string;
   chatId: string;

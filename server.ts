@@ -70,10 +70,12 @@ import type {
   AdminOverviewStats,
   ExamSubmissionReason,
   FeeInvoice,
+  LeaderboardRow,
   MaterialItem,
   OnlineTestSummary,
   PortalStatus,
   TelegramStatus,
+  TestAttemptSummary,
   UserProfile,
 } from './src/types.ts';
 
@@ -2425,6 +2427,109 @@ async function startServer() {
     broadcastEvent('test_published',{id:testObj.id},c=>c.classId===classId);
     saveStore();
     res.status(201).json({ test: testObj });
+  });
+
+  // ─── LEADERBOARD MANIPULATOR ─────────────────────────────────────────────────
+  // Get leaderboard rows for a test, with custom average and per-student percentile overrides.
+  app.get('/api/admin/leaderboard/:testId', requireAdmin, (req, res) => {
+    const store = getStore();
+    const testId = req.params.testId;
+    const test = store.tests.find((t) => t.id === testId);
+    if (!test) {
+      res.status(404).json({ error: 'Test not found.' });
+      return;
+    }
+    const custom = store.leaderboardCustom?.[testId];
+    const customAverage = custom?.customAverageScore ?? null;
+    const customPct = custom?.customStudentPercentiles ?? {};
+
+    // Collect all attempts for this test, deduplicated by student (keep best).
+    const attempts = store.attempts
+      .filter((a) => a.testId === testId)
+      .sort((a, b) => b.percentage - a.percentage);
+
+    const bestByStudent = new Map<string, TestAttemptSummary>();
+    for (const a of attempts) {
+      if (!bestByStudent.has(a.studentId)) bestByStudent.set(a.studentId, a);
+    }
+
+    const rows: LeaderboardRow[] = [];
+    for (const [studentId, attempt] of bestByStudent) {
+      const student = store.users.find((u) => u.id === studentId);
+      rows.push({
+        studentId,
+        studentName: student?.fullName || attempt.studentName || 'Unknown',
+        marksScored: attempt.marksScored,
+        marksTotal: attempt.marksTotal,
+        percentage: attempt.percentage,
+        rank: 0, // filled below
+        customPercentile: customPct[studentId] ?? undefined,
+      });
+    }
+
+    // Rank by percentage descending.
+    rows.sort((a, b) => b.percentage - a.percentage);
+    for (let i = 0; i < rows.length; i += 1) rows[i].rank = i + 1;
+
+    res.json({
+      testId,
+      testTitle: test.title,
+      customAverageScore: customAverage,
+      rows,
+    });
+  });
+
+  // Set or clear the custom average score for a test.
+  app.patch('/api/admin/leaderboard/:testId/average', requireAdmin, (req, res) => {
+    const store = getStore();
+    const testId = req.params.testId;
+    if (!store.tests.some((t) => t.id === testId)) {
+      res.status(404).json({ error: 'Test not found.' });
+      return;
+    }
+    const { customAverageScore } = req.body ?? {};
+    if (customAverageScore != null && (typeof customAverageScore !== 'number' || customAverageScore < 0 || customAverageScore > 100)) {
+      res.status(400).json({ error: 'customAverageScore must be a number between 0 and 100.' });
+      return;
+    }
+    store.leaderboardCustom ??= {};
+    if (customAverageScore == null) {
+      delete store.leaderboardCustom[testId]?.customAverageScore;
+    } else {
+      store.leaderboardCustom[testId] = { ...store.leaderboardCustom[testId], customAverageScore };
+    }
+    saveStore();
+    res.json({ ok: true, customAverageScore: store.leaderboardCustom[testId]?.customAverageScore ?? null });
+  });
+
+  // Set or clear a custom percentile for a student on a test.
+  app.patch('/api/admin/leaderboard/:testId/student/:studentId/percentile', requireAdmin, (req, res) => {
+    const store = getStore();
+    const testId = req.params.testId;
+    const studentId = req.params.studentId;
+    if (!store.tests.some((t) => t.id === testId)) {
+      res.status(404).json({ error: 'Test not found.' });
+      return;
+    }
+    if (!store.users.some((u) => u.id === studentId)) {
+      res.status(404).json({ error: 'Student not found.' });
+      return;
+    }
+    const { percentile } = req.body ?? {};
+    if (percentile != null && (typeof percentile !== 'number' || percentile < 0 || percentile > 100)) {
+      res.status(400).json({ error: 'percentile must be a number between 0 and 100.' });
+      return;
+    }
+    store.leaderboardCustom ??= {};
+    if (!store.leaderboardCustom[testId]) store.leaderboardCustom[testId] = {};
+    if (!store.leaderboardCustom[testId].customStudentPercentiles) store.leaderboardCustom[testId].customStudentPercentiles = {};
+    if (percentile == null) {
+      delete store.leaderboardCustom[testId].customStudentPercentiles[studentId];
+    } else {
+      store.leaderboardCustom[testId].customStudentPercentiles[studentId] = percentile;
+    }
+    saveStore();
+    res.json({ ok: true, percentile: store.leaderboardCustom[testId].customStudentPercentiles[studentId] ?? null });
   });
 
   // ─── ADMIN TELEGRAM CONTROL ────────────────────────────────────────────────
