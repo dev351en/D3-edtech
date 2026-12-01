@@ -96,6 +96,10 @@ export function availableAsset(id: unknown, mime?: string) {
   const asset = getStore().drive?.assets[id];
   if (asset?.ready && (!mime || asset.mime === mime)) return asset;
 }
+export async function trashDriveFile(id:string) {
+  const response=await fetch(`${api}/${encodeURIComponent(id)}`,{method:'PATCH',headers:{...await headers(),'Content-Type':'application/json'},body:JSON.stringify({trashed:true})});
+  if (!response.ok && response.status!==404) throw Error('Google Drive could not move this file to Trash. The library entry was kept.');
+}
 export async function streamDrive(id: string, req: Request, res: Response) {
   try {
     const response = await fetch(`${api}/${encodeURIComponent(id)}?alt=media`, {

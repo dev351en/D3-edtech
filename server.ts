@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import {registerDrive,streamDrive,mediaTicket,availableAsset} from './server/drive.ts';
+import {trashDriveFile,registerDrive,streamDrive,mediaTicket,availableAsset} from './server/drive.ts';
 import {registerNotices,addNotice,runCalendar} from './server/notices.ts';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import cors from 'cors';
@@ -1969,14 +1969,20 @@ async function startServer() {
     res.json({ material: hydrateMaterial(mat, store) });
   });
 
-  app.delete('/api/admin/materials/:id', requireAdmin, (req, res) => {
+  app.delete('/api/admin/materials/:id', requireAdmin, async (req, res) => {
     const store = getStore();
     const idx = store.materials.findIndex((m) => m.id === req.params.id);
     if (idx === -1) {
       res.status(404).json({ error: 'Material not found.' });
       return;
     }
-    store.materials.splice(idx, 1);
+    const material=store.materials[idx];
+    const driveId=material.driveId;
+    if (driveId && !store.materials.some(m=>m.id!==material.id && m.driveId===driveId) && !store.tests.some(t=>t.sourceAsset===driveId || t.questions.some(q=>q.imageAsset===driveId))) {
+      try {await trashDriveFile(driveId);} catch(error){res.status(502).json({error:(error as Error).message});return;}
+      if(store.drive) delete store.drive.assets[driveId];
+    }
+    store.materials=store.materials.filter(m=>m.id!==material.id);
     if (store.telegramVideoFileIds) delete store.telegramVideoFileIds[req.params.id];
     if (store.telegramPdfFileIds) delete store.telegramPdfFileIds[req.params.id];
     saveStore();

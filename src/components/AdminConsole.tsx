@@ -1418,7 +1418,6 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                             <TableHead className="px-5 text-right">Monthly Fee (Default)</TableHead>
                             <TableHead className="px-5 text-right">Fee Override</TableHead>
                             <TableHead className="px-5">Access</TableHead>
-                            <TableHead className="px-5 text-right">Actions</TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -1541,6 +1540,35 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                                 <p className="text-xs text-muted-foreground">
                                   {mat.subjectName} · {mat.category==='past'?'Past test':mat.fileType === 'pdf' ? 'PDF' : mat.fileType==='audio'?'Podcast':'Video'}
                                 </p>
+                                <div className="inline-flex items-center gap-1">
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="xs"
+                                    onClick={() => setPreviewMaterial(mat)}
+                                    aria-label={`Preview ${mat.title}`}
+                                  >
+                                    <Eye aria-hidden="true" /> Open
+                                  </Button>
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="xs"
+                                    onClick={async () => {
+                                      if (!window.confirm(`Delete ${mat.title} from the library?${mat.driveId ? ' Its Drive file will be moved to Trash unless another material or test still needs it.' : ''}`)) return;
+                                      try {await apiRequest(`/api/admin/materials/${mat.id}`, {
+                                        method: 'DELETE',
+                                        token,
+                                      });
+                                      notify('ok', `Removed ${mat.title}.`);
+                                      await fetchBootstrap();} catch(error){notify('err',error instanceof Error?error.message:'Deletion failed.');}
+                                    }}
+                                    aria-label={`Delete ${mat.title}`}
+                                    className="text-destructive-foreground hover:text-destructive-foreground"
+                                  >
+                                    <Trash2 aria-hidden="true" /> Delete
+                                  </Button>
+                                </div>
                               </TableCell>
                               <TableCell className="px-5 text-xs text-foreground">
                                 {mat.studentName ? `Only ${mat.studentName}` : mat.className}
@@ -1578,36 +1606,7 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                                   </span>
                                 </Button>
                               </TableCell>
-                              <TableCell className="px-5 text-right">
-                                <div className="inline-flex items-center gap-1">
-                                  <Button
-                                    type="button"
-                                    variant="ghost"
-                                    size="icon-xs"
-                                    onClick={() => setPreviewMaterial(mat)}
-                                    aria-label={`Preview ${mat.title}`}
-                                  >
-                                    <Eye aria-hidden="true" />
-                                  </Button>
-                                  <Button
-                                    type="button"
-                                    variant="ghost"
-                                    size="icon-xs"
-                                    onClick={async () => {
-                                      await apiRequest(`/api/admin/materials/${mat.id}`, {
-                                        method: 'DELETE',
-                                        token,
-                                      });
-                                      notify('ok', `Removed ${mat.title}.`);
-                                      fetchBootstrap();
-                                    }}
-                                    aria-label={`Delete ${mat.title}`}
-                                    className="text-destructive-foreground hover:text-destructive-foreground"
-                                  >
-                                    <Trash2 aria-hidden="true" />
-                                  </Button>
-                                </div>
-                              </TableCell>
+
                             </TableRow>
                           ))}
                         </TableBody>

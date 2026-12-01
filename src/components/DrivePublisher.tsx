@@ -19,7 +19,7 @@ async function readPaper(file: File) {
   try {
     if (doc.numPages < 3)
       throw new Error(
-        'Include at least one question page and two final answer-key pages.'
+        'Include at least one question page and two final answer-key pages.',
       );
     let key = '';
     for (let i = 1; i <= doc.numPages; i++) {
@@ -41,8 +41,8 @@ async function readPaper(file: File) {
           canvas.toBlob(
             (b) => (b ? resolve(b) : reject(Error('Could not render page.'))),
             'image/jpeg',
-            0.86
-          )
+            0.86,
+          ),
         );
         pages.push({ blob, url: URL.createObjectURL(blob) });
         canvas.width = canvas.height = 0;
@@ -101,6 +101,7 @@ export function DrivePublisher({
     [subjectId, setSubject] = useState('');
   const [busy, setBusy] = useState(false),
     [file, setFile] = useState<File | null>(null);
+  const [kind, setKind] = useState('application/pdf');
   const [pages, setPages] = useState<Page[]>([]),
     [key, setKey] = useState(''),
     [preview, setPreview] = useState(0);
@@ -108,7 +109,7 @@ export function DrivePublisher({
   async function uploadOnce(
     blob: Blob,
     name: string,
-    onProgress?: (n: number) => void
+    onProgress?: (n: number) => void,
   ) {
     const previous = uploaded.current.get(blob);
     if (previous) return previous;
@@ -123,11 +124,11 @@ export function DrivePublisher({
   }, [token]);
   useEffect(
     () => () => pages.forEach((p) => URL.revokeObjectURL(p.url)),
-    [pages]
+    [pages],
   );
   const choices = ncertChapters(
     classes.find((c) => c.id === classId)?.grade || 0,
-    subjects.find((s) => s.id === subjectId)?.name || ''
+    subjects.find((s) => s.id === subjectId)?.name || '',
   );
   async function choose(f?: File) {
     setFile(f || null);
@@ -167,10 +168,10 @@ export function DrivePublisher({
           Date.parse(closesAt!) <= Math.max(Date.parse(opensAt!), Date.now()))
       )
         throw Error(
-          'Choose a closing time after the opening time and in the future.'
+          'Choose a closing time after the opening time and in the future.',
         );
       const id = await uploadOnce(file, file.name, (n) =>
-        setMessage(`Uploading ${n}%`)
+        setMessage(`Uploading ${n}%`),
       );
       if (paper) {
         const questions = [];
@@ -179,7 +180,7 @@ export function DrivePublisher({
           questions.push({
             imageAsset: await uploadOnce(
               page.blob,
-              `${file.name} Q${i + 1}.jpg`
+              `${file.name} Q${i + 1}.jpg`,
             ),
             prompt: `Question ${i + 1}`,
             options: ['A', 'B', 'C', 'D'],
@@ -225,9 +226,12 @@ export function DrivePublisher({
       <h2 className="font-semibold">
         {paper ? 'Schedule a PDF test' : 'Google Drive library'}
       </h2>
-      {!paper && <p className="text-sm text-muted-foreground">
-        Upload PDFs, videos, and podcasts to your private Google Drive. The 1 TB limit is for the whole class library, not each file.
-      </p>}
+      {!paper && (
+        <p className="text-sm text-muted-foreground">
+          Upload PDFs, videos, and podcasts to your private Google Drive. The 1
+          TB limit is for the whole class library, not each file.
+        </p>
+      )}
       <button
         disabled={busy}
         className="text-primary underline"
@@ -235,7 +239,7 @@ export function DrivePublisher({
           try {
             const { url } = await apiRequest<{ url: string }>(
               '/api/admin/drive/connect',
-              { token, method: 'POST' }
+              { token, method: 'POST' },
             );
             location.assign(url);
           } catch (e) {
@@ -334,16 +338,35 @@ export function DrivePublisher({
                 </label>
               </>
             )}
+            {!paper && (
+              <label>
+                Upload type
+                <select
+                  value={kind}
+                  onChange={(e) => {
+                    setKind(e.target.value);
+                    setFile(null);
+                  }}
+                >
+                  <option value="application/pdf">PDF notes</option>
+                  <option value="video/*">Video lesson</option>
+                  <option value="audio/*">Podcast / audio</option>
+                </select>
+              </label>
+            )}
             <label>
               {paper
                 ? 'Combined question paper and key'
-                : 'PDF, video or podcast'}
+                : kind === 'audio/*'
+                  ? 'Choose podcast or audio file'
+                  : kind === 'video/*'
+                    ? 'Choose video file'
+                    : 'Choose PDF file'}
               <input
                 required
+                key={kind}
                 type="file"
-                accept={
-                  paper ? 'application/pdf' : 'application/pdf,video/*,audio/*'
-                }
+                accept={paper ? 'application/pdf' : kind}
                 onChange={(e) => void choose(e.target.files?.[0])}
               />
             </label>
