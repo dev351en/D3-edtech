@@ -99,6 +99,7 @@ import {
   EmptyTitle,
 } from './ui/empty';
 import { Field, FieldLabel } from './ui/field';
+import { Label } from './ui/label';
 import {
   Frame,
   FrameDescription,
@@ -310,6 +311,10 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
   const [testSaving, setTestSaving] = useState(false);
   const testImportInputRef = useRef<HTMLInputElement>(null);
 
+  // Test Monitoring
+  const [testMonitoringEnabled, setTestMonitoringEnabled] = useState(false);
+  const [testMonitoringSaving, setTestMonitoringSaving] = useState(false);
+
   // Telegram bot / webhook control
   const [tgStatus, setTgStatus] = useState<TelegramStatus | null>(null);
   const [tgStatusLoading, setTgStatusLoading] = useState(false);
@@ -322,6 +327,23 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
       type: type === 'ok' ? 'success' : 'error',
     });
   }, []);
+
+  const handleTestMonitoringToggle = useCallback(async (enabled: boolean) => {
+    setTestMonitoringSaving(true);
+    try {
+      await apiRequest('/api/admin/test-monitoring', {
+        method: 'PATCH',
+        token,
+        body: { enabled },
+      });
+      setTestMonitoringEnabled(enabled);
+      notify('ok', enabled ? 'Live test monitoring enabled' : 'Live test monitoring disabled');
+    } catch (err) {
+      notify('err', err instanceof Error ? err.message : 'Failed to update test monitoring');
+    } finally {
+      setTestMonitoringSaving(false);
+    }
+  }, [token, notify]);
 
   const fetchBootstrap = useCallback(async () => {
     try {
@@ -1680,12 +1702,30 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
               {section === 'tests' && (
                 <>
                   <Frame>
-                    <FrameHeader className="py-3.5">
-                      <FrameTitle>Create Anti-Copy Proctored Assessment</FrameTitle>
-                      <FrameDescription>
-                        Answers are stored exclusively on the server and graded automatically upon
-                        submission or strike limit.
-                      </FrameDescription>
+                    <FrameHeader className="flex-col justify-between gap-3 py-3.5 sm:flex-row sm:items-center">
+                      <div>
+                        <FrameTitle>Create Anti-Copy Proctored Assessment</FrameTitle>
+                        <FrameDescription>
+                          Answers are stored exclusively on the server and graded automatically upon
+                          submission or strike limit.
+                        </FrameDescription>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <Label className="flex items-center gap-2 cursor-pointer">
+                          <Switch
+                            checked={testMonitoringEnabled}
+                            onCheckedChange={handleTestMonitoringToggle}
+                            disabled={testMonitoringSaving}
+                            aria-label="Enable real-time test monitoring"
+                          />
+                          <span className="text-sm font-medium text-foreground">
+                            Live Test Monitoring
+                          </span>
+                        </Label>
+                        {testMonitoringSaving && (
+                          <span className="text-xs text-muted-foreground">Saving...</span>
+                        )}
+                      </div>
                     </FrameHeader>
                     <FramePanel className="p-6">
                       <form onSubmit={handleCreateTest} className="flex flex-col gap-5">
