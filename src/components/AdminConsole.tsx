@@ -914,7 +914,7 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
       icon: Inbox,
       count: data?.enquiries.filter((e) => e.status === 'new').length || undefined,
     },
-    { id: 'materials', label: 'Notes & Videos', icon: BookOpen, count: data?.materials.length },
+    { id: 'materials', label: 'Materials · Google Drive', icon: BookOpen, count: data?.materials.length },
     { id: 'tests', label: 'Online Tests', icon: ClipboardCheck, count: data?.tests.length },
     {
       id: 'fees',
@@ -964,7 +964,7 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
       icon: <BookOutlined />,
       label: (
         <span className="flex items-center justify-between gap-2">
-          <span>Notes &amp; Videos</span>
+          <span>Materials · Google Drive</span>
           {data?.materials.length ? (
             <span className="font-mono text-xs opacity-70">{data.materials.length}</span>
           ) : null}

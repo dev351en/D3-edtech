@@ -225,6 +225,9 @@ export function DrivePublisher({
       <h2 className="font-semibold">
         {paper ? 'Schedule a PDF test' : 'Google Drive library'}
       </h2>
+      {!paper && <p className="text-sm text-muted-foreground">
+        Upload PDFs, videos, and podcasts to your private Google Drive. The 1 TB limit is for the whole class library, not each file.
+      </p>}
       <button
         disabled={busy}
         className="text-primary underline"
