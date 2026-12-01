@@ -172,7 +172,7 @@ export const COURSE_CATALOGUE: CourseClass[] = [
     name: 'Olympiad Training',
     track: 'Advanced problem solving',
     formValue: 'Olympiad',
-    focus: 'International Mathematics & Science Olympiads (IMO, IPhO, IChO, IBO). Deep-dive into proof-based reasoning and creative problem-solving.',
+    focus: 'Prepare for Science Olympiad Foundation exams with questions matched to your class.',
     subjects: ['Mathematics', 'Physics', 'Chemistry', 'Biology'],
   },
 ];
@@ -482,30 +482,12 @@ export const ACADEMIC_GOAL_OPTIONS = [
 ] as const;
 
 export const FAQS = [
-  {
-    q: 'Who teaches the classes?',
-    a: 'I do — Devendra Dubey, M.Sc. Chemistry from IIT Gandhinagar (CGPA 8.45), IIT JAM AIR 403. All classes are monitored by me; specialist teachers for specialist subjects if required.',
-  },
-  {
-    q: 'Which classes and subjects do you teach?',
-    a: 'Classes 1–12. Maths, Science (Physics, Chemistry, Biology), Social Sciences, English. JEE Main, JEE Advanced, NEET, and Olympiad preparation for Classes 11–12.',
-  },
-  {
-    q: 'How does tuition work — home, individual, or group?',
-    a: 'Three formats: I come to your home, teach one-on-one, or teach a small group (3–5 students). Same teaching method and materials in each. We agree the format during the enquiry.',
-  },
-  {
-    q: 'Are study materials and tests included?',
-    a: 'Yes. Notes, worksheets, formula sheets, practice sets, and chapter tests are prepared by me and included. No extra coaching books to buy.',
-  },
-  {
-    q: 'What are the fees and how do I enrol?',
-    a: 'Fees depend on class, subject, format, and schedule. We discuss them after I check availability for your location and timing. Start with an enquiry — I will call you back.',
-  },
-  {
-    q: 'How can I contact you?',
-    a: `Call or WhatsApp ${CONTACT.phoneDisplay}. The enquiry form on this page also reaches me directly — no call centre in between.`,
-  },
+  { q: 'Who will teach my child?', a: 'I’m Devendra, and I teach the classes myself. If your child needs a specialist for a subject, I’ll discuss that with you and stay involved in their progress.' },
+  { q: 'Can you help with our school syllabus?', a: 'Tell me your child’s class, board and the chapter they’re working on. I teach Classes 1–12, and we can also plan separately for SOF Olympiads, NEET or JEE.' },
+  { q: 'Can we choose between home tuition and a group?', a: 'Yes. I offer home visits, individual lessons and small groups of three to five. Let me know your area and which days work for you so we can check what’s available.' },
+  { q: 'Do we need to buy extra books?', a: 'No extra coaching books are needed. I prepare the notes and practice sheets, and we do a short test after each chapter to see what needs another look.' },
+  { q: 'How much are the classes?', a: 'That depends on the subject, the schedule and whether the lessons are individual or shared. Send those details in the enquiry form and I’ll call you back with the fee.' },
+  { q: 'Can I speak to you before enrolling?', a: `Of course. Call or WhatsApp me on ${CONTACT.phoneDisplay}. If you’d rather I called you, leave your number in the enquiry form.` },
 ] as const;
 
 export const SEO = {

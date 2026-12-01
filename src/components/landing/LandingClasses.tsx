@@ -20,10 +20,16 @@ export const LandingClasses: React.FC = () => (
   <section id="classes" className="bg-muted/40 py-16 sm:py-20 lg:py-24" data-enter="fade-up">
     <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-12">
       <SectionHeading
-        title="School preparation and competitive exams, in the classes I actually run"
-        description="Every programme runs on the same three rails: the concept explained properly, the resources prepared by me, and a test after each chapter."
+        title="Classes and exam preparation"
+        description="Choose your class or exam to ask about subjects and lesson times."
       />
 
+      <div className="mt-6 flex flex-wrap items-center gap-4 border-y border-border py-3 text-sm">
+        <strong>School curricula</strong>
+        <img src="/images/cbse.png" alt="CBSE" className="h-10 w-32 rounded bg-white object-contain p-1" />
+        <img src="/images/ib.svg" alt="International Baccalaureate" className="size-10 rounded bg-white object-contain p-1" />
+        <span>IB · ICSE / ISC · State boards</span>
+      </div>
       <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {COURSE_CATALOGUE.map((course, index) => (
           <article
@@ -32,7 +38,7 @@ export const LandingClasses: React.FC = () => (
             data-enter="fade-up"
             style={{ animationDelay: `${index * 70}ms` }}
           >
-            <div className="relative aspect-[16/10] overflow-hidden">
+            <div className="relative aspect-[2/1] overflow-hidden">
               <img
                 src={CLASS_TILES[course.grade]}
                 alt={`${course.name} — academic illustration`}
@@ -41,20 +47,8 @@ export const LandingClasses: React.FC = () => (
                 width={512}
                 height={320}
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
-              <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between">
-                {course.grade === 13 || course.grade === 11 ? (
-                  <a href={course.grade === 13 ? 'https://www.imo-official.org/' : 'https://jeemain.nta.nic.in/'} className="rounded-md bg-white p-1.5">
-                    <img className="h-8 w-20 object-contain" src={course.grade === 13 ? '/images/imo.svg' : '/images/nta.png'} alt={course.grade === 13 ? 'International Mathematical Olympiad website' : 'National Testing Agency: JEE Main website'} />
-                  </a>
-                ) : <span />}
-                <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/90 bg-black/40 backdrop-blur-sm px-2 py-1 rounded">
-                  {course.track}
-                </span>
-              </div>
             </div>
-
-            <div className="flex flex-1 flex-col gap-3 p-5">
+            <div className="flex flex-1 flex-col gap-3 p-5 sm:p-6">
               <div>
                 <h3 className="m-0 font-heading text-[17px] font-bold leading-tight tracking-[-0.015em] text-foreground">
                   {course.name}
@@ -65,6 +59,12 @@ export const LandingClasses: React.FC = () => (
                 {course.focus}
               </p>
 
+              {course.grade === 13 && (
+                <div className="flex items-center gap-3 border-y border-border py-2 text-xs leading-relaxed">
+                  <a href="https://sofworld.org/"><img src="/images/sof.jpg" alt="Science Olympiad Foundation" className="h-10 w-20 object-contain" /></a>
+                  <span>For CBSE, IB, ICSE / ISC and state-board students. Tell me your board when you enquire.</span>
+                </div>
+              )}
               <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0" role="list">
                 {course.subjects.map((subject) => (
                   <li

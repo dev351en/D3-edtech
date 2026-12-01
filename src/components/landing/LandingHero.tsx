@@ -108,43 +108,12 @@ export const LandingHero: React.FC = () => (
 
             <div aria-hidden="true" className="my-5 h-px bg-border" />
 
-            {/* Compact proof strip — three separate groups, never summed */}
-            <dl className="grid grid-cols-3 gap-4 text-center sm:grid-cols-3" role="list">
-              <div className="p-3 rounded-xl bg-muted/50" role="listitem">
-                <dt className="m-0 font-mono text-[24px] font-bold leading-none tracking-[-0.03em] text-foreground">
-                  {METRICS.taughtFirstTwoYears}+
-                </dt>
-                <dd className="m-0 mt-1 text-[11px] leading-snug text-muted-foreground">
-                  Students taught (2 years)
-                </dd>
-              </div>
-              <div className="p-3 rounded-xl bg-muted/50" role="listitem">
-                <dt className="m-0 font-mono text-[24px] font-bold leading-none tracking-[-0.03em] text-foreground">
-                  {METRICS.enrolled2026}
-                </dt>
-                <dd className="m-0 mt-1 text-[11px] leading-snug text-muted-foreground">
-                  Enrolled 2026 (yr 3)
-                </dd>
-              </div>
-              <div className="p-3 rounded-xl bg-muted/50" role="listitem">
-                <dt className="m-0 font-mono text-[24px] font-bold leading-none tracking-[-0.03em] text-foreground">
-                  {METRICS.neetQualified} / {METRICS.jeeMainQualified} / {METRICS.jeeAdvancedQualified}
-                </dt>
-                <dd className="m-0 mt-1 text-[11px] leading-snug text-muted-foreground">
-                  NEET / JEE Main / JEE Adv.
-                </dd>
-              </div>
-            </dl>
-
-            <p className="m-0 mt-4 text-[11px] leading-relaxed text-muted-foreground text-center">
-              Historical figures, shown for transparency. Not a promise of future results.
-              <br />
-              Three exam groups are separate and not assumed to contain unique students.
+            <p className="m-0 text-sm leading-relaxed text-foreground">
+              {METRICS.taughtFirstTwoYears}+ students taught in my first two years. <strong>{METRICS.enrolled2026} students enrolled in 2026.</strong>
             </p>
-
-            <p className="m-0 mt-5 rounded-xl bg-primary/8 px-3.5 py-3 text-[12.5px] leading-relaxed text-foreground/80 text-center">
-              All classes are monitored by me; specialist teachers for specialist subjects if required.
-            </p>
+            <a href="#results" className="mt-3 block text-sm leading-relaxed text-muted-foreground hover:text-primary">
+              Among my students, {METRICS.neetQualified} qualified NEET, {METRICS.jeeMainQualified} qualified JEE Main and {METRICS.jeeAdvancedQualified} qualified JEE Advanced.
+            </a>
           </div>
         </aside>
       </div>
