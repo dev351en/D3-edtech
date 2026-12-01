@@ -159,6 +159,14 @@ export const COURSE_CATALOGUE: CourseClass[] = [
     focus: 'Boards and competitive preparation taught as one programme, not two.',
     subjects: ['Physics', 'Calculus & Algebra', 'Chemistry', 'Biology'],
   },
+  {
+    grade: 13,
+    name: 'Olympiad Training',
+    track: 'Advanced problem solving',
+    formValue: 'Olympiad',
+    focus: 'International Mathematics & Science Olympiads (IMO, IPhO, IChO, IBO). Deep-dive into proof-based reasoning and creative problem-solving.',
+    subjects: ['Mathematics', 'Physics', 'Chemistry', 'Biology'],
+  },
 ];
 
 export interface EducatorQualification {

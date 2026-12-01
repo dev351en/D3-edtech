@@ -2,6 +2,11 @@ import React from 'react';
 import { ArrowRight, Phone } from 'lucide-react';
 import { BRAND, CONTACT, METRICS, HERO } from '../../lib/instituteContent';
 
+/** Hero background image */
+const heroMain = '/images/hero-main.png';
+/** Hero secondary image (educator panel) */
+const heroEducator = '/images/hero-secondary.png';
+
 /**
  * Hero — decision in 5 seconds.
  * Simple promise, one specific supporting paragraph, one enquiry CTA, one contact fallback.
@@ -9,6 +14,17 @@ import { BRAND, CONTACT, METRICS, HERO } from '../../lib/instituteContent';
  */
 export const LandingHero: React.FC = () => (
   <section id="overview" className="relative overflow-hidden bg-background">
+    {/* Hero background image - subtle, behind content */}
+    <div className="absolute inset-0 -z-10 opacity-5" aria-hidden="true">
+      <img
+        src={heroMain}
+        alt=""
+        className="w-full h-full object-cover"
+        loading="eager"
+        fetchPriority="high"
+      />
+    </div>
+
     <div className="relative mx-auto w-full max-w-[1200px] px-5 pb-14 pt-10 sm:px-8 sm:pb-16 sm:pt-14 lg:px-12 lg:pb-20 lg:pt-16">
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1.22fr)_minmax(0,0.78fr)] lg:items-start lg:gap-14">
         <div className="flex flex-col items-start gap-6" data-enter="fade-up">
@@ -62,11 +78,11 @@ export const LandingHero: React.FC = () => (
         >
           <div className="rounded-3xl border border-border bg-card/80 p-6 shadow-[0_30px_70px_-44px_rgba(79,70,229,0.35)] backdrop-blur-xl sm:p-7">
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6">
-              {/* GATE Profile Photo */}
+              {/* Educator Photo */}
               <div className="relative shrink-0">
                 <div className="aspect-square w-28 sm:w-32 rounded-2xl overflow-hidden border border-border bg-muted/50">
                   <img
-                    src="/assets/images/gate-profile.jpg"
+                    src={heroEducator}
                     alt={`${BRAND.founderName} — M.Sc. Chemistry, IIT Gandhinagar`}
                     className="w-full h-full object-cover"
                     loading="eager"
