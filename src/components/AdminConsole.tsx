@@ -254,8 +254,9 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
   // Notification Broadcast Form
   const [annTitle, setAnnTitle] = useState('');
   const [annBody, setAnnBody] = useState('');
-  const [annTargetType, setAnnTargetType] = useState<'all' | 'class' | 'student'>('all');
+  const [annTargetType, setAnnTargetType] = useState<'all' | 'class' | 'student' | 'students'>('all');
   const [annClass, setAnnClass] = useState('');
+  const [annStudents, setAnnStudents] = useState<string[]>([]);
   const [annStudent, setAnnStudent] = useState('');
   const [annPriority, setAnnPriority] = useState<'normal' | 'urgent'>('normal');
   const [annPinned, setAnnPinned] = useState(false);
@@ -591,6 +592,7 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
           body: annBody,
           classId: annTargetType === 'class' ? annClass : null,
           studentId: annTargetType === 'student' ? annStudent : null,
+          studentIds: annTargetType === 'students' ? annStudents : [],
           priority: annPriority,
           pinned: annPinned,
         },
@@ -1278,7 +1280,7 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
               )}
 
               {/* ─── STUDENTS & LOGIN PROVISIONING ────────────────────────── */}
-              {section === 'homework' && <HomeworkPanel homework={data.homework ?? []} materials={data.materials} admin={{ classes: data.classes, students:data.students, token, refresh: fetchBootstrap }} />}
+              {section === 'homework' && <HomeworkPanel homework={data.homework ?? []} materials={data.materials} admin={{ classes: data.classes, students:data.students, subjects:data.subjects, token, refresh: fetchBootstrap }} />}
               {section === 'students' && (
                 <>
                   <Frame>
@@ -1540,11 +1542,12 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                                 <p className="text-xs text-muted-foreground">
                                   {mat.subjectName} · {mat.category==='past'?'Past test':mat.fileType === 'pdf' ? 'PDF' : mat.fileType==='audio'?'Podcast':'Video'}
                                 </p>
-                                <div className="inline-flex items-center gap-1">
+                                <div className="inline-flex items-center gap-2">
                                   <Button
                                     type="button"
-                                    variant="ghost"
-                                    size="xs"
+                                    variant="outline"
+                                    size="sm"
+                                    className="border-primary/45 bg-primary/10 font-semibold text-primary hover:bg-primary/20 hover:text-primary"
                                     onClick={() => setPreviewMaterial(mat)}
                                     aria-label={`Preview ${mat.title}`}
                                   >
@@ -1552,8 +1555,9 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                                   </Button>
                                   <Button
                                     type="button"
-                                    variant="ghost"
-                                    size="xs"
+                                    variant="outline"
+                                    size="sm"
+                                    className="border-destructive/45 bg-destructive/10 font-semibold text-destructive-foreground hover:bg-destructive/20"
                                     onClick={async () => {
                                       if (!window.confirm(`Delete ${mat.title} from the library?${mat.driveId ? ' Its Drive file will be moved to Trash unless another material or test still needs it.' : ''}`)) return;
                                       try {await apiRequest(`/api/admin/materials/${mat.id}`, {
@@ -1564,7 +1568,6 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                                       await fetchBootstrap();} catch(error){notify('err',error instanceof Error?error.message:'Deletion failed.');}
                                     }}
                                     aria-label={`Delete ${mat.title}`}
-                                    className="text-destructive-foreground hover:text-destructive-foreground"
                                   >
                                     <Trash2 aria-hidden="true" /> Delete
                                   </Button>
@@ -2301,6 +2304,7 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                                   { label: 'All Classes', value: 'all' },
                                   { label: 'Specific Class', value: 'class' },
                                   { label: 'Single Student', value: 'student' },
+                                  { label: 'Multiple Students', value: 'students' },
                                 ]}
                               />
                             </Field>
@@ -2341,6 +2345,44 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                               onValueChange={setAnnStudent}
                               items={studentOptions}
                             />
+                          </Field>
+                        )}
+
+                        {annTargetType === 'students' && (
+                          <Field>
+                            <FieldLabel htmlFor="ann-students">Select Target Students</FieldLabel>
+                            <div
+                              id="ann-students"
+                              role="group"
+                              aria-label="Select target students"
+                              className="grid max-h-56 gap-2 overflow-y-auto rounded-lg border border-border p-3 sm:grid-cols-2"
+                            >
+                              {data.students.map((student) => (
+                                <label
+                                  key={student.id}
+                                  className="flex cursor-pointer items-center gap-2 text-sm text-foreground"
+                                >
+                                  <input
+                                    type="checkbox"
+                                    className="size-4"
+                                    checked={annStudents.includes(student.id)}
+                                    onChange={(e) =>
+                                      setAnnStudents((prev) =>
+                                        e.target.checked
+                                          ? [...prev, student.id]
+                                          : prev.filter((id) => id !== student.id)
+                                      )
+                                    }
+                                  />
+                                  {student.fullName}
+                                </label>
+                              ))}
+                            </div>
+                            {annStudents.length === 0 && (
+                              <p className="mt-2 text-xs text-muted-foreground">
+                                Pick at least one student.
+                              </p>
+                            )}
                           </Field>
                         )}
 
@@ -2390,9 +2432,7 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                                 <Pin aria-hidden="true" className="size-3.5 text-info" />
                               )}
                               <span>
-                                {ann.studentName
-                                  ? `Student: ${ann.studentName}`
-                                  : ann.className || 'All Classes'}
+                                {ann.audienceLabel || 'All Classes'}
                               </span>
                               <span aria-hidden="true">·</span>
                               <span>{formatShortDate(ann.createdAt)}</span>
@@ -2403,14 +2443,16 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                           <div className="flex shrink-0 items-center gap-2">
                             <Button
                               type="button"
-                              variant="ghost"
-                              size="xs"
+                              variant="outline"
+                              size="sm"
+                              className="font-semibold"
                               onClick={async () => {
                                 await apiRequest(`/api/admin/announcements/${ann.id}`, {
                                   method: 'PATCH',
                                   token,
                                   body: { pinned: !ann.pinned },
                                 });
+                                notify('ok', ann.pinned ? 'Notice unpinned.' : 'Notice pinned to the top.');
                                 fetchBootstrap();
                               }}
                             >
@@ -2418,20 +2460,25 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                             </Button>
                             <Button
                               type="button"
-                              variant="ghost"
-                              size="icon-xs"
+                              variant="outline"
+                              size="sm"
+                              className="border-destructive/45 bg-destructive/10 font-semibold text-destructive-foreground hover:bg-destructive/20"
                               onClick={async () => {
-                                await apiRequest(`/api/admin/announcements/${ann.id}`, {
-                                  method: 'DELETE',
-                                  token,
-                                });
-                                notify('ok', 'Announcement deleted.');
-                                fetchBootstrap();
+                                if (!window.confirm(`Delete the notice "${ann.title}"? Students stop seeing it immediately.`)) return;
+                                try {
+                                  await apiRequest(`/api/admin/announcements/${ann.id}`, {
+                                    method: 'DELETE',
+                                    token,
+                                  });
+                                  notify('ok', 'Announcement deleted.');
+                                  await fetchBootstrap();
+                                } catch (error) {
+                                  notify('err', error instanceof Error ? error.message : 'Could not delete the notice.');
+                                }
                               }}
                               aria-label={`Delete ${ann.title}`}
-                              className="text-destructive-foreground hover:text-destructive-foreground"
                             >
-                              <Trash2 aria-hidden="true" />
+                              <Trash2 aria-hidden="true" /> Delete
                             </Button>
                           </div>
                         </FramePanel>

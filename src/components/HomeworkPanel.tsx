@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { apiRequest } from '../lib/api';
+import { uploadDrive } from '../lib/driveUpload';
 import type { UserProfile, ClassGroup, Homework, MaterialItem } from '../types';
 import { MathText } from './MathText';
 
@@ -9,6 +10,7 @@ interface Props {
   admin?: {
     students: UserProfile[];
     classes: ClassGroup[];
+    subjects: { id: string; name: string; classId: string }[];
     token: string;
     refresh: () => Promise<void>;
   };
@@ -24,6 +26,8 @@ export function HomeworkPanel({
   const [classId, setClassId] = useState('');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
+  const [homeworkFile, setHomeworkFile] = useState<File | null>(null);
+  const [uploadState, setUploadState] = useState('');
   async function assign(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!admin || busy) return;
@@ -31,19 +35,50 @@ export function HomeworkPanel({
     setBusy(true);
     setMessage('');
     try {
+      const fields = Object.fromEntries(new FormData(form)) as Record<string, string>;
+      let body: Record<string, string> = { classId: fields.classId, title: fields.title, instructions: fields.instructions, materialId: fields.materialId || '' };
+      if (homeworkFile) {
+        if (!homeworkFile.type.startsWith('application/pdf') && !homeworkFile.type.startsWith('video/') && !homeworkFile.type.startsWith('audio/')) {
+          throw Error('Attach a PDF, a video, or a podcast file.');
+        }
+        setUploadState(`Uploading ${homeworkFile.name} to Google Drive…`);
+        body.driveId = await uploadDrive(homeworkFile, homeworkFile.name, admin.token, (percent) =>
+          setUploadState(`Uploading ${homeworkFile.name} · ${percent}%`)
+        );
+        body.fileName = homeworkFile.name;
+        body.materialTitle = fields.materialTitle || fields.title;
+        body.subjectId = fields.subjectId || '';
+        body.materialId = '';
+      }
       await apiRequest('/api/admin/homework', {
         method: 'POST',
         token: admin.token,
-        body: Object.fromEntries(new FormData(form)),
+        body,
       });
       form.reset();
       setClassId('');
+      setHomeworkFile(null);
       await admin.refresh();
       setMessage('Homework assigned.');
     } catch (error) {
       setMessage(
         error instanceof Error ? error.message : 'Could not assign homework.'
       );
+    } finally {
+      setUploadState('');
+      setBusy(false);
+    }
+  }
+  async function remove(id: string, title: string) {
+    if (!admin || busy) return;
+    if (!window.confirm(`Remove the homework "${title}"? Students stop seeing it immediately. Any file you uploaded stays in Learning Notes.`)) return;
+    setBusy(true);
+    try {
+      await apiRequest(`/api/admin/homework/${id}`, { token: admin.token, method: 'DELETE' });
+      await admin.refresh();
+      setMessage('Homework removed.');
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Could not remove the homework.');
     } finally {
       setBusy(false);
     }
@@ -103,6 +138,43 @@ export function HomeworkPanel({
                 ))}
             </select>
           </label>
+          <fieldset className="grid gap-3 rounded-xl border border-border p-3">
+            <legend className="px-1 text-sm font-medium">
+              Or upload a new material with this homework
+            </legend>
+            <label>
+              Material title (optional)
+              <input name="materialTitle" maxLength={160} className={input} placeholder="Uses the homework title when blank" />
+            </label>
+            <label>
+              Subject
+              <select key={classId} name="subjectId" className={input}>
+                <option value="">First subject of the class</option>
+                {(admin?.subjects || [])
+                  .filter((s) => s.classId === classId)
+                  .map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name}
+                    </option>
+                  ))}
+              </select>
+            </label>
+            <label>
+              PDF, video or podcast file
+              <input
+                type="file"
+                accept="application/pdf,video/*,audio/*"
+                className={input}
+                onChange={(e) => setHomeworkFile(e.target.files?.[0] || null)}
+              />
+            </label>
+            {uploadState && <span role="status">{uploadState}</span>}
+            {homeworkFile && (
+              <span className="text-xs text-muted-foreground">
+                {homeworkFile.name} · {(homeworkFile.size / 1048576).toFixed(1)} MB
+              </span>
+            )}
+          </fieldset>
           <button
             disabled={busy}
             className="justify-self-start rounded-lg bg-primary px-4 py-2 text-primary-foreground"
@@ -122,9 +194,17 @@ export function HomeworkPanel({
             className="min-w-0 space-y-2 rounded-xl border border-border bg-card p-4"
           >
             {admin && (
-              <small>
-                {admin.classes.find((c) => c.id === h.classId)?.name}
-              </small>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <small>
+                  {admin.classes.find((c) => c.id === h.classId)?.name}
+                </small>
+                <button
+                  onClick={() => remove(h.id, h.title)}
+                  className="rounded-lg border border-destructive/40 px-3 py-1.5 text-sm font-medium text-destructive-foreground hover:bg-destructive/10"
+                >
+                  Delete homework
+                </button>
+              </div>
             )}
             <h3 className="break-words font-semibold">{h.title}</h3>
             <p>

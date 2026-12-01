@@ -123,6 +123,65 @@ function ensureDirs(): void {
   if (!fs.existsSync(UPLOADS_DIR)) fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 }
 
+/**
+ * The full academic structure: Classes 1-12 plus two goal-based groups.
+ * The historic class IDs are preserved so existing students, materials, tests
+ * and homework stay attached to the classes they were created in.
+ */
+const GRADE_CLASS_IDS: Record<number, string> = {2:'cls-2',7:'cls-7',10:'cls-10',12:'cls-12'};
+
+function buildPortalClasses(): ClassGroup[] {
+  const createdAt = new Date().toISOString();
+  const classes: ClassGroup[] = Array.from({ length: 12 }, (_, i) => {
+    const grade = i + 1;
+    return { id: GRADE_CLASS_IDS[grade] || `cls-${grade}`, name: `Class ${grade}`, grade, createdAt };
+  });
+  classes.push({ id: 'cls-neetjee', name: 'NEET and JEE Preparation', grade: 13, createdAt });
+  classes.push({ id: 'cls-olympiad', name: 'Olympiad Training', grade: 14, createdAt });
+  return classes;
+}
+
+function buildPortalSubjects(classes: ClassGroup[]): SubjectItem[] {
+  const subjects: SubjectItem[] = [];
+  for (const cls of classes) {
+    const add = (name: string, key: string) => subjects.push({ id: `${cls.id}-${key}`, name, classId: cls.id });
+    if (cls.grade <= 8) {
+      add('Maths', 'math'); add('Science', 'sci'); add('English', 'eng'); add('Social Studies', 'sst');
+    } else if (cls.grade <= 10) {
+      add('Mathematics', 'math'); add('Science', 'sci');
+    } else if (cls.grade === 11) {
+      add('Mathematics', 'math'); add('Physics', 'phy'); add('Chemistry', 'chem');
+    } else if (cls.grade === 12) {
+      add('Physics', 'phy'); add('Calculus & Algebra', 'math'); add('Chemistry', 'chem');
+    } else if (cls.id === 'cls-neetjee') {
+      add('NEET Preparation', 'neet'); add('JEE Preparation', 'jee');
+    } else {
+      add('Olympiad Problem Solving', 'olympiad');
+    }
+  }
+  return subjects;
+}
+
+/**
+ * Adds any class or subject that is missing, without touching existing IDs so
+ * students, materials and tests already stored keep working.
+ */
+export function ensurePortalStructure(): void {
+  const store = getStore();
+  const classes = buildPortalClasses();
+  const known = new Set(store.classes.map((c) => c.id));
+  const additions = classes.filter((c) => !known.has(c.id));
+  if (additions.length) {
+    store.classes = [...store.classes, ...additions];
+  }
+  const knownSubjects = new Set(store.subjects.map((s) => s.id));
+  const subjectAdditions = buildPortalSubjects(store.classes).filter((s) => !knownSubjects.has(s.id));
+  if (subjectAdditions.length) {
+    store.subjects = [...store.subjects, ...subjectAdditions];
+  }
+  if (additions.length || subjectAdditions.length) saveStore();
+}
+
 function createInitialSeed(): PortalDatabase {
   ensureDirs();
   const now = Date.now();
@@ -131,26 +190,35 @@ function createInitialSeed(): PortalDatabase {
   const upiId = process.env.INSTITUTE_UPI_ID || '8779851143@slc';
   const upiName = process.env.INSTITUTE_UPI_NAME || 'D3V3NDRA Classes';
 
-  const classes: ClassGroup[] = [
-    { id: 'cls-2', name: 'Class 2', grade: 2, createdAt: '2026-11-01T00:00:00.000Z' },
-    { id: 'cls-7', name: 'Class 7th', grade: 7, createdAt: '2026-09-01T00:00:00.000Z' },
-    { id: 'cls-10', name: 'Class 10 Board Foundation', grade: 10, createdAt: daysAgo(90) },
-    { id: 'cls-12', name: 'Class 12 Science & JEE', grade: 12, createdAt: daysAgo(90) },
-  ];
+  // Classes 1-12 plus two goal-based groups. The four historic class IDs are
+  // preserved so existing students, materials, tests and homework stay
+  // attached to the classes they were created in.
+  const gradeIds: Record<number,string> = {2:'cls-2',7:'cls-7',10:'cls-10',12:'cls-12'};
+  const createdAtNow = new Date().toISOString();
+  const classes: ClassGroup[] = Array.from({length:12},(_,i)=>{
+    const grade=i+1;
+    return {id:gradeIds[grade] || `cls-${grade}`, name:`Class ${grade}`, grade, createdAt:createdAtNow};
+  });
+  classes.push({id:'cls-neetjee',name:'NEET and JEE Preparation',grade:13,createdAt:createdAtNow});
+  classes.push({id:'cls-olympiad',name:'Olympiad Training',grade:14,createdAt:createdAtNow});
 
-  const subjects: SubjectItem[] = [
-    { id: 'sub-2-math', name: 'Maths', classId: 'cls-2' },
-    { id: 'sub-7-math', name: 'Maths', classId: 'cls-7' },
-    { id: 'sub-7-phy', name: 'Physics', classId: 'cls-7' },
-    { id: 'sub-7-chem', name: 'Chemistry', classId: 'cls-7' },
-    { id: 'sub-10-math', name: 'Mathematics', classId: 'cls-10' },
-    { id: 'sub-10-sci', name: 'Science', classId: 'cls-10' },
-    { id: 'sub-10-eng', name: 'English', classId: 'cls-10' },
-    { id: 'sub-12-phy', name: 'Physics', classId: 'cls-12' },
-    { id: 'sub-12-math', name: 'Calculus & Algebra', classId: 'cls-12' },
-    { id: 'sub-12-chem', name: 'Chemistry', classId: 'cls-12' },
-  ];
-
+  const subjects: SubjectItem[] = [];
+  for (const cls of classes) {
+    const s = (name:string,id:string) => ({id,name,classId:cls.id});
+    if (cls.grade <= 8) {
+      subjects.push(s('Maths','math'),s('Science','sci'),s('English','eng'),s('Social Studies','sst'));
+    } else if (cls.grade <= 10) {
+      subjects.push(s('Mathematics','math'),s('Science','sci'));
+    } else if (cls.grade === 11) {
+      subjects.push(s('Mathematics','math'),s('Physics','phy'),s('Chemistry','chem'));
+    } else if (cls.grade === 12) {
+      subjects.push(s('Physics','phy'),s('Calculus & Algebra','math'),s('Chemistry','chem'));
+    } else if (cls.id === 'cls-neetjee') {
+      subjects.push(s('NEET Preparation','neet'),s('JEE Preparation','jee'));
+    } else {
+      subjects.push(s('Olympiad Problem Solving','olympiad'));
+    }
+  }
   const arjunPasswordHash = hashPassword('12345678');
   const aryanshPasswordHash = hashPassword('12345678');
 

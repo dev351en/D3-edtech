@@ -432,10 +432,13 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
     if(element){element.scrollIntoView({block:'center'});setFocusItem(null);}
   },[focusItem,tab,data]);
   function openNotice(ann:AnnouncementItem) {
+    // A teacher broadcast lands in the inbox without a deeper screen, so only
+    // the same-screen destination items need a tab change here.
     if(!ann.destination)return;
     if(ann.destination==='fees')setSelectedInvoiceId(ann.itemId || null);
     if(ann.destination==='tests')setTestsSubTab('tests');
-    setFocusItem(ann.itemId || null);setTab(ann.destination);
+    setFocusItem(ann.itemId || null);
+    if(ann.destination!=='announcements')setTab(ann.destination);
     if(!ann.read)void apiRequest(`/api/student/announcements/${ann.id}/read`,{method:'POST',token}).then(fetchBootstrap).catch(()=>{});
   }
   const markAllNoticesRead = async () => {

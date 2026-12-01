@@ -17,7 +17,7 @@ import {
   verifySessionToken,
   type SessionPayload,
 } from './server/auth.ts';
-import { getStore, getSupabaseStoreDiagnostics, hydrateStoreFromSupabase, isSupabaseStoreActive, newId, saveStore, UPLOADS_DIR, classifySupabaseError, supabaseConfigIssue } from './server/store.ts';
+import { getStore, getSupabaseStoreDiagnostics, ensurePortalStructure, hydrateStoreFromSupabase, isSupabaseStoreActive, newId, saveStore, UPLOADS_DIR, classifySupabaseError, supabaseConfigIssue } from './server/store.ts';
 import { saveStoreSnapshot } from './server/supabaseStore.ts';
 import {
   downloadTelegramFile,
@@ -359,6 +359,9 @@ async function startServer() {
 
   // Include integrated NCERT science alongside the existing physics and chemistry subjects.
   const initialStore=getStore();
+  // Top up the academic structure so older stores gain Classes 1-12, NEET/JEE
+  // and Olympiad alongside the subjects each one needs.
+  ensurePortalStructure();
   for(const cls of initialStore.classes.filter(c=>c.grade===7)) {
     if(!initialStore.subjects.some(s=>s.classId===cls.id && s.name==='Science')) {
       initialStore.subjects.push({id:`${cls.id}-science`,classId:cls.id,name:'Science'});saveStore();
@@ -751,7 +754,8 @@ async function startServer() {
       .filter(
         (a) =>
           a.studentId === student.id ||
-          (a.studentId === null && (a.classId === null || a.classId === student.classId))
+          a.studentIds?.includes(student.id) ||
+          (a.studentId === null && !a.studentIds?.length && (a.classId === null || a.classId === student.classId))
       )
       .sort((a, b) => {
         if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
@@ -900,7 +904,8 @@ async function startServer() {
       .filter(
         (a) =>
           a.studentId === student.id ||
-          (a.studentId === null && (a.classId === null || a.classId === student.classId))
+          a.studentIds?.includes(student.id) ||
+          (a.studentId === null && !a.studentIds?.length && (a.classId === null || a.classId === student.classId))
       )
       .map((a) => a.id);
     store.announcementReads[uid] = Array.from(new Set([...(store.announcementReads[uid] || []), ...visibleIds]));
@@ -1421,7 +1426,7 @@ async function startServer() {
   });
 
   // ─── ADMIN CONSOLE ROUTES ──────────────────────────────────────────────────
-  app.post('/api/admin/homework', requireAdmin, (req, res) => {
+  app.post('/api/admin/homework', requireAdmin, async (req, res) => {
     const store = getStore();
     const { classId, title, instructions, materialId } = req.body ?? {};
     if (!store.classes.some(c => c.id === classId) || typeof title !== 'string' || !title.trim() || title.length > 160 ||
@@ -1429,15 +1434,54 @@ async function startServer() {
       res.status(400).json({ error: 'Choose a class and enter a title and instructions.' });
       return;
     }
-    if (materialId && !store.materials.some(m => m.id === materialId && m.classId === classId && !m.studentId)) {
+    // A teacher assigning homework can also upload the file at the same time.
+    // The upload goes to the private Google Drive library, so the material
+    // stays available to the class after the assignment is gone.
+    let attached = typeof materialId === 'string' && materialId ? materialId : undefined;
+    if (req.body?.driveId) {
+      const asset = availableAsset(req.body.driveId);
+      if (!asset || asset.mime === 'image/jpeg') {
+        res.status(400).json({ error: 'Upload a PDF, video or podcast file for this homework.' });
+        return;
+      }
+      const subjectId = req.body.subjectId || store.subjects.find(s => s.classId === classId)?.id || '';
+      const mat: MaterialItem = {
+        id: newId('mat'),
+        title: typeof req.body.materialTitle === 'string' && req.body.materialTitle.trim() ? req.body.materialTitle.trim().slice(0, 160) : title.trim(),
+        description: `Homework material for ${store.classes.find(c => c.id === classId)?.name || 'the class'}`,
+        classId,
+        subjectId,
+        studentId: null,
+        driveId: req.body.driveId,
+        fileName: typeof req.body.fileName === 'string' ? req.body.fileName : undefined,
+        fileType: asset.mime === 'application/pdf' ? 'pdf' : asset.mime.startsWith('audio/') ? 'audio' : 'video',
+        downloadEnabled: false,
+        uploadedVia: 'web',
+        createdAt: new Date().toISOString(),
+      };
+      store.materials.unshift(mat);
+      attached = mat.id;
+    } else if (attached && !store.materials.some(m => m.id === attached && m.classId === classId && !m.studentId)) {
       res.status(400).json({ error: 'Choose a shared material from the assigned class.' });
       return;
     }
-    const item = { id: newId('hw'), classId, title: title.trim(), instructions: instructions.trim(), materialId: materialId || undefined, createdAt: new Date().toISOString() };
+    const item = { id: newId('hw'), classId, title: title.trim(), instructions: instructions.trim(), materialId: attached || undefined, createdAt: new Date().toISOString() };
     (store.homework ??= []).unshift(item);
     saveStore();
     broadcastEvent('homework', { id: item.id }, c => c.classId === classId);
     res.status(201).json({ id: item.id });
+  });
+
+  app.delete('/api/admin/homework/:id', requireAdmin, (req, res) => {
+    const store = getStore();
+    if (!(store.homework ?? []).some((h) => h.id === req.params.id)) {
+      res.status(404).json({ error: 'Homework not found.' });
+      return;
+    }
+    // The uploaded material stays in the library: only the assignment goes.
+    store.homework = (store.homework ?? []).filter((h) => h.id !== req.params.id);
+    saveStore();
+    res.json({ ok: true });
   });
 
   app.patch('/api/admin/enquiries/:id', requireAdmin, (req, res) => {
@@ -1658,7 +1702,22 @@ async function startServer() {
       subjects: store.subjects,
       students,
       materials,
-      announcements,
+      announcements: store.announcements
+        .slice()
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+        .map((a) => {
+          const targets = a.studentIds || (a.studentId ? [a.studentId] : []);
+          return {
+            ...a,
+            className: a.classId ? store.classes.find((c) => c.id === a.classId)?.name || null : null,
+            studentName: a.studentId ? store.users.find((u) => u.id === a.studentId)?.fullName || null : null,
+            audienceLabel: targets.length
+              ? targets.map((id) => store.users.find((u) => u.id === id)?.fullName).filter(Boolean).join(', ')
+              : a.classId
+                ? store.classes.find((c) => c.id === a.classId)?.name || null
+                : 'All Classes',
+          };
+        }),
       invoices,
       tests,
       attempts: store.attempts,
@@ -2003,6 +2062,12 @@ async function startServer() {
     const title = String(req.body?.title || '').trim();
     const body = String(req.body?.body || '').trim();
     const classId = req.body?.classId ? String(req.body.classId) : null;
+    const rawStudents: string[] = Array.isArray(req.body?.studentIds)
+      ? (req.body.studentIds as unknown[]).filter((id): id is string => typeof id === 'string')
+      : [];
+    const studentIds: string[] = [
+      ...new Set(rawStudents),
+    ].filter((id) => store.users.some((u) => u.id === id && u.role === 'student'));
     const studentId = req.body?.studentId ? String(req.body.studentId) : null;
     const priority = req.body?.priority === 'urgent' ? 'urgent' : 'normal';
     const pinned = Boolean(req.body?.pinned);
@@ -2011,13 +2076,25 @@ async function startServer() {
       res.status(400).json({ error: 'Notification title and message body are required.' });
       return;
     }
+    const targets = studentId ? [studentId] : studentIds;
+    if (req.body?.studentId && !store.users.some(u => u.id === studentId && u.role === 'student')) {
+      res.status(400).json({ error: 'Choose an existing student.' });
+      return;
+    }
+    if (classId && !store.classes.some(c => c.id === classId)) {
+      res.status(400).json({ error: 'Choose an existing class.' });
+      return;
+    }
 
     const ann = {
       id: newId('ann'),
       title,
       body,
-      classId: studentId ? null : classId,
-      studentId,
+      // One notice per student when several are picked; a class or all-class
+      // notice stays a single record so it can be unpublished for everyone.
+      classId: (targets.length ? null : classId) as string | null,
+      studentIds: targets.length ? targets : undefined,
+      studentId: (targets.length === 1 ? targets[0] : null) as string | null,
       priority: priority as 'normal' | 'urgent',
       pinned,
       createdAt: new Date().toISOString(),
@@ -2031,15 +2108,28 @@ async function startServer() {
       className: ann.classId ? store.classes.find((c) => c.id === ann.classId)?.name || null : null,
       studentName: ann.studentId ? store.users.find((u) => u.id === ann.studentId)?.fullName || null : null,
     };
+    const studentNames = targets.map(id => store.users.find(u => u.id === id)?.fullName).filter(Boolean) as string[];
+    const audience = targets.length
+      ? { kind: 'students' as const, names: studentNames, ids: targets }
+      : ann.classId
+        ? { kind: 'class' as const, names: [store.classes.find(c => c.id === ann.classId)?.name || 'the class'], ids: [] }
+        : { kind: 'all' as const, names: ['All Classes'], ids: [] };
 
-    broadcastEvent('announcement', hydrated, (c) => {
+    broadcastEvent('announcement', {...hydrated,audienceLabel:audience.kind === 'all' ? 'All Classes' : audience.names.join(', ')}, (c) => {
       if (c.role === 'admin') return true;
-      if (ann.studentId) return c.userId === ann.studentId;
+      if (targets.length) return targets.includes(c.userId);
       if (ann.classId) return c.classId === ann.classId;
       return true;
     });
+    for (const id of targets) addNotice(ann.title, ann.body, id, null, 'announcements', ann.id, `${ann.id}-${id}`);
+    if (!targets.length && ann.classId) addNotice(ann.title, ann.body, null, ann.classId, 'announcements', ann.id, ann.id);
 
-    res.status(201).json({ announcement: hydrated });
+    res.status(201).json({
+      announcement: {
+        ...hydrated,
+        audienceLabel: audience.kind === 'all' ? 'All Classes' : audience.names.join(', '),
+      },
+    });
   });
 
   app.patch('/api/admin/announcements/:id', requireAdmin, (req, res) => {

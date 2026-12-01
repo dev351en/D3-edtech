@@ -76,8 +76,12 @@ export interface DocumentViewLog {
 }
 
 export interface AnnouncementItem {
-  destination?: 'fees'|'homework'|'tests';
+  destination?: 'fees'|'homework'|'tests'|'announcements';
   itemId?: string;
+  /** Students this notice was sent to when the teacher picked several. */
+  studentIds?: string[];
+  /** Human-readable audience, e.g. "All Classes" or "Arjun Mayank, Aryansh". */
+  audienceLabel?: string;
   id: string;
   title: string;
   body: string;
