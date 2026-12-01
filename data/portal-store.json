@@ -174,182 +174,40 @@
       "approved": true,
       "createdAt": "2026-11-10T00:00:00.000Z"
     },
+    "users": [
     {
-      "id": "stu-demo",
-      "email": "demo.student",
-      "passwordHash": "f26a4cdee6f010dc846d1ba492539741:1c98b5fd7b759586c9a19a0e6121236eb7ddec812b0cd3f251749ba33c8ba16e7c4d43e95591b5e6692c95f2aed1a59adeb7acbba7363dc60d183e6690132eab",
-      "fullName": "Demo Student",
+      "id": "stu-arjun-mayank",
+      "email": "DSMG7@12",
+      "passwordHash": "bdde3ae91b7f574ac18a707f4c7b6deb:f7373de25030702d97f9b023a90354b88b5cc8d3292c15490173e975ba5535e7a227cc9d85dba24f4d1f0ba40f777d25dc7ba2dae23e4676ecd0024ec38ea85f",
+      "fullName": "Arjun Mayank",
       "role": "student",
-      "classId": "cls-10",
-      "rollNumber": "DEMO-10-001",
+      "classId": "cls-7",
+      "rollNumber": "DSMG7@12",
       "phone": "",
       "guardianName": "",
       "guardianPhone": "",
-      "monthlyFee": 0,
+      "monthlyFee": 3500,
       "approved": true,
-      "createdAt": "2026-11-28T18:43:11.640Z"
-    }
-  ],
-  "materials": [
-    {
-      "id": "mat-1",
-      "title": "Quadratic Equations — Complete Formula & Problem Handbook",
-      "description": "Chapter 4 board notes with discriminant chart and solved 4-mark numericals.",
-      "subjectId": "sub-10-math",
-      "classId": "cls-10",
-      "studentId": null,
-      "fileType": "pdf",
-      "fileName": "class10-quadratic-equations-handbook.pdf",
-      "filePath": "class10-quadratic-equations-handbook.pdf",
-      "downloadEnabled": true,
-      "uploadedVia": "web",
-      "createdAt": "2026-11-29T10:43:11.640Z"
+      "createdAt": "2026-09-30T00:00:00.000Z"
     },
     {
-      "id": "mat-2",
-      "title": "Light: Reflection, Spherical Mirrors & Snell Law Notes",
-      "description": "Protected view-only revision pack for upcoming Science unit test.",
-      "subjectId": "sub-10-sci",
-      "classId": "cls-10",
-      "studentId": null,
-      "fileType": "pdf",
-      "fileName": "class10-light-reflection-refraction.pdf",
-      "filePath": "class10-light-reflection-refraction.pdf",
-      "downloadEnabled": false,
-      "uploadedVia": "telegram",
-      "createdAt": "2026-11-28T20:43:11.640Z"
-    },
-    {
-      "id": "mat-3",
-      "title": "Trigonometry Visual Derivation — Recorded Concept Session",
-      "description": "24-minute walkthrough of identity proofs and elevation word problems.",
-      "subjectId": "sub-10-math",
-      "classId": "cls-10",
-      "studentId": null,
-      "fileType": "video_link",
-      "externalUrl": "https://www.youtube.com/embed/M7lc1UVf-VE?rel=0&modestbranding=1",
-      "downloadEnabled": false,
-      "uploadedVia": "web",
-      "createdAt": "2026-11-27T18:43:11.640Z"
-    },
-    {
-      "id": "mat-4",
-      "title": "Personalized Trigonometry Practice Sheet (Aarav)",
-      "description": "Targeted 1-on-1 identity proof exercises prepared after weekly evaluation.",
-      "subjectId": "sub-10-math",
-      "classId": "cls-10",
-      "studentId": "stu-aarav",
-      "fileType": "pdf",
-      "fileName": "aarav-remedial-trigonometry-sheet.pdf",
-      "filePath": "aarav-remedial-trigonometry-sheet.pdf",
-      "downloadEnabled": true,
-      "uploadedVia": "web",
-      "createdAt": "2026-11-29T04:43:11.640Z"
-    },
-    {
-      "id": "mat-5",
-      "title": "Electrostatics & Gauss Law — Master Formula & Derivation PDF",
-      "description": "Complete Class 12 & JEE Mains/Advanced Gauss Law problem taxonomy.",
-      "subjectId": "sub-12-phy",
-      "classId": "cls-12",
-      "studentId": null,
-      "fileType": "pdf",
-      "fileName": "class12-electrostatics-gauss-law.pdf",
-      "filePath": "class12-electrostatics-gauss-law.pdf",
-      "downloadEnabled": true,
-      "uploadedVia": "telegram",
-      "createdAt": "2026-11-29T08:43:11.640Z"
-    },
-    {
-      "id": "mat-6",
-      "title": "Definite Integration & King Property — Video Lecture",
-      "description": "High-yield JEE Calculus lecture covering symmetry properties and reduction.",
-      "subjectId": "sub-12-math",
-      "classId": "cls-12",
-      "studentId": null,
-      "fileType": "video_link",
-      "externalUrl": "https://www.youtube.com/embed/M7lc1UVf-VE?rel=0&modestbranding=1",
-      "downloadEnabled": false,
-      "uploadedVia": "web",
-      "createdAt": "2026-11-26T18:43:11.640Z"
-    },
-    {
-      "id": "mat-7-math",
-      "title": "Integers, Fractions & Simple Equations — Chapter Notes",
-      "description": "Core Class 7th Maths concepts with distributive law and equation practice problems.",
-      "subjectId": "sub-7-math",
-      "classId": "cls-7",
-      "studentId": null,
-      "fileType": "pdf",
-      "fileName": "class7-maths-integers-simple-equations.pdf",
-      "filePath": "class7-maths-integers-simple-equations.pdf",
-      "downloadEnabled": true,
-      "uploadedVia": "web",
-      "createdAt": "2026-11-27T18:43:11.640Z"
-    },
-    {
-      "id": "mat-7-phy",
-      "title": "Motion, Time & Heat Transfer — Foundation Handbook",
-      "description": "Class 7th Physics notes on speed-time graphs, simple pendulums, and modes of heat transfer.",
-      "subjectId": "sub-7-phy",
-      "classId": "cls-7",
-      "studentId": null,
-      "fileType": "pdf",
-      "fileName": "class7-physics-motion-time-heat.pdf",
-      "filePath": "class7-physics-motion-time-heat.pdf",
-      "downloadEnabled": true,
-      "uploadedVia": "web",
-      "createdAt": "2026-11-27T18:43:11.640Z"
-    },
-    {
-      "id": "mat-7-chem",
-      "title": "Acids, Bases, Salts & Chemical Changes — Revision Sheet",
-      "description": "Class 7th Chemistry summary covering litmus tests, neutralisation, and rusting prevention.",
-      "subjectId": "sub-7-chem",
-      "classId": "cls-7",
-      "studentId": null,
-      "fileType": "pdf",
-      "fileName": "class7-chemistry-acids-bases-physical-changes.pdf",
-      "filePath": "class7-chemistry-acids-bases-physical-changes.pdf",
-      "downloadEnabled": true,
-      "uploadedVia": "web",
-      "createdAt": "2026-11-28T18:43:11.640Z"
-    },
-    {
-      "id": "mat-2-math",
-      "title": "Place Value, Addition, Subtraction & Tables — Practice Notes",
-      "description": "Class 2 Maths workbook with carry-over addition, borrowing subtraction, and tables 2–10.",
-      "subjectId": "sub-2-math",
+      "id": "stu-aryansh-mayank",
+      "email": "DSMG2@01",
+      "passwordHash": "e34c4a73d0dbc9bd58cc47008d7414c7:901f3ed5d8ad965087f31f8b2cd9ffe4379043f9cc23ce7e02a54e23b8384329661d8e7f6553a405e303efe321aa5fee0fd620437799bd0051953dbd0bf34e06",
+      "fullName": "Aryansh Mayank",
+      "role": "student",
       "classId": "cls-2",
-      "studentId": null,
-      "fileType": "pdf",
-      "fileName": "class2-maths-addition-subtraction-tables.pdf",
-      "filePath": "class2-maths-addition-subtraction-tables.pdf",
-      "downloadEnabled": true,
-      "uploadedVia": "web",
-      "createdAt": "2026-11-28T18:43:11.640Z"
+      "rollNumber": "DSMG2@01",
+      "phone": "",
+      "guardianName": "",
+      "guardianPhone": "",
+      "monthlyFee": 2500,
+      "approved": true,
+      "createdAt": "2026-11-10T00:00:00.000Z"
     }
   ],
-  "documentViews": [
-    {
-      "id": "view-81b09188eeb1",
-      "documentId": "mat-3",
-      "studentId": "stu-demo",
-      "studentName": "Demo Student",
-      "studentEmail": "demo.student",
-      "viewedAt": "2026-11-30T21:53:52.164Z",
-      "downloaded": false
-    },
-    {
-      "id": "view-5a1fedb071b4",
-      "documentId": "mat-1",
-      "studentId": "stu-demo",
-      "studentName": "Demo Student",
-      "studentEmail": "demo.student",
-      "viewedAt": "2026-11-30T21:50:41.996Z",
-      "downloaded": false
-    }
-  ],
+  "materials": [],
+  "documentViews": [],
   "announcements": [
     {
       "id": "ann-1",
@@ -404,304 +262,11 @@
   ],
   "announcementReads": {},
   "invoices": [],
-  "tests": [
-    {
-      "id": "tst-10-math",
-      "title": "Class 10 Mathematics — Quadratic Equations & Trigonometry Unit Test",
-      "description": "Proctored 15-minute objective test. Copy-paste, right-click, and tab switching are strictly restricted.",
-      "classId": "cls-10",
-      "subjectId": "sub-10-math",
-      "durationMinutes": 15,
-      "passingPercent": 50,
-      "maxViolations": 3,
-      "isPublished": true,
-      "createdAt": "2026-11-27T18:43:11.640Z",
-      "questions": [
-        {
-          "id": "q-10-1",
-          "prompt": "If the quadratic equation 2x² + kx + 3 = 0 has two equal real roots, what is the value of k²?",
-          "options": [
-            "12",
-            "24",
-            "36",
-            "18"
-          ],
-          "correctIndex": 1,
-          "marks": 2,
-          "topic": "Discriminant & Nature of Roots"
-        },
-        {
-          "id": "q-10-2",
-          "prompt": "For ax² + bx + c = 0 (a ≠ 0), the sum of roots α + β equals:",
-          "options": [
-            "b / a",
-            "-b / a",
-            "c / a",
-            "-c / a"
-          ],
-          "correctIndex": 1,
-          "marks": 2,
-          "topic": "Roots & Coefficients Relations"
-        },
-        {
-          "id": "q-10-3",
-          "prompt": "What is the value of 9 sec²A − 9 tan²A for any acute angle A?",
-          "options": [
-            "1",
-            "0",
-            "9",
-            "8"
-          ],
-          "correctIndex": 2,
-          "marks": 2,
-          "topic": "Trigonometric Identities"
-        },
-        {
-          "id": "q-10-4",
-          "prompt": "If sin θ = 3/5 and θ is acute, then cos θ equals:",
-          "options": [
-            "4/5",
-            "3/4",
-            "5/4",
-            "2/5"
-          ],
-          "correctIndex": 0,
-          "marks": 2,
-          "topic": "Trigonometric Ratios"
-        },
-        {
-          "id": "q-10-5",
-          "prompt": "When the discriminant D = b² − 4ac is strictly negative (D < 0), the quadratic equation has:",
-          "options": [
-            "Two equal real roots",
-            "Two distinct rational roots",
-            "No real roots",
-            "One real root at zero"
-          ],
-          "correctIndex": 2,
-          "marks": 2,
-          "topic": "Discriminant & Nature of Roots"
-        }
-      ]
-    },
-    {
-      "id": "tst-12-phy",
-      "title": "Class 12 Physics — Electrostatics & Gauss Law Proctored Quiz",
-      "description": "Timed JEE/Board conceptual checkpoint covering electric flux, dipoles, and spherical shells.",
-      "classId": "cls-12",
-      "subjectId": "sub-12-phy",
-      "durationMinutes": 20,
-      "passingPercent": 50,
-      "maxViolations": 3,
-      "isPublished": true,
-      "createdAt": "2026-11-28T18:43:11.640Z",
-      "questions": [
-        {
-          "id": "q-12-1",
-          "prompt": "Inside a uniformly charged hollow conducting sphere in electrostatic equilibrium, the electric field is:",
-          "options": [
-            "Proportional to r",
-            "Inversely proportional to r²",
-            "Zero everywhere inside",
-            "Constant non-zero"
-          ],
-          "correctIndex": 2,
-          "marks": 4,
-          "topic": "Gauss Law & Conductors"
-        },
-        {
-          "id": "q-12-2",
-          "prompt": "The SI unit of electric flux Φ = E · A is:",
-          "options": [
-            "N·m²/C",
-            "N/C",
-            "C·m",
-            "V/m"
-          ],
-          "correctIndex": 0,
-          "marks": 4,
-          "topic": "Electric Flux & SI Units"
-        },
-        {
-          "id": "q-12-3",
-          "prompt": "The ratio of electric field magnitude at an axial point to an equatorial point at the same large distance r from a short dipole is:",
-          "options": [
-            "1 : 1",
-            "1 : 2",
-            "2 : 1",
-            "4 : 1"
-          ],
-          "correctIndex": 2,
-          "marks": 4,
-          "topic": "Electric Dipole Fields"
-        }
-      ]
-    },
-    {
-      "id": "tst-7-math",
-      "title": "Class 7th Maths — Integers & Simple Equations Checkpoint",
-      "description": "Timed 15-minute Class 7th Maths objective quiz covering integer operations and linear equations.",
-      "classId": "cls-7",
-      "subjectId": "sub-7-math",
-      "durationMinutes": 15,
-      "passingPercent": 50,
-      "maxViolations": 3,
-      "isPublished": true,
-      "createdAt": "2026-11-28T18:43:11.640Z",
-      "questions": [
-        {
-          "id": "q-7-1",
-          "prompt": "What is the value of (-12) × 4 + (-12) × 6?",
-          "options": [
-            "-120",
-            "120",
-            "-24",
-            "-72"
-          ],
-          "correctIndex": 0,
-          "marks": 2,
-          "topic": "Integer Properties"
-        },
-        {
-          "id": "q-7-2",
-          "prompt": "If 3x + 7 = 22, what is the value of x?",
-          "options": [
-            "3",
-            "4",
-            "5",
-            "6"
-          ],
-          "correctIndex": 2,
-          "marks": 2,
-          "topic": "Simple Equations"
-        },
-        {
-          "id": "q-7-3",
-          "prompt": "Which fraction is equivalent to 3/4 × 8/9?",
-          "options": [
-            "1/2",
-            "2/3",
-            "3/8",
-            "4/9"
-          ],
-          "correctIndex": 1,
-          "marks": 2,
-          "topic": "Fractions & Decimals"
-        },
-        {
-          "id": "q-7-4",
-          "prompt": "A car covers 120 km in 2 hours at uniform speed. What is its speed?",
-          "options": [
-            "40 km/h",
-            "50 km/h",
-            "60 km/h",
-            "80 km/h"
-          ],
-          "correctIndex": 2,
-          "marks": 2,
-          "topic": "Speed & Proportion"
-        }
-      ]
-    },
-    {
-      "id": "tst-2-math",
-      "title": "Class 2 Maths — Numbers, Addition & Tables Checkpoint",
-      "description": "Fun 10-minute Class 2 Maths quiz covering place value, addition, subtraction, and tables.",
-      "classId": "cls-2",
-      "subjectId": "sub-2-math",
-      "durationMinutes": 10,
-      "passingPercent": 50,
-      "maxViolations": 3,
-      "isPublished": true,
-      "createdAt": "2026-11-28T18:43:11.640Z",
-      "questions": [
-        {
-          "id": "q-2-1",
-          "prompt": "What is 47 + 36?",
-          "options": [
-            "73",
-            "83",
-            "84",
-            "93"
-          ],
-          "correctIndex": 1,
-          "marks": 2,
-          "topic": "Addition with Carry-Over"
-        },
-        {
-          "id": "q-2-2",
-          "prompt": "What is 64 − 29?",
-          "options": [
-            "35",
-            "36",
-            "45",
-            "25"
-          ],
-          "correctIndex": 0,
-          "marks": 2,
-          "topic": "Subtraction with Borrowing"
-        },
-        {
-          "id": "q-2-3",
-          "prompt": "What is the place value of 4 in the number 345?",
-          "options": [
-            "4",
-            "40",
-            "400",
-            "45"
-          ],
-          "correctIndex": 1,
-          "marks": 2,
-          "topic": "Place Value"
-        },
-        {
-          "id": "q-2-4",
-          "prompt": "What is 6 × 4?",
-          "options": [
-            "18",
-            "20",
-            "24",
-            "28"
-          ],
-          "correctIndex": 2,
-          "marks": 2,
-          "topic": "Multiplication Tables"
-        }
-      ]
-    }
-  ],
-  "activeExamSessions": {
-    "stu-demo:tst-10-math": {
-      "sessionId": "exm-6694b389e022",
-      "testId": "tst-10-math",
-      "studentId": "stu-demo",
-      "startedAt": "2026-11-29T20:03:40.795Z",
-      "expiresAt": "2026-11-29T20:18:40.795Z",
-      "durationSeconds": 900
-    }
-  },
+  "tests": [],
+  "activeExamSessions": {},
   "attempts": [],
   "scores": [],
   "telegramSessions": {},
-  "telegramLogs": [
-    {
-      "id": "tg-log-1",
-      "chatId": "987654321",
-      "action": "PDF Upload",
-      "fileName": "class10-light-reflection-refraction.pdf",
-      "status": "published",
-      "summary": "Published to Class 10 · Science (Downloads: Off)",
-      "createdAt": "2026-11-28T20:43:11.640Z"
-    },
-    {
-      "id": "tg-log-2",
-      "chatId": "987654321",
-      "action": "PDF Upload",
-      "fileName": "class12-electrostatics-gauss-law.pdf",
-      "status": "published",
-      "summary": "Published to Class 12 · Physics (Downloads: On)",
-      "createdAt": "2026-11-29T08:43:11.640Z"
-    }
-  ],
+  "telegramLogs": [],
   "enquiries": []
 }
