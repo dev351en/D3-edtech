@@ -22,7 +22,7 @@ export const CONTACT = {
 export const BRAND = {
   name: 'D3V3NDRA Classes',
   legalName: 'D3V3NDRA Edtech Solutions',
-  tagline: 'Learn from an IITian',
+  tagline: 'Learn from experts',
   logoSrc: '/images/logo-light.png',
   founderName: 'Devendra Dubey',
   location: 'Gandhinagar, Gujarat',
@@ -31,7 +31,7 @@ export const BRAND = {
 export const HERO = {
   eyebrow: '',
   /** Short enough to hold two or three lines at display size. */
-  title: 'Learn from an IITian',
+  title: 'Learn from experts',
   lead:
     'Home tuition · Individual · Small groups · Classes 1–12 · Boards · NEET · JEE · Olympiads.',
   support:
@@ -52,7 +52,7 @@ export interface NavLink {
 
 export const NAV_LINKS: NavLink[] = [
   { href: '#classes', label: 'Classes' },
-  { href: '#educator', label: 'About' },
+  { href: '#teachers', label: 'Teachers' },
   { href: '#results', label: 'Results' },
   { href: '#admissions', label: 'Enquire' },
 ];
@@ -492,11 +492,11 @@ export const FAQS = [
 
 export const SEO = {
   title:
-    'Learn from an IITian | Expert Academic Coaching | Classes 1–12, NEET, JEE, Olympiads',
+    'Learn from experts | Expert Academic Coaching | Classes 1–12, NEET, JEE, Olympiads',
   description:
     'Learn from an IIT Gandhinagar postgraduate. Home tuition, individual and group classes for Classes 1–12, NEET, JEE, Olympiads in Maths, Science, Social Sciences. Comprehensive study materials, regular assessments, structured academic guidance.',
   keywords: [
-    'learn from an iitian',
+    'learn from experts',
     'iit gandhinagar tutor',
     'home tuition',
     'one-on-one coaching',

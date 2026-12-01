@@ -13,8 +13,7 @@ import { PWAInstallButton } from '../PWAInstallButton';
 const SECTION_IDS = [
   'overview',
   'classes',
-  'how-we-teach',
-  'educator',
+  'teachers',
   'results',
   'admissions',
   'faq',

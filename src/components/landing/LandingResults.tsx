@@ -9,7 +9,7 @@ export const LandingResults: React.FC = () => (
   <section id="results" className="bg-muted/40 py-12 sm:py-16" data-enter="fade-up">
     <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-12">
       <SectionHeading
-        title="Results from the students I have taught"
+        title="Student results"
         description="Historical outcomes — not a promise of future results."
       />
 

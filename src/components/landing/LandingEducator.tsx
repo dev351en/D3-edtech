@@ -1,13 +1,50 @@
-import React from 'react';
+import { BRAND } from '../../lib/instituteContent';
 
-export const LandingEducator: React.FC = () => (
-  <section id="educator" className="border-y border-border bg-background py-14 sm:py-20">
-    <div className="mx-auto grid w-full max-w-[1200px] gap-6 px-5 sm:px-8 md:grid-cols-[1fr_2fr] lg:px-12">
-      <h2 className="m-0 font-display text-3xl font-bold tracking-tight">My academic background</h2>
-      <div className="max-w-prose space-y-4 text-base leading-relaxed text-foreground">
-        <p>I studied at K. V. Pendharkar College, affiliated with the University of Mumbai, and finished my undergraduate degree with a CGPA of 9.95. I ranked 403 in IIT JAM, then went on to IIT Gandhinagar for my M.Sc. in Chemistry (CGPA 8.45).</p>
-        <p>In class, I like to ask one more question after a student gets the right answer: how did you get there? Their explanation tells me whether to move on or spend a little more time on that step.</p>
+const teachers = [
+  {
+    name: BRAND.founderName,
+    photo: '/assets/images/gate-profile.jpg',
+    subject: 'Chemistry',
+    qualification: 'M.Sc. Chemistry, IIT Gandhinagar',
+    detail: 'Founder of D3V3NDRA Classes. IIT JAM rank 403.',
+  },
+];
+
+export function LandingEducator() {
+  return (
+    <section id="teachers" className="border-y border-border py-12 sm:py-16">
+      <div
+        id="educator"
+        className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-12"
+      >
+        <h2 className="font-display text-3xl font-bold tracking-tight">
+          Teachers
+        </h2>
+        <div className="mt-6 grid gap-6 md:grid-cols-2">
+          {teachers.map((teacher) => (
+            <article key={teacher.name} className="flex items-center gap-4">
+              <img
+                src={teacher.photo}
+                alt={teacher.name}
+                width="112"
+                height="112"
+                loading="lazy"
+                className="size-24 shrink-0 rounded-xl object-cover sm:size-28"
+              />
+              <div>
+                <p className="text-sm text-muted-foreground">
+                  {teacher.subject}
+                </p>
+                <h3 className="text-xl font-semibold">{teacher.name}</h3>
+                <p>{teacher.qualification}</p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {teacher.detail}
+                </p>
+              </div>
+            </article>
+          ))}
+        </div>
       </div>
-    </div>
-  </section>
-);
+    </section>
+  );
+}

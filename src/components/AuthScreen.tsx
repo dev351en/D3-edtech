@@ -8,14 +8,7 @@ import { LandingEducator } from './landing/LandingEducator';
 import { LandingResults } from './landing/LandingResults';
 import { LandingAdmissions, LandingFaq } from './landing/LandingAdmissions';
 import { LandingFooter } from './landing/LandingFooter';
-import {
-  LandingHeroSkeleton,
-  LandingClassesSkeleton,
-  LandingEducatorSkeleton,
-  LandingResultsSkeleton,
-  LandingAdmissionsSkeleton,
-  LandingFaqSkeleton,
-} from './landing/LandingSkeletons';
+
 
 // Ant Design powers the sign-in form, so it is fetched only when the visitor
 // actually opens `#signin`. The landing page itself ships without it.
@@ -36,11 +29,9 @@ interface AuthScreenProps {
  * and embeds a link to the learner/administrator sign-in page for existing portal users.
  */
 export const AuthScreen: React.FC<AuthScreenProps> = ({
-  status,
   onAuthenticated,
-  onRefreshStatus,
 }) => {
-  const [showSignIn, setShowSignIn] = useState(false);
+  const [showSignIn, setShowSignIn] = useState(() => window.location.hash === '#signin');
 
   // Handle hash-based routing for signin page
   useEffect(() => {
@@ -59,24 +50,6 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
     window.location.hash = '';
     setShowSignIn(false);
   };
-
-  // Show skeleton loaders while status is being fetched
-  if (status === null) {
-    return (
-      <div className="min-h-screen bg-background text-foreground">
-        <LandingHeader />
-        <main id="main-content" tabIndex={-1}>
-          <LandingHeroSkeleton />
-          <LandingClassesSkeleton />
-          <LandingEducatorSkeleton />
-          <LandingResultsSkeleton />
-          <LandingAdmissionsSkeleton />
-          <LandingFaqSkeleton />
-        </main>
-        <LandingFooter />
-      </div>
-    );
-  }
 
   if (showSignIn) {
     return (

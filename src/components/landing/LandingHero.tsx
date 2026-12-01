@@ -1,17 +1,9 @@
 import React from 'react';
 import { ArrowRight, LogIn } from 'lucide-react';
-import { BRAND, METRICS, HERO } from '../../lib/instituteContent';
+import { HERO } from '../../lib/instituteContent';
 
 /** Hero background image */
 const heroMain = '/images/hero-main.png';
-/** Hero secondary image (educator panel) */
-const heroEducator = '/assets/images/gate-profile.jpg';
-
-/**
- * Hero — decision in 5 seconds.
- * Simple promise, one specific supporting paragraph, one enquiry CTA, one contact fallback.
- * Authentic educator photograph and credentials within first screen.
- */
 export const LandingHero: React.FC = () => (
   <section id="overview" className="relative overflow-hidden bg-background">
     {/* Hero background image - subtle, behind content */}
@@ -23,7 +15,7 @@ export const LandingHero: React.FC = () => (
         loading="eager"
         fetchPriority="high"
       />
-        <div className="absolute inset-0 bg-gradient-to-r from-background/95 via-background/80 to-background/20" />
+      <div className="absolute inset-0 bg-gradient-to-r from-background/95 via-background/80 to-background/20" />
     </div>
 
     <div className="relative mx-auto w-full max-w-[1200px] px-5 pb-14 pt-10 sm:px-8 sm:pb-16 sm:pt-14 lg:px-12 lg:pb-20 lg:pt-16">
@@ -34,12 +26,9 @@ export const LandingHero: React.FC = () => (
             {HERO.title}
           </h1>
 
-          <p className="max-w-[46ch] text-[16px] leading-[1.6] text-foreground/85 sm:text-[17px]">
-            Home tuition · Individual · Small groups · Classes 1–12 · Boards · NEET · JEE · Olympiads.
-          </p>
-
-          <p className="max-w-[46ch] text-[14.5px] leading-[1.65] text-muted-foreground">
-            Clear explanation. Practice. Feedback after each chapter. Schedule confirmed on enquiry.
+          <p className="max-w-[46ch] text-base leading-relaxed text-foreground/85 sm:text-lg">
+            Home tuition and small-group classes for students in Classes 1 to
+            12, from primary maths to board exams, NEET and JEE.
           </p>
 
           {/* CTA row */}
@@ -59,63 +48,7 @@ export const LandingHero: React.FC = () => (
               Sign in
             </a>
           </div>
-
-          {/* Trust microcopy */}
-          <p className="flex items-center gap-1.5 text-[12.5px] text-muted-foreground">
-            <span className="size-2 rounded-full bg-primary/20 flex items-center justify-center">
-              <svg className="size-1.5 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
-                <path d="M20 6L9 17l-5-5" />
-              </svg>
-            </span>
-            Home tuition · Individual · Small groups · Schedule confirmed on enquiry
-          </p>
         </div>
-
-        {/* Educator proof panel — photo + credentials */}
-        <aside
-          className="relative"
-          data-enter="scale-in"
-          style={{ animationDelay: '140ms' }}
-        >
-          <div className="rounded-3xl border border-border bg-card/80 p-6 shadow-[0_30px_70px_-44px_rgba(79,70,229,0.35)] backdrop-blur-xl sm:p-7">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6">
-              {/* Educator Photo */}
-              <div className="relative shrink-0">
-                <div className="aspect-square w-28 sm:w-32 rounded-2xl overflow-hidden border border-border bg-muted/50">
-                  <img
-                    src={heroEducator}
-                    alt={`${BRAND.founderName} — M.Sc. Chemistry, IIT Gandhinagar`}
-                    className="w-full h-full object-cover"
-                    loading="eager"
-                    width={128}
-                    height={128}
-                  />
-                </div>
-              </div>
-
-              <div className="min-w-0 text-center sm:text-left">
-                <p className="m-0 font-heading text-[18px] sm:text-[20px] font-bold leading-tight text-foreground">
-                  {BRAND.founderName}
-                </p>
-                <p className="m-0 mt-1 text-[13px] sm:text-[14px] leading-snug text-muted-foreground">
-                  M.Sc. Chemistry · IIT Gandhinagar · IIT JAM AIR 403
-                </p>
-                <p className="m-0 mt-0.5 text-[12.5px] sm:text-[13px] leading-snug text-muted-foreground">
-                  Founder and teacher · {BRAND.location}
-                </p>
-              </div>
-            </div>
-
-            <div aria-hidden="true" className="my-5 h-px bg-border" />
-
-            <p className="m-0 text-sm leading-relaxed text-foreground">
-              {METRICS.taughtFirstTwoYears}+ students taught in my first two years. <strong>{METRICS.enrolled2026} students enrolled in 2026.</strong>
-            </p>
-            <a href="#results" className="mt-3 block text-sm leading-relaxed text-muted-foreground hover:text-primary">
-              Among my students, {METRICS.neetQualified} qualified NEET, {METRICS.jeeMainQualified} qualified JEE Main and {METRICS.jeeAdvancedQualified} qualified JEE Advanced.
-            </a>
-          </div>
-        </aside>
       </div>
     </div>
   </section>

@@ -4,7 +4,7 @@ import { BRAND, CONTACT } from '../../lib/instituteContent';
 
 const QUICK_LINKS = [
   { href: '#classes', label: 'Our Classes' },
-  { href: '#educator', label: 'Meet Your Educator' },
+  { href: '#teachers', label: 'Teachers' },
   { href: '#results', label: 'Student Results' },
   { href: '#admissions', label: 'Admissions' },
   { href: '#faq', label: 'FAQ' },
