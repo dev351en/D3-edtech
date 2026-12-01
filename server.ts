@@ -19,7 +19,7 @@ import { getStore, getSupabaseStoreDiagnostics, hydrateStoreFromSupabase, isSupa
 import { saveStoreSnapshot } from './server/supabaseStore.ts';
 import {
   downloadTelegramFile,
-  restoreTelegramPdf,
+  restoreTelegramFile,
   getTelegramBotInfo,
   getTelegramWebhookInfo,
   isTelegramConfigured,
@@ -83,10 +83,11 @@ async function materialFilePath(mat: MaterialItem, res: Response): Promise<strin
   const resolved = path.join(UPLOADS_DIR, path.basename(mat.filePath || ''));
   if (resolved.startsWith(UPLOADS_DIR + path.sep)) {
     if (fs.existsSync(resolved)) return resolved;
-    const fileId = mat.fileType === 'pdf' && getStore().telegramPdfFileIds?.[mat.id];
+    const store = getStore();
+    const fileId = mat.fileType === 'video' ? store.telegramVideoFileIds?.[mat.id] : store.telegramPdfFileIds?.[mat.id];
     if (fileId) {
-      if (await restoreTelegramPdf(fileId, resolved)) return resolved;
-      res.status(502).json({ error: 'Could not retrieve the PDF from Telegram. Please try again.' });
+      if (await restoreTelegramFile(fileId, resolved)) return resolved;
+      res.status(502).json({ error: 'Could not retrieve the file from Telegram. Please try again.' });
       return null;
     }
   }
@@ -806,6 +807,7 @@ async function startServer() {
 
     res.json({
       profile: toPublicProfile(student, store),
+      homework: (store.homework ?? []).filter(h => h.classId === student.classId),
       paymentAccount: {
         upiId: store.settings.instituteUpiId,
         qr: await QRCode.toDataURL('upi://pay?' + new URLSearchParams({
@@ -1339,6 +1341,25 @@ async function startServer() {
   });
 
   // ─── ADMIN CONSOLE ROUTES ──────────────────────────────────────────────────
+  app.post('/api/admin/homework', requireAdmin, (req, res) => {
+    const store = getStore();
+    const { classId, title, instructions, materialId } = req.body ?? {};
+    if (!store.classes.some(c => c.id === classId) || typeof title !== 'string' || !title.trim() || title.length > 160 ||
+        typeof instructions !== 'string' || !instructions.trim() || instructions.length > 5000) {
+      res.status(400).json({ error: 'Choose a class and enter a title and instructions.' });
+      return;
+    }
+    if (materialId && !store.materials.some(m => m.id === materialId && m.classId === classId && !m.studentId)) {
+      res.status(400).json({ error: 'Choose a shared material from the assigned class.' });
+      return;
+    }
+    const item = { id: newId('hw'), classId, title: title.trim(), instructions: instructions.trim(), materialId: materialId || undefined, createdAt: new Date().toISOString() };
+    (store.homework ??= []).unshift(item);
+    saveStore();
+    broadcastEvent('homework', { id: item.id }, c => c.classId === classId);
+    res.status(201).json({ id: item.id });
+  });
+
   app.get('/api/admin/bootstrap', requireAdmin, async (_req, res) => {
     const store = getStore();
     const students = store.users
@@ -1446,6 +1467,7 @@ async function startServer() {
 
     res.json({
       stats,
+      homework: store.homework ?? [],
       classes: store.classes,
       subjects: store.subjects,
       students,
@@ -1768,6 +1790,7 @@ async function startServer() {
       return;
     }
     store.materials.splice(idx, 1);
+    if (store.telegramVideoFileIds) delete store.telegramVideoFileIds[req.params.id];
     if (store.telegramPdfFileIds) delete store.telegramPdfFileIds[req.params.id];
     saveStore();
     res.json({ ok: true });
@@ -2365,7 +2388,7 @@ async function startServer() {
 
         const storedFile = session.tempFilePath;
         const storedPath = storedFile ? path.resolve(UPLOADS_DIR, path.basename(storedFile)) : '';
-        if (!storedPath || !storedPath.startsWith(UPLOADS_DIR + path.sep) || (!fs.existsSync(storedPath) && !session.telegramPdfFileId)) {
+        if (!storedPath || !storedPath.startsWith(UPLOADS_DIR + path.sep) || (!fs.existsSync(storedPath) && !session.telegramPdfFileId && !session.telegramVideoFileId)) {
           store.telegramSessions[chatId] = { chatId, state: 'idle', updatedAt: new Date().toISOString() };
           saveStore();
           await answerCallbackQuery(cqId, 'File missing. Please upload again.', true);
@@ -2401,6 +2424,7 @@ async function startServer() {
         } else {
           store.materials.unshift(mat);
         }
+        if (session.telegramVideoFileId) (store.telegramVideoFileIds ??= {})[mat.id] = session.telegramVideoFileId;
         if (session.telegramPdfFileId) {
           (store.telegramPdfFileIds ??= {})[mat.id] = session.telegramPdfFileId;
         }
@@ -2572,6 +2596,7 @@ async function startServer() {
         state: 'awaiting_class',
         tempFileName: fileName,
         tempFilePath: download.storedName,
+        telegramVideoFileId: isPdf ? undefined : fileId,
         telegramPdfFileId: isPdf ? fileId : undefined,
         fileType,
         mimeType: download.mimeType,

@@ -1,3 +1,5 @@
+import { HomeworkPanel } from './HomeworkPanel';
+import type { Homework } from '../types';
 import React, { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Badge as AntBadge,
@@ -144,6 +146,7 @@ interface AdminBootstrapData {
   subjects: SubjectItem[];
   students: UserProfile[];
   materials: MaterialItem[];
+  homework?: Homework[];
   announcements: AnnouncementItem[];
   invoices: FeeInvoice[];
   tests: OnlineTestSummary[];
@@ -161,6 +164,7 @@ interface AdminBootstrapData {
 }
 
 type AdminSection =
+  | 'homework'
   | 'overview'
   | 'students'
   | 'enquiries'
@@ -984,11 +988,13 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
       icon: CreditCard,
       count: data?.invoices.filter((i) => i.status === 'pending_verification').length || undefined,
     },
+    { id: 'homework', label: 'Homework', icon: BookOpen },
     { id: 'notifications', label: 'Notifications', icon: Bell },
     { id: 'telegram', label: 'Telegram & App', icon: Smartphone },
   ];
 
   const antdSidebarItems = [
+    { key: 'homework', icon: <BookOutlined />, label: 'Homework' },
     { key: 'overview', icon: <DashboardOutlined />, label: 'Overview' },
     {
       key: 'students',
@@ -1338,6 +1344,7 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
               )}
 
               {/* ─── STUDENTS & LOGIN PROVISIONING ────────────────────────── */}
+              {section === 'homework' && <HomeworkPanel homework={data.homework ?? []} materials={data.materials} admin={{ classes: data.classes, token, refresh: fetchBootstrap }} />}
               {section === 'students' && (
                 <>
                   <Frame>
@@ -2029,7 +2036,7 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                                     )
                                   )
                                 }
-                                placeholder="Enter question text..."
+                                placeholder="Enter question text; use $x^2$ for LaTeX."
                               />
                               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                                 {q.options.map((opt, optIdx) => (

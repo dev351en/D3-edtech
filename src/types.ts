@@ -31,6 +31,15 @@ export interface UserProfile {
   avatarPath?: string;
 }
 
+export interface Homework {
+  id: string;
+  classId: string;
+  title: string;
+  instructions: string;
+  materialId?: string;
+  createdAt: string;
+}
+
 export interface MaterialItem {
   id: string;
   title: string;

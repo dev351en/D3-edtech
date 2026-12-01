@@ -41,6 +41,7 @@ export interface StoredTelegramSession {
   tempFileName?: string;
   tempFilePath?: string;
   telegramPdfFileId?: string;
+  telegramVideoFileId?: string;
   fileType?: 'pdf' | 'video' | 'video_link';
   mimeType?: string;
   classId?: string;
@@ -89,6 +90,8 @@ export interface PortalDatabase {
   subjects: SubjectItem[];
   users: StoredUser[];
   materials: MaterialItem[];
+  homework?: import('../src/types.ts').Homework[];
+  telegramVideoFileIds?: Record<string, string>;
   telegramPdfFileIds?: Record<string, string>;
   documentViews: DocumentViewLog[];
   announcements: AnnouncementItem[];

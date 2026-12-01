@@ -1,3 +1,5 @@
+import { HomeworkPanel } from './HomeworkPanel';
+import type { Homework } from '../types';
 import React, { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
 import {
   Alert,
@@ -78,6 +80,7 @@ interface StudentBootstrapData {
   profile: UserProfile;
   subjects: SubjectItem[];
   materials: MaterialItem[];
+  homework?: Homework[];
   announcements: AnnouncementItem[];
   invoices: FeeInvoice[];
   tests: OnlineTestSummary[];
@@ -85,7 +88,7 @@ interface StudentBootstrapData {
   analytics: StudentTestAnalytics;
 }
 
-type StudentTab = 'home' | 'library' | 'tests' | 'fees' | 'notices' | 'profile';
+type StudentTab = 'homework' | 'home' | 'library' | 'tests' | 'fees' | 'notices' | 'profile';
 type TestsSubTab = 'tests' | 'analytics';
 
 interface StudentPortalProps {
@@ -95,6 +98,7 @@ interface StudentPortalProps {
 }
 
 const TAB_LABELS: Record<StudentTab, string> = {
+  homework: 'Homework',
   home: 'Overview',
   library: 'Course Library',
   tests: 'Assessments & Analytics',
@@ -213,7 +217,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
           placement: 'topRight',
         });
         fetchBootstrap();
-      } else if (eventType === 'material_published' || eventType === 'test_published') {
+      } else if (eventType === 'homework' || eventType === 'material_published' || eventType === 'test_published') {
         fetchBootstrap();
       }
     });
@@ -433,6 +437,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
 
   const menuItems: MenuProps['items'] = [
     { key: 'home', icon: <DashboardOutlined />, label: 'Overview' },
+    { key: 'homework', icon: <BookOutlined />, label: 'Homework' },
     { key: 'library', icon: <BookOutlined />, label: 'Course Library' },
     { key: 'tests', icon: <SafetyCertificateOutlined />, label: 'Assessments' },
     { key: 'fees', icon: <CreditCardOutlined />, label: 'Tuition & Fees' },
@@ -451,6 +456,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
 
   const mobileNavItems: { id: StudentTab; label: string; icon: React.ReactNode }[] = [
     { id: 'home', label: 'Overview', icon: <DashboardOutlined /> },
+    { id: 'homework', icon: <BookOutlined />, label: 'Homework' },
     { id: 'library', label: 'Library', icon: <BookOutlined /> },
     { id: 'tests', label: 'Tests', icon: <SafetyCertificateOutlined /> },
     { id: 'fees', label: 'Fees', icon: <CreditCardOutlined /> },
@@ -1379,6 +1385,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
               )}
 
               {/* ─── PERSONALIZED FEES & UPI QR ───────────────────────────── */}
+              {tab === 'homework' && <HomeworkPanel homework={data.homework ?? []} materials={data.materials} openMaterial={setActiveMaterial} />}
               {tab === 'fees' && (
                 <div className="flex flex-col gap-5">
                   <Card className="border-border">
@@ -1841,7 +1848,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
         aria-label="Mobile Learner Navigation"
         className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card md:hidden"
       >
-        <div className="grid grid-cols-5">
+        <div className="grid grid-cols-6">
           {mobileNavItems.map((item) => {
             const active = tab === item.id;
             return (

@@ -359,14 +359,14 @@ export async function downloadTelegramFile(
 }
 
 /** Inline keyboard builders for the upload flow */
-const pendingPdfReads = new Map<string, Promise<boolean>>();
+const pendingFileReads = new Map<string, Promise<boolean>>();
 
-export function restoreTelegramPdf(fileId: string, destination: string): Promise<boolean> {
-  const pending = pendingPdfReads.get(destination);
+export function restoreTelegramFile(fileId: string, destination: string): Promise<boolean> {
+  const pending = pendingFileReads.get(destination);
   if (pending) return pending;
   const restore = (async () => {
     const dir = path.dirname(destination);
-    const file = await downloadTelegramFile(fileId, 'cache.pdf', dir, 'application/pdf');
+    const file = await downloadTelegramFile(fileId, 'cache-file', dir);
     if (!file.ok) return false;
     const temporary = path.join(dir, file.storedName);
     try {
@@ -375,8 +375,8 @@ export function restoreTelegramPdf(fileId: string, destination: string): Promise
     } finally {
       await fs.promises.rm(temporary, { force: true });
     }
-  })().catch(() => false).finally(() => pendingPdfReads.delete(destination));
-  pendingPdfReads.set(destination, restore);
+  })().catch(() => false).finally(() => pendingFileReads.delete(destination));
+  pendingFileReads.set(destination, restore);
   return restore;
 }
 

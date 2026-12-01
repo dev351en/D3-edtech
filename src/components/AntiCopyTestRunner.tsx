@@ -1,3 +1,4 @@
+import { MathText } from './MathText';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
@@ -651,7 +652,7 @@ export const AntiCopyTestRunner: React.FC<AntiCopyTestRunnerProps> = ({
                 </div>
 
                 <h2 className="text-lg leading-relaxed font-semibold text-foreground sm:text-xl">
-                  {question.prompt}
+                  <MathText text={question.prompt} />
                 </h2>
 
                 <div
@@ -690,7 +691,7 @@ export const AntiCopyTestRunner: React.FC<AntiCopyTestRunnerProps> = ({
                         >
                           {letter}
                         </span>
-                        <span className="leading-snug">{opt}</span>
+                        <span className="leading-snug"><MathText text={opt} /></span>
                       </button>
                     );
                   })}

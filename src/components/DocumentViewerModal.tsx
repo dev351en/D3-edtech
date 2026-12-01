@@ -69,6 +69,14 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
       }).catch(() => {});
     }
 
+    if (material.fileType === 'video') {
+      setError(null);
+      setLoading(true);
+      fetchAuthorizedBlob(`/api/materials/${material.id}/file`, token)
+        .then(blob => { if (active) setNativeBlobUrl(URL.createObjectURL(blob)); })
+        .catch(err => { if (active) setError(err.message || 'Unable to load video.'); })
+        .finally(() => { if (active) setLoading(false); });
+    }
     if (material.fileType === 'pdf') {
       setLoading(true);
       setError(null);
@@ -459,7 +467,8 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
               <div className="aspect-video w-full overflow-hidden rounded-lg border border-border bg-background relative">
                 <video
                   ref={videoRef}
-                  src={`${apiUrl(`/api/materials/${material.id}/file`)}`}
+                  src={nativeBlobUrl ?? undefined}
+                  playsInline
                   controls
                   controlsList="nodownload"
                   onError={handleVideoError}
@@ -549,12 +558,3 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
     </Modal>
   );
 };
-
-// Helper to get API URL (same as in api.ts)
-function apiUrl(path: string): string {
-  const RAW_API_BASE = (import.meta.env.VITE_API_URL as string | undefined)?.trim() ?? '';
-  const API_BASE = RAW_API_BASE.replace(/\/+$/, '');
-  if (!API_BASE) return path;
-  if (/^https?:\/\//i.test(path)) return path;
-  return `${API_BASE}${path.startsWith('/') ? path : `/${path}`}`;
-}
