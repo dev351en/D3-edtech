@@ -29,19 +29,8 @@ export const LandingClasses: React.FC = () => (
         description="Choose your class or exam to ask about subjects and lesson times."
       />
 
-      <div className="mt-6 flex flex-wrap items-center gap-4 border-y border-border py-3 text-sm">
-        <strong>School curricula</strong>
-        <img
-          src="/images/cbse.png"
-          alt="CBSE"
-          className="h-10 w-32 rounded bg-white object-contain p-1"
-        />
-        <img
-          src="/images/ib.svg"
-          alt="International Baccalaureate"
-          className="size-10 rounded bg-white object-contain p-1"
-        />
-        <span>IB · ICSE / ISC · State boards</span>
+      <div className="mt-6 border-y border-border py-4"><h3 className="text-sm font-semibold">School curricula and NCERT resources</h3>
+        <ul className="mt-3 flex list-none flex-wrap items-center gap-x-5 gap-y-3 p-0">{[['CBSE','cbse.png'],['IB','ib.svg'],['Cambridge International','cambridge.png'],['Gujarat State Board','gseb.png'],['Maharashtra State Board','maharashtra-board.png'],['NCERT textbooks','ncert.png']].map(([name,file])=><li key={file} className="flex items-center gap-2 text-xs"><img src={'/images/'+file} alt="" className="h-9 w-16 rounded bg-white object-contain p-1" loading="lazy"/>{name}</li>)}<li className="text-xs">ICSE / ISC</li></ul>
       </div>
       <div className="mt-6 grid gap-x-8 md:grid-cols-2">
         {COURSE_CATALOGUE.map((course, index) => (
@@ -66,6 +55,7 @@ export const LandingClasses: React.FC = () => (
               <p className="my-1 text-sm text-muted-foreground">
                 {course.subjects.join(', ')}
               </p>
+              <p className="my-2 text-sm leading-relaxed">{course.focus}</p>
               <div className="flex flex-wrap gap-x-4">
                 {course.grade === 13 ? (
                   <a

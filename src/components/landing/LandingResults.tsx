@@ -22,7 +22,7 @@ export const LandingResults: React.FC = () => (
             style={{ animationDelay: `${index * 50}ms` }}
           >
             <div className="flex items-start justify-between gap-2">
-              <img src={achievement.id === 'jee-advanced' ? '/images/jee-advanced.png' : '/images/nta.png'} alt={achievement.id === 'jee-advanced' ? 'JEE Advanced' : 'National Testing Agency'} className="h-12 w-24 rounded-md bg-white object-contain p-1" />
+              <a href={achievement.id==='neet'?'https://neet.nta.nic.in/':achievement.id==='jee-main'?'https://jeemain.nta.nic.in/':'https://jeeadv.ac.in/'}><img src={`/images/${achievement.id==='neet'?'neet-nmc':achievement.id==='jee-main'?'jee-main-nta':'jee-advanced-official'}.png`} alt={achievement.id==='neet'?'National Medical Commission - official NEET site':achievement.id==='jee-main'?'National Testing Agency - official JEE Main site':'Official JEE Advanced site'} className="h-12 w-24 rounded-md bg-white object-contain p-1" /></a>
               <span className="text-[9px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                 {achievement.exam}
               </span>

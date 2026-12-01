@@ -612,14 +612,14 @@ export const LandingFaq: React.FC = () => {
 
   return (
     <section id="faq" className="bg-muted/40 py-16 sm:py-20 lg:py-24">
-      <div className="mx-auto w-full max-w-[880px] px-5 sm:px-8">
+      <div className="mx-auto w-full max-w-[1100px] px-5 sm:px-8">
         <SectionHeading
           title="Answers for parents and students"
-          description="Everything worth knowing before you send an enquiry. If your question is not here, call me directly."
+          description="A few things families often ask before the first lesson."
           align="center"
         />
 
-        <div className="mt-10 flex flex-col gap-2">
+        <div className="mt-6 grid items-start gap-2 md:grid-cols-2">
           {FAQS.map((item, index) => {
             const open = openItems.includes(index);
             return (

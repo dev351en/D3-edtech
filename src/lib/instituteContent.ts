@@ -132,7 +132,7 @@ export const COURSE_CATALOGUE: CourseClass[] = [
     name: 'Classes 1–2',
     track: 'Primary foundations',
     formValue: 'Class 2',
-    focus: 'Number sense, reading confidence, curiosity about the world.',
+    focus: "Short daily practice sets (DPPs), picture worksheets and online videos for a second look at each lesson. A monthly test and small take-home assignments show what needs more practice.",
     subjects: ['Maths', 'Science', 'English', 'Social Studies'],
   },
   {
@@ -140,7 +140,7 @@ export const COURSE_CATALOGUE: CourseClass[] = [
     name: 'Classes 3–5',
     track: 'Primary foundations',
     formValue: 'Class 3',
-    focus: 'Reading, arithmetic and the first steps in science.',
+    focus: "Chapter worksheets and daily practice problems build fluency. Children can replay the online lesson videos before trying the next assignment.",
     subjects: ['Maths', 'Science', 'English', 'Social Studies'],
   },
   {
@@ -148,7 +148,7 @@ export const COURSE_CATALOGUE: CourseClass[] = [
     name: 'Classes 6–8',
     track: 'Middle-school foundations',
     formValue: 'Class 7',
-    focus: 'The three sciences start to separate. We keep them connected.',
+    focus: "Worked examples, chapter worksheets and daily practice sets connect the classroom lesson to homework. Online videos help students revisit a tricky step on their own.",
     subjects: ['Maths', 'Physics', 'Chemistry', 'Biology', 'Social Sciences'],
   },
   {
@@ -156,7 +156,7 @@ export const COURSE_CATALOGUE: CourseClass[] = [
     name: 'Classes 9–10',
     track: 'Board foundation',
     formValue: 'Class 10',
-    focus: 'Board examination readiness, built on understanding rather than recall.',
+    focus: "Board-style worksheets and timed daily practice sets give students practice showing their working. Online revision videos cover the ideas behind the questions.",
     subjects: ['Mathematics', 'Science', 'English', 'Social Sciences'],
   },
   {
@@ -164,7 +164,7 @@ export const COURSE_CATALOGUE: CourseClass[] = [
     name: 'Classes 11–12',
     track: 'Boards + JEE / NEET',
     formValue: 'Class 12 Science',
-    focus: 'Boards and competitive preparation taught as one programme, not two.',
+    focus: "Chapter worksheets, daily problem sets and online lessons support board preparation alongside NEET or JEE practice.",
     subjects: ['Physics', 'Calculus & Algebra', 'Chemistry', 'Biology'],
   },
   {
@@ -172,7 +172,7 @@ export const COURSE_CATALOGUE: CourseClass[] = [
     name: 'Olympiad Training',
     track: 'Advanced problem solving',
     formValue: 'Olympiad',
-    focus: 'Prepare for Science Olympiad Foundation exams with questions matched to your class.',
+    focus: "Reasoning worksheets and daily challenge problems come with online lesson videos. Regular timed online tests help students practise choosing an approach under exam conditions.",
     subjects: ['Mathematics', 'Physics', 'Chemistry', 'Biology'],
   },
 ];
@@ -482,12 +482,30 @@ export const ACADEMIC_GOAL_OPTIONS = [
 ] as const;
 
 export const FAQS = [
-  { q: 'Who will teach my child?', a: 'I’m Devendra, and I teach the classes myself. If your child needs a specialist for a subject, I’ll discuss that with you and stay involved in their progress.' },
-  { q: 'Can you help with our school syllabus?', a: 'Tell me your child’s class, board and the chapter they’re working on. I teach Classes 1–12, and we can also plan separately for SOF Olympiads, NEET or JEE.' },
-  { q: 'Can we choose between home tuition and a group?', a: 'Yes. I offer home visits, individual lessons and small groups of three to five. Let me know your area and which days work for you so we can check what’s available.' },
-  { q: 'Do we need to buy extra books?', a: 'No extra coaching books are needed. I prepare the notes and practice sheets, and we do a short test after each chapter to see what needs another look.' },
-  { q: 'How much are the classes?', a: 'That depends on the subject, the schedule and whether the lessons are individual or shared. Send those details in the enquiry form and I’ll call you back with the fee.' },
-  { q: 'Can I speak to you before enrolling?', a: `Of course. Call or WhatsApp me on ${CONTACT.phoneDisplay}. If you’d rather I called you, leave your number in the enquiry form.` },
+  {
+    "q": "My child gets stuck on homework. What happens then?",
+    "a": "Leave the tricky question marked in the notebook. At the next visit we can start there and work out which step stopped making sense."
+  },
+  {
+    "q": "What do we get between lessons?",
+    "a": "There are worksheets to write on, short daily practice sets and online videos to revisit. For Classes 1 and 2, there are also small assignments and a monthly test."
+  },
+  {
+    "q": "Do we need to buy another set of books?",
+    "a": "Start with the school textbook and notebook you already have. I prepare the practice sheets, so you don't need to buy coaching books to get started."
+  },
+  {
+    "q": "Can we fit lessons around school?",
+    "a": "Tell me your area and which afternoons are usually free. We can talk through a home visit, an individual lesson or a small group and see what fits."
+  },
+  {
+    "q": "How will I know if the homework is done?",
+    "a": "You can use your child's portal login. Once I've checked the notebook, you'll see the homework status and any note I've left for you."
+  },
+  {
+    "q": "Can we talk about fees before deciding?",
+    "a": "Yes. Leave your number, your child's class and the subjects you have in mind. I'll call to discuss the timetable and the fee before you decide."
+  }
 ] as const;
 
 export const SEO = {

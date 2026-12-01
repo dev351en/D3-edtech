@@ -12,7 +12,7 @@ const teachers = [
 
 export function LandingEducator() {
   return (
-    <section id="teachers" className="border-y border-border py-12 sm:py-16">
+    <section id="teachers" className="border-y border-border py-6 sm:py-8">
       <div
         id="educator"
         className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-12"
@@ -20,7 +20,7 @@ export function LandingEducator() {
         <h2 className="font-display text-3xl font-bold tracking-tight">
           Teachers
         </h2>
-        <div className="mt-6 grid gap-6 md:grid-cols-2">
+        <div className="mt-3 grid gap-6 md:grid-cols-2">
           {teachers.map((teacher) => (
             <article key={teacher.name} className="flex items-center gap-4">
               <img
@@ -29,17 +29,17 @@ export function LandingEducator() {
                 width="112"
                 height="112"
                 loading="lazy"
-                className="size-24 shrink-0 rounded-xl object-cover sm:size-28"
+                className="size-16 shrink-0 rounded-xl object-cover"
               />
               <div>
                 <p className="text-sm text-muted-foreground">
                   {teacher.subject}
                 </p>
                 <h3 className="text-xl font-semibold">{teacher.name}</h3>
-                <p>{teacher.qualification}</p>
+                <details className="text-sm text-muted-foreground"><summary className="cursor-pointer">Academic background</summary><p>{teacher.qualification}</p>
                 <p className="mt-1 text-sm text-muted-foreground">
                   {teacher.detail}
-                </p>
+                </p></details>
               </div>
             </article>
           ))}
