@@ -41,7 +41,7 @@ export const buttonVariants = cva(
       },
       variant: {
         default:
-          "border-primary bg-primary text-primary-foreground hover:bg-[var(--primary-hover)] data-pressed:bg-[var(--primary-hover)] data-pressed:scale-[0.97] *:data-[slot=button-loading-indicator]:text-primary-foreground",
+          "border-primary bg-primary text-primary-foreground shadow-[var(--shadow-primary)] hover:bg-[var(--primary-hover)] hover:shadow-[0_4px_14px_-2px_rgb(79_70_229/0.5)] data-pressed:bg-[var(--primary-hover)] data-pressed:scale-[0.97] *:data-[slot=button-loading-indicator]:text-primary-foreground",
         destructive:
           "border-destructive bg-destructive text-destructive-foreground hover:bg-[var(--destructive-hover)] data-pressed:bg-[var(--destructive-hover)] data-pressed:scale-[0.97] *:data-[slot=button-loading-indicator]:text-destructive-foreground",
         "destructive-outline":

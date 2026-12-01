@@ -73,9 +73,9 @@ export const SubjectEmblem: React.FC<SubjectEmblemProps> = ({
 
   return (
     <div
-      className={`relative flex shrink-0 items-center justify-center overflow-hidden border border-[#0D2347] bg-[#071A36] text-white ${sizeClass} ${className}`}
+      className={`relative flex shrink-0 items-center justify-center overflow-hidden border border-[#221E5E] bg-[#17143A] text-white ${sizeClass} ${className}`}
       style={{
-        background: `linear-gradient(145deg, ${theme.gradientFrom} 0%, #071A36 100%)`,
+        background: `linear-gradient(145deg, ${theme.gradientFrom} 0%, #17143A 100%)`,
       }}
       aria-hidden="true"
     >
@@ -122,7 +122,7 @@ export const ClassShieldCrest: React.FC<ClassShieldCrestProps> = ({
       <svg viewBox="0 0 80 90" className="size-full" aria-hidden="true">
         <path
           d="M40 12 L65 21 V48 C65 65 54 76 40 82 C26 76 15 65 15 48 V21 Z"
-          fill="#1447B8"
+          fill="#6366F1"
           stroke="#93C5FD"
           strokeWidth="2.5"
         />
@@ -133,7 +133,7 @@ export const ClassShieldCrest: React.FC<ClassShieldCrestProps> = ({
           fill="#DBEAFE"
           fontSize="9.5"
           fontWeight="700"
-          fontFamily="Fraunces, Georgia, serif"
+          fontFamily="Sora, 'DM Sans', sans-serif"
           letterSpacing="0.8"
         >
           {topWord}
@@ -145,7 +145,7 @@ export const ClassShieldCrest: React.FC<ClassShieldCrestProps> = ({
           fill="#FFFFFF"
           fontSize="26"
           fontWeight="800"
-          fontFamily="Fraunces, Georgia, serif"
+          fontFamily="Sora, 'DM Sans', sans-serif"
         >
           {displayNum}
         </text>
@@ -171,7 +171,7 @@ export const CompanionPoseAvatar: React.FC<CompanionPoseAvatarProps> = ({
 
   return (
     <div
-      className={`flex shrink-0 items-center justify-center rounded-lg border border-[#0D2347] bg-[#071A36] text-xs font-semibold text-white ${dims} ${className}`}
+      className={`flex shrink-0 items-center justify-center rounded-lg border border-[#221E5E] bg-[#17143A] text-xs font-semibold text-white ${dims} ${className}`}
     >
       {pose.label}
     </div>
@@ -247,7 +247,7 @@ export const AchievementMedallion: React.FC<{ achievement: StudentAchievement }>
     <div
       className={`flex flex-col gap-2.5 rounded-lg border p-3.5 transition-colors ${
         unlocked
-          ? 'border-[#C7D5EC] bg-[#F6F9FE]'
+          ? 'border-[#ccd2ee] bg-[#f4f6fe]'
           : 'border-border bg-muted/45 opacity-65'
       }`}
     >
@@ -255,8 +255,8 @@ export const AchievementMedallion: React.FC<{ achievement: StudentAchievement }>
         <div
           className={`flex size-9 items-center justify-center rounded-lg ${
             unlocked
-              ? 'bg-[#1447B8] text-white'
-              : 'bg-[#E5E9F0] text-[#697A8F]'
+              ? 'bg-[#6366F1] text-white'
+              : 'bg-[#e8eaf4] text-[#6b7494]'
           }`}
           aria-hidden="true"
         >
@@ -266,7 +266,7 @@ export const AchievementMedallion: React.FC<{ achievement: StudentAchievement }>
         </div>
         <span
           className={`text-[11px] font-medium ${
-            unlocked ? 'text-[#1447B8]' : 'text-muted-foreground'
+            unlocked ? 'text-[#6366F1]' : 'text-muted-foreground'
           }`}
         >
           {unlocked ? 'Earned' : 'Locked'}
@@ -300,7 +300,7 @@ export const SegmentedProgressBar: React.FC<SegmentedProgressBarProps> = ({
             <span
               key={idx}
               className={`h-2 flex-1 rounded-xs transition-colors ${
-                active ? 'bg-[#1447B8]' : 'bg-[#E2E6EC]'
+                active ? 'bg-[#6366F1]' : 'bg-[#e6e8f2]'
               }`}
             />
           );

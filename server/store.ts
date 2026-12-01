@@ -1302,7 +1302,7 @@ export function isSupabaseStoreActive(): boolean {
   return supabaseStoreActive;
 }
 
-function supabaseConfigIssue(): string | null {
+export function supabaseConfigIssue(): string | null {
   const url = process.env.SUPABASE_URL?.trim();
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
   if (!url) return 'missing_url';
@@ -1312,7 +1312,7 @@ function supabaseConfigIssue(): string | null {
   return null;
 }
 
-function classifySupabaseError(err: unknown): string {
+export function classifySupabaseError(err: unknown): string {
   const message = (err instanceof Error ? err.message : String(err)).toLowerCase();
   if (message.includes('does not exist') || message.includes('42p01') || message.includes('schema cache')) {
     return 'table_missing';

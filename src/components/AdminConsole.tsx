@@ -1077,9 +1077,9 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
   );
 
   return (
-    <div className="flex min-h-screen bg-[#f5f7fa] text-[#141e2e]">
-      {/* Classic Ant Design Pro Dark Navy Sidebar (#001529) */}
-      <aside className="hidden w-[248px] shrink-0 flex-col justify-between bg-[#001529] text-white lg:flex">
+    <div className="flex min-h-screen bg-[#f6f7fb] text-[#171a2b]">
+      {/* Classic Ant Design Pro Dark Navy Sidebar (#14112e) */}
+      <aside className="hidden w-[248px] shrink-0 flex-col justify-between bg-[#14112e] text-white lg:flex">
         <div className="flex flex-col">
           <div className="flex h-16 items-center gap-3 border-b border-white/10 px-5">
             <img
@@ -1122,9 +1122,9 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
         width={260}
         title={<span className="text-white">D3V3NDRA Admin</span>}
         styles={{
-          header: { background: '#001529', borderBottom: '1px solid rgba(255,255,255,0.1)' },
-          body: { background: '#001529', padding: '12px 0' },
-          footer: { background: '#001529', borderTop: '1px solid rgba(255,255,255,0.1)' },
+          header: { background: '#14112e', borderBottom: '1px solid rgba(255,255,255,0.1)' },
+          body: { background: '#14112e', padding: '12px 0' },
+          footer: { background: '#14112e', borderTop: '1px solid rgba(255,255,255,0.1)' },
         }}
         footer={
           <AntButton
@@ -1144,7 +1144,7 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
       {/* Main Workspace */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Sticky Ant Design Top Bar */}
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-4 border-b border-[#e6ebf2] bg-white px-4 sm:px-8">
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-4 border-b border-[#e7e9f2] bg-white px-4 sm:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <AntButton
               type="text"
@@ -1194,7 +1194,7 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                 <>
                   <AntRow gutter={[16, 16]}>
                     <AntCol xs={24} sm={12} lg={6}>
-                      <AntCard className="h-full border-[#e6ebf2]" styles={{ body: { padding: 20 } }}>
+                      <AntCard className="h-full border-[#e7e9f2]" styles={{ body: { padding: 20 } }}>
                         <AntStatistic
                           title="Enrolled Learners"
                           value={data.stats.totalStudents}
@@ -1206,7 +1206,7 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                       </AntCard>
                     </AntCol>
                     <AntCol xs={24} sm={12} lg={6}>
-                      <AntCard className="h-full border-[#e6ebf2]" styles={{ body: { padding: 20 } }}>
+                      <AntCard className="h-full border-[#e7e9f2]" styles={{ body: { padding: 20 } }}>
                         <AntStatistic
                           title="Collected Tuition"
                           value={formatInr(data.stats.collectedFeesInr)}
@@ -1214,7 +1214,7 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                             content: {
                               fontFamily: 'var(--font-mono)',
                               fontWeight: 700,
-                              color: '#16a34a',
+                              color: '#15803d',
                             },
                           }}
                         />
@@ -1224,7 +1224,7 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                       </AntCard>
                     </AntCol>
                     <AntCol xs={24} sm={12} lg={6}>
-                      <AntCard className="h-full border-[#e6ebf2]" styles={{ body: { padding: 20 } }}>
+                      <AntCard className="h-full border-[#e7e9f2]" styles={{ body: { padding: 20 } }}>
                         <AntStatistic
                           title="Study Materials"
                           value={data.stats.totalMaterials}
@@ -1236,7 +1236,7 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                       </AntCard>
                     </AntCol>
                     <AntCol xs={24} sm={12} lg={6}>
-                      <AntCard className="h-full border-[#e6ebf2]" styles={{ body: { padding: 20 } }}>
+                      <AntCard className="h-full border-[#e7e9f2]" styles={{ body: { padding: 20 } }}>
                         <AntStatistic
                           title="Proctored Tests"
                           value={data.stats.activeTestsCount}
@@ -1244,7 +1244,7 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                             content: {
                               fontFamily: 'var(--font-mono)',
                               fontWeight: 700,
-                              color: '#1677ff',
+                              color: '#4f46e5',
                             },
                           }}
                         />

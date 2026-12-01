@@ -14,8 +14,8 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
-  --font-display: "Fraunces", "Georgia", serif;
-  --font-heading: "Fraunces", "Georgia", serif;
+  --font-display: "Sora", "DM Sans", sans-serif;
+  --font-heading: "Sora", "DM Sans", sans-serif;
   --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
@@ -61,72 +61,72 @@
 }
 
 /* ────────────────────────────────────────────────────────────── */
-/* Light mode — warm paper, deep ink, refined blue accent          */
+/* Light mode — cool paper, ink text, indigo primary                */
 /* ────────────────────────────────────────────────────────────── */
 :root {
   color-scheme: light;
-  --radius: 0.625rem;
+  --radius: 0.875rem;
 
-  --background: #faf9f6;
-  --foreground: #1a1a2e;
+  --background: #f6f7fb;
+  --foreground: #171a2b;
   --card: #ffffff;
-  --card-foreground: #1a1a2e;
+  --card-foreground: #171a2b;
   --popover: #ffffff;
-  --popover-foreground: #1a1a2e;
+  --popover-foreground: #171a2b;
 
-  --primary: #1e3a5f;
+  --primary: #4f46e5;
   --primary-foreground: #ffffff;
-  --primary-hover: #162d4a;
-  --primary-light: #e8eef5;
+  --primary-hover: #4338ca;
+  --primary-light: #e0e7ff;
 
-  --secondary: #f3f1ec;
-  --secondary-foreground: #1a1a2e;
+  --secondary: #eef0f6;
+  --secondary-foreground: #171a2b;
 
-  --muted: #f3f1ec;
-  --muted-foreground: #6b6b7a;
+  --muted: #f1f2f8;
+  --muted-foreground: #626b85;
 
-  --accent: #e8eef5;
-  --accent-foreground: #1e3a5f;
+  --accent: #eef0fe;
+  --accent-foreground: #4338ca;
 
-  --destructive: #b91c1c;
-  --destructive-foreground: #fef2f2;
-  --destructive-hover: #991b1b;
+  --destructive: #e11d48;
+  --destructive-foreground: #fff1f2;
+  --destructive-hover: #be123c;
 
-  --success: #166534;
+  --success: #15803d;
   --success-foreground: #dcfce7;
 
-  --warning: #b45309;
+  --warning: #d97706;
   --warning-foreground: #fef3c7;
 
-  --info: #1e3a5f;
-  --info-foreground: #dbeafe;
+  --info: #4f46e5;
+  --info-foreground: #e0e7ff;
 
-  --border: #e8e4dc;
-  --input: #e8e4dc;
-  --ring: #1e3a5f;
+  --border: #e7e9f2;
+  --input: #dfe2ee;
+  --ring: #6366f1;
 
   --sidebar: #ffffff;
-  --sidebar-foreground: #1a1a2e;
-  --sidebar-primary: #1e3a5f;
+  --sidebar-foreground: #171a2b;
+  --sidebar-primary: #4f46e5;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #f3f1ec;
-  --sidebar-accent-foreground: #1e3a5f;
-  --sidebar-border: #e8e4dc;
-  --sidebar-ring: #1e3a5f;
+  --sidebar-accent: #eef0f6;
+  --sidebar-accent-foreground: #4338ca;
+  --sidebar-border: #e7e9f2;
+  --sidebar-ring: #6366f1;
 
-  /* Deep brand blue — dark surfaces that sit outside the light/dark pair */
-  --brand-deep: #071a36;
-  --brand-deep-2: #0a2347;
-  /* WhatsApp brand green, readable on the deep blue footer */
+  /* Deep indigo brand surfaces (hero, footer) shared across themes  */
+  --brand-deep: #17143a;
+  --brand-deep-2: #221e5e;
+  /* WhatsApp brand green, readable on the deep indigo footer */
   --brand-whatsapp: #25d366;
 
   /* ── Motion tokens ─────────────────────────────────────────────── */
-  /* One easing personality for every transition in the product.      */
-  --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Astryx personality: expo-out for enter/exit, snappy for presses. */
+  --ease-smooth: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-snappy: cubic-bezier(0.2, 0.6, 0.3, 1);
   --dur-fast: 150ms;
-  --dur-enter: 500ms;
-  --dur-enter-slow: 700ms;
+  --dur-enter: 450ms;
+  --dur-enter-slow: 650ms;
 
   /* ── Z-index tokens ────────────────────────────────────────────── */
   --z-dropdown: 100;
@@ -138,88 +138,90 @@
   --z-tooltip: 700;
   --z-toast: 800;
 
-  /* ── Shadow tokens ─────────────────────────────────────────────── */
-  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
-  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
-  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
-  --shadow-2xl: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+  /* ── Shadow tokens — soft, indigo-tinted ───────────────────────── */
+  --shadow-xs: 0 1px 2px 0 rgb(23 26 43 / 0.06);
+  --shadow-sm: 0 1px 3px 0 rgb(23 26 43 / 0.08), 0 1px 2px -1px rgb(23 26 43 / 0.06);
+  --shadow-md: 0 4px 8px -2px rgb(23 26 43 / 0.08), 0 2px 4px -2px rgb(23 26 43 / 0.06);
+  --shadow-lg: 0 12px 24px -8px rgb(23 26 43 / 0.12), 0 4px 8px -4px rgb(23 26 43 / 0.08);
+  --shadow-xl: 0 20px 40px -12px rgb(79 70 229 / 0.16);
+  --shadow-2xl: 0 24px 64px -16px rgb(23 26 43 / 0.28);
+  --shadow-primary: 0 2px 8px -2px rgb(79 70 229 / 0.45), 0 1px 2px rgb(79 70 229 / 0.3);
 }
 
 /* ────────────────────────────────────────────────────────────── */
-/* Dark mode — deep charcoal, warm white, refined blue accent      */
+/* Dark mode — deep indigo-black surfaces, indigo-400 primary       */
 /* ────────────────────────────────────────────────────────────── */
 .dark {
   color-scheme: dark;
-  --radius: 0.625rem;
+  --radius: 0.875rem;
 
-  --background: #0c0e14;
-  --foreground: #f0efe8;
-  --card: #13161e;
-  --card-foreground: #f0efe8;
-  --popover: #13161e;
-  --popover-foreground: #f0efe8;
+  --background: #0b0d17;
+  --foreground: #eceef8;
+  --card: #141728;
+  --card-foreground: #eceef8;
+  --popover: #171b2e;
+  --popover-foreground: #eceef8;
 
-  --primary: #60a5fa;
-  --primary-foreground: #0c0e14;
-  --primary-hover: #3b82f6;
-  --primary-light: #1e2a3e;
+  --primary: #818cf8;
+  --primary-foreground: #10131f;
+  --primary-hover: #a5b4fc;
+  --primary-light: #23264a;
 
-  --secondary: #1a1e28;
-  --secondary-foreground: #f0efe8;
+  --secondary: #1a1e30;
+  --secondary-foreground: #eceef8;
 
-  --muted: #1a1e28;
-  --muted-foreground: #8a8a9a;
+  --muted: #161a2b;
+  --muted-foreground: #9aa3c0;
 
-  --accent: #1e2a3e;
-  --accent-foreground: #3b82f6;
+  --accent: #23264a;
+  --accent-foreground: #a5b4fc;
 
-  --destructive: #ef4444;
-  --destructive-foreground: #fef2f2;
-  --destructive-hover: #dc2626;
+  --destructive: #fb7185;
+  --destructive-foreground: #3f0d18;
+  --destructive-hover: #f43f5e;
 
-  --success: #22c55e;
-  --success-foreground: #0c0e14;
+  --success: #34d399;
+  --success-foreground: #04241a;
 
-  --warning: #f59e0b;
-  --warning-foreground: #0c0e14;
+  --warning: #fbbf24;
+  --warning-foreground: #3b2503;
 
-  --info: #60a5fa;
-  --info-foreground: #dbeafe;
+  --info: #818cf8;
+  --info-foreground: #1e1b4b;
 
-  --border: #2a2e3a;
-  --input: #2a2e3a;
-  --ring: #60a5fa;
+  --border: #262b42;
+  --input: #2c3149;
+  --ring: #818cf8;
 
-  --sidebar: #13161e;
-  --sidebar-foreground: #f0efe8;
-  --sidebar-primary: #60a5fa;
-  --sidebar-primary-foreground: #0c0e14;
-  --sidebar-accent: #1e2a3e;
-  --sidebar-accent-foreground: #60a5fa;
-  --sidebar-border: #2a2e3a;
-  --sidebar-ring: #60a5fa;
+  --sidebar: #10131f;
+  --sidebar-foreground: #eceef8;
+  --sidebar-primary: #818cf8;
+  --sidebar-primary-foreground: #10131f;
+  --sidebar-accent: #1a1e30;
+  --sidebar-accent-foreground: #a5b4fc;
+  --sidebar-border: #262b42;
+  --sidebar-ring: #818cf8;
 
-  /* Dark surfaces use the same deep brand blue as light mode. */
-  --brand-deep: #071a36;
-  --brand-deep-2: #0a2347;
+  /* Dark surfaces use the same deep indigo brand as light mode. */
+  --brand-deep: #17143a;
+  --brand-deep-2: #221e5e;
   --brand-whatsapp: #25d366;
 
   /* Shadow tokens (dark mode) */
-  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.1);
-  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.2), 0 1px 2px -1px rgb(0 0 0 / 0.2);
-  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.2), 0 2px 4px -2px rgb(0 0 0 / 0.2);
-  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.2), 0 4px 6px -4px rgb(0 0 0 / 0.2);
-  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.2), 0 8px 10px -6px rgb(0 0 0 / 0.2);
-  --shadow-2xl: 0 25px 50px -12px rgb(0 0 0 / 0.4);
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.3);
+  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.4), 0 1px 2px -1px rgb(0 0 0 / 0.4);
+  --shadow-md: 0 4px 8px -2px rgb(0 0 0 / 0.4), 0 2px 4px -2px rgb(0 0 0 / 0.4);
+  --shadow-lg: 0 12px 24px -8px rgb(0 0 0 / 0.5), 0 4px 8px -4px rgb(0 0 0 / 0.4);
+  --shadow-xl: 0 20px 40px -12px rgb(0 0 0 / 0.55);
+  --shadow-2xl: 0 24px 64px -16px rgb(0 0 0 / 0.65);
+  --shadow-primary: 0 2px 10px -2px rgb(129 140 248 / 0.35);
 
   /* Motion tokens are shared across themes. */
-  --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-smooth: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-snappy: cubic-bezier(0.2, 0.6, 0.3, 1);
   --dur-fast: 150ms;
-  --dur-enter: 500ms;
-  --dur-enter-slow: 700ms;
+  --dur-enter: 450ms;
+  --dur-enter-slow: 650ms;
 
   /* Transition tokens */
   --dur-instant: 50ms;
@@ -449,7 +451,7 @@ main {
   }
   .lift:hover {
     transform: translateY(-3px);
-    box-shadow: 0 20px 44px -26px rgb(7 26 54 / 0.4);
+    box-shadow: 0 20px 44px -24px rgb(79 70 229 / 0.30);
   }
   .lift:active {
     transform: translateY(-1px) scale(0.995);
@@ -523,5 +525,5 @@ footer[tabindex='-1']:focus {
 /* ────────────────────────────────────────────────────────────── */
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: var(--muted); }
-::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--muted-foreground); }

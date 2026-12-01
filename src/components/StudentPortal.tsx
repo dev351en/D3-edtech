@@ -573,7 +573,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
   ];
 
   return (
-    <Layout className="min-h-screen bg-[#f5f7fa]">
+    <Layout className="min-h-screen bg-[#f6f7fb]">
       <a href="#student-main-content" className="skip-link">
         Skip to content
       </a>
@@ -586,19 +586,19 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
         collapsible
         collapsed={siderCollapsed}
         trigger={null}
-        className="!hidden border-e border-[#e6ebf2] md:!block"
+        className="!hidden border-e border-[#e7e9f2] md:!block"
       >
         <div className="sticky top-0 flex h-screen flex-col">
-          <div className="flex h-16 items-center gap-2.5 border-b border-[#e6ebf2] px-4">
+          <div className="flex h-16 items-center gap-2.5 border-b border-[#e7e9f2] px-4">
             <img
               src="/assets/aistudio/image_b4e16012.png"
               alt="D3V3NDRA Edtech Solutions"
               referrerPolicy="no-referrer"
-              className="size-8 shrink-0 rounded-md border border-[#e6ebf2] bg-white object-contain p-0.5"
+              className="size-8 shrink-0 rounded-md border border-[#e7e9f2] bg-white object-contain p-0.5"
             />
             {!siderCollapsed && (
               <div className="min-w-0 leading-tight">
-                <Text strong className="block truncate text-sm text-[#141e2e]">
+                <Text strong className="block truncate text-sm text-[#171a2b]">
                   D3V3NDRA LMS
                 </Text>
                 <Text type="secondary" className="block truncate text-[11px]">
@@ -619,12 +619,12 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
           </div>
 
           {!siderCollapsed && (
-            <div className="border-t border-[#e6ebf2] p-3">
-              <div className="rounded-lg bg-[#f8fafc] p-3">
+            <div className="border-t border-[#e7e9f2] p-3">
+              <div className="rounded-lg bg-[#f4f5fa] p-3">
                 <Text type="secondary" className="block text-[11px]">
                   Learner ID
                 </Text>
-                <Text strong className="font-mono text-xs text-[#141e2e]">
+                <Text strong className="font-mono text-xs text-[#171a2b]">
                   {profile.rollNumber}
                 </Text>
               </div>
@@ -633,9 +633,9 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
         </div>
       </Sider>
 
-      <Layout className="bg-[#f5f7fa]">
+      <Layout className="bg-[#f6f7fb]">
         {/* Sticky Corporate Top Header */}
-        <Header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-[#e6ebf2] bg-white px-4 sm:px-6">
+        <Header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-[#e7e9f2] bg-white px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <Button
               type="text"
@@ -649,9 +649,9 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                 src="/assets/aistudio/image_b4e16012.png"
                 alt="D3V3NDRA"
                 referrerPolicy="no-referrer"
-                className="size-7 rounded-md border border-[#e6ebf2] bg-white object-contain p-0.5"
+                className="size-7 rounded-md border border-[#e7e9f2] bg-white object-contain p-0.5"
               />
-              <Text strong className="text-sm text-[#141e2e]">
+              <Text strong className="text-sm text-[#171a2b]">
                 D3V3NDRA LMS
               </Text>
             </div>
@@ -683,7 +683,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
               onClick={() => setTab('profile')}
               className="inline-flex items-center gap-2"
             >
-              <Avatar size={20} className="!bg-[#1677ff] !text-[10px]">
+              <Avatar size={20} className="!bg-[#4f46e5] !text-[10px]">
                 {initials}
               </Avatar>
               <span className="hidden sm:inline">{profile.fullName.split(' ')[0]}</span>
@@ -703,22 +703,22 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
         >
           {loading && (
             <div className="flex flex-col gap-5">
-              <Card className="border-[#e6ebf2]">
+              <Card className="border-[#e7e9f2]">
                 <Skeleton active paragraph={{ rows: 3 }} />
               </Card>
               <Row gutter={[16, 16]}>
                 <Col xs={24} md={8}>
-                  <Card className="border-[#e6ebf2]">
+                  <Card className="border-[#e7e9f2]">
                     <Skeleton active paragraph={{ rows: 2 }} />
                   </Card>
                 </Col>
                 <Col xs={24} md={8}>
-                  <Card className="border-[#e6ebf2]">
+                  <Card className="border-[#e7e9f2]">
                     <Skeleton active paragraph={{ rows: 2 }} />
                   </Card>
                 </Col>
                 <Col xs={24} md={8}>
-                  <Card className="border-[#e6ebf2]">
+                  <Card className="border-[#e7e9f2]">
                     <Skeleton active paragraph={{ rows: 2 }} />
                   </Card>
                 </Col>
@@ -746,7 +746,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
               {tab === 'home' && (
                 <div className="flex flex-col gap-5">
                   {/* Corporate Welcome & Mastery Card */}
-                  <Card className="border-[#e6ebf2]">
+                  <Card className="border-[#e7e9f2]">
                     <Row gutter={[24, 20]} align="middle">
                       <Col xs={24} lg={15}>
                         <Space size={8} wrap className="mb-2">
@@ -784,27 +784,27 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                       </Col>
 
                       <Col xs={24} lg={9}>
-                        <div className="rounded-lg border border-[#e6ebf2] bg-[#fafbfd] p-4">
+                        <div className="rounded-lg border border-[#e7e9f2] bg-[#f7f8fc] p-4">
                           <div className="mb-2 flex items-baseline justify-between">
                             <div>
                               <Text type="secondary" className="block text-xs">
                                 Academic Progress
                               </Text>
-                              <Text strong className="text-sm text-[#141e2e]">
+                              <Text strong className="text-sm text-[#171a2b]">
                                 Course Mastery
                               </Text>
                             </div>
-                            <span className="font-mono text-2xl font-bold text-[#1677ff] tabular-nums">
+                            <span className="font-mono text-2xl font-bold text-[#4f46e5] tabular-nums">
                               {learningProgress.masteryPercent}%
                             </span>
                           </div>
                           <Progress
                             percent={learningProgress.masteryPercent}
                             showInfo={false}
-                            strokeColor="#1677ff"
+                            strokeColor="#4f46e5"
                             steps={10}
                           />
-                          <div className="mt-2.5 flex items-center justify-between text-xs text-[#526075]">
+                          <div className="mt-2.5 flex items-center justify-between text-xs text-[#626b85]">
                             <span className="tabular-nums">
                               {data.materials.length} materials · {data.scores.length} graded tests
                             </span>
@@ -828,7 +828,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                   {/* 3-Column Enterprise Statistic KPI Row */}
                   <Row gutter={[16, 16]}>
                     <Col xs={24} md={8}>
-                      <Card className="h-full border-[#e6ebf2]" styles={{ body: { padding: 20 } }}>
+                      <Card className="h-full border-[#e7e9f2]" styles={{ body: { padding: 20 } }}>
                         <Statistic
                           title={
                             totalDueInr > 0
@@ -863,7 +863,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                     </Col>
 
                     <Col xs={24} md={8}>
-                      <Card className="h-full border-[#e6ebf2]" styles={{ body: { padding: 20 } }}>
+                      <Card className="h-full border-[#e7e9f2]" styles={{ body: { padding: 20 } }}>
                         <Statistic
                           title="Study Materials"
                           value={data.materials.length}
@@ -888,7 +888,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                     </Col>
 
                     <Col xs={24} md={8}>
-                      <Card className="h-full border-[#e6ebf2]" styles={{ body: { padding: 20 } }}>
+                      <Card className="h-full border-[#e7e9f2]" styles={{ body: { padding: 20 } }}>
                         <Statistic
                           title="Online Assessments"
                           value={`${data.tests.length} Active`}
@@ -914,7 +914,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                   {/* Enrolled Subjects Grid */}
                   {data.subjects.length > 0 && (
                     <Card
-                      className="border-[#e6ebf2]"
+                      className="border-[#e7e9f2]"
                       title="Assigned Subjects"
                       extra={
                         <Button
@@ -942,7 +942,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                               <Card
                                 hoverable
                                 size="small"
-                                className="border-[#e6ebf2]"
+                                className="border-[#e7e9f2]"
                                 onClick={() => {
                                   setSubjectFilter(sub.id);
                                   setTab('library');
@@ -950,14 +950,14 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                               >
                                 <div className="flex items-center justify-between gap-3">
                                   <div className="min-w-0">
-                                    <Text strong className="block truncate text-sm text-[#141e2e]">
+                                    <Text strong className="block truncate text-sm text-[#171a2b]">
                                       {sub.name}
                                     </Text>
                                     <Text type="secondary" className="text-xs tabular-nums">
                                       {count} {count === 1 ? 'resource' : 'resources'}
                                     </Text>
                                   </div>
-                                  <ArrowRightOutlined className="text-xs text-[#94a3b8]" />
+                                  <ArrowRightOutlined className="text-xs text-[#9aa3c0]" />
                                 </div>
                               </Card>
                             </Col>
@@ -970,7 +970,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                   {/* Latest Announcements */}
                   {data.announcements.length > 0 && (
                     <Card
-                      className="border-[#e6ebf2]"
+                      className="border-[#e7e9f2]"
                       title="Latest Announcements"
                       extra={
                         <Button type="link" size="small" onClick={() => setTab('notices')}>
@@ -981,7 +981,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                       <Row gutter={[16, 16]}>
                         {data.announcements.slice(0, 2).map((ann) => (
                           <Col xs={24} md={12} key={ann.id}>
-                            <div className="flex h-full flex-col gap-2 rounded-lg border border-[#edf1f7] bg-[#fafbfd] p-4">
+                            <div className="flex h-full flex-col gap-2 rounded-lg border border-[#eceef6] bg-[#f7f8fc] p-4">
                               <Space size={6} wrap>
                                 {ann.pinned && (
                                   <Tag icon={<PushpinOutlined />} color="blue" className="m-0">
@@ -999,7 +999,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                                   {formatShortDate(ann.createdAt)}
                                 </Text>
                               </Space>
-                              <Text strong className="text-sm text-[#141e2e]">
+                              <Text strong className="text-sm text-[#171a2b]">
                                 {ann.title}
                               </Text>
                               <Text type="secondary" className="line-clamp-2 text-xs leading-relaxed">
@@ -1016,7 +1016,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                   <Row gutter={[16, 16]}>
                     <Col xs={24} lg={14}>
                       <Card
-                        className="h-full border-[#e6ebf2]"
+                        className="h-full border-[#e7e9f2]"
                         title="Recent Notes & Videos"
                         extra={
                           <Button type="link" size="small" onClick={() => setTab('library')}>
@@ -1025,14 +1025,14 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                         }
                         styles={{ body: { padding: 0 } }}
                       >
-                        <div className="divide-y divide-[#edf1f7]">
+                        <div className="divide-y divide-[#eceef6]">
                           {data.materials.slice(0, 4).map((mat) => (
                             <div
                               key={mat.id}
-                              className="flex items-center justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-[#f5f9ff]"
+                              className="flex items-center justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-[#f2f4fe]"
                             >
                               <div className="flex min-w-0 items-center gap-3">
-                                <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#e6f4ff] text-[#1677ff]">
+                                <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#e9ecfd] text-[#4f46e5]">
                                   {mat.fileType === 'pdf' ? (
                                     <FilePdfOutlined />
                                   ) : (
@@ -1040,7 +1040,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                                   )}
                                 </div>
                                 <div className="min-w-0">
-                                  <Text strong className="block truncate text-sm text-[#141e2e]">
+                                  <Text strong className="block truncate text-sm text-[#171a2b]">
                                     {mat.title}
                                   </Text>
                                   <Text type="secondary" className="block truncate text-xs">
@@ -1065,7 +1065,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
 
                     <Col xs={24} lg={10}>
                       <Card
-                        className="h-full border-[#e6ebf2]"
+                        className="h-full border-[#e7e9f2]"
                         title="Recent Scores"
                         extra={
                           <Button
@@ -1086,7 +1086,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                             description="No test scores yet. Complete an assigned assessment to view grades."
                           />
                         ) : (
-                          <div className="flex flex-col divide-y divide-[#edf1f7]">
+                          <div className="flex flex-col divide-y divide-[#eceef6]">
                             {data.scores.slice(0, 4).map((sc) => (
                               <div
                                 key={sc.id}
@@ -1130,7 +1130,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
               {/* ─── COURSE LIBRARY ───────────────────────────────────────── */}
               {tab === 'library' && (
                 <div className="flex flex-col gap-5">
-                  <Card className="border-[#e6ebf2]">
+                  <Card className="border-[#e7e9f2]">
                     <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
                       <div>
                         <Title level={4} className="!mb-1">
@@ -1142,7 +1142,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                       </div>
                       <Input
                         allowClear
-                        prefix={<SearchOutlined className="text-[#94a3b8]" />}
+                        prefix={<SearchOutlined className="text-[#9aa3c0]" />}
                         placeholder="Search notes or videos..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
@@ -1150,7 +1150,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                       />
                     </div>
 
-                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#edf1f7] pt-4">
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#eceef6] pt-4">
                       <Segmented
                         value={subjectFilter}
                         onChange={(val) => setSubjectFilter(String(val))}
@@ -1172,7 +1172,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                   </Card>
 
                   {filteredMaterials.length === 0 ? (
-                    <Card className="border-[#e6ebf2]">
+                    <Card className="border-[#e7e9f2]">
                       <Empty description="No study materials match your current filters.">
                         <Button
                           onClick={() => {
@@ -1190,7 +1190,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                       {filteredMaterials.map((mat) => (
                         <Col xs={24} md={12} lg={8} key={mat.id}>
                           <Card
-                            className="flex h-full flex-col border-[#e6ebf2]"
+                            className="flex h-full flex-col border-[#e7e9f2]"
                             styles={{
                               body: {
                                 flex: 1,
@@ -1216,7 +1216,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                                 </Text>
                               </div>
                               <div>
-                                <Text strong className="block text-base leading-snug text-[#141e2e]">
+                                <Text strong className="block text-base leading-snug text-[#171a2b]">
                                   {mat.title}
                                 </Text>
                                 <Text type="secondary" className="mt-1 block text-xs leading-relaxed">
@@ -1225,7 +1225,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                               </div>
                             </div>
 
-                            <div className="flex items-center justify-between border-t border-[#edf1f7] pt-3">
+                            <div className="flex items-center justify-between border-t border-[#eceef6] pt-3">
                               <Text type="secondary" className="text-xs">
                                 {mat.studentId
                                   ? 'Personal assignment'
@@ -1261,7 +1261,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
               {/* ─── ASSESSMENTS & TEST ANALYTICS ─────────────────────────── */}
               {tab === 'tests' && (
                 <div className="flex flex-col gap-5">
-                  <Card className="border-[#e6ebf2]" styles={{ body: { paddingBottom: 0 } }}>
+                  <Card className="border-[#e7e9f2]" styles={{ body: { paddingBottom: 0 } }}>
                     <div className="mb-2">
                       <Title level={4} className="!mb-1">
                         {testsSubTab === 'analytics'
@@ -1299,7 +1299,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                       <Row gutter={[16, 16]}>
                         {data.tests.map((tst) => (
                           <Col xs={24} md={12} key={tst.id}>
-                            <Card className="h-full border-[#e6ebf2]">
+                            <Card className="h-full border-[#e7e9f2]">
                               <div className="flex h-full flex-col justify-between gap-4">
                                 <div className="flex flex-col gap-2">
                                   <Space size={6} wrap>
@@ -1309,7 +1309,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                                     <Tag className="m-0">{tst.durationMinutes} mins</Tag>
                                     <Tag className="m-0">{tst.totalMarks} marks</Tag>
                                   </Space>
-                                  <Title level={5} className="!mb-0 !text-[#141e2e]">
+                                  <Title level={5} className="!mb-0 !text-[#171a2b]">
                                     {tst.title}
                                   </Title>
                                   <Text type="secondary" className="text-sm">
@@ -1321,7 +1321,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                                   </Text>
                                 </div>
 
-                                <div className="flex items-center justify-between gap-3 border-t border-[#edf1f7] pt-3">
+                                <div className="flex items-center justify-between gap-3 border-t border-[#eceef6] pt-3">
                                   {tst.latestAttempt ? (
                                     <Tag color="success" className="m-0 font-mono">
                                       Last: {tst.latestAttempt.marksScored}/
@@ -1349,7 +1349,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                       </Row>
 
                       <Card
-                        className="border-[#e6ebf2]"
+                        className="border-[#e7e9f2]"
                         title="My Scores Ledger"
                         extra={
                           <Button
@@ -1380,7 +1380,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
               {/* ─── PERSONALIZED FEES & UPI QR ───────────────────────────── */}
               {tab === 'fees' && (
                 <div className="flex flex-col gap-5">
-                  <Card className="border-[#e6ebf2]">
+                  <Card className="border-[#e7e9f2]">
                     <Title level={4} className="!mb-1">
                       Personalized Fee Payment &amp; UPI QR
                     </Title>
@@ -1393,7 +1393,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                   </Card>
 
                   {activeInvoice && (
-                    <Card className="border-[#e6ebf2]">
+                    <Card className="border-[#e7e9f2]">
                       <Row gutter={[28, 24]}>
                         <Col xs={24} lg={10} className="flex flex-col items-center text-center">
                           <div className="flex w-full items-center justify-between">
@@ -1409,7 +1409,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                             <Text strong className="block text-base">
                               {activeInvoice.title}
                             </Text>
-                            <div className="mt-1 font-mono text-3xl font-bold text-[#141e2e] tabular-nums">
+                            <div className="mt-1 font-mono text-3xl font-bold text-[#171a2b] tabular-nums">
                               {formatInr(activeInvoice.amountInr)}
                             </div>
                             <Text type="secondary" className="text-xs">
@@ -1419,7 +1419,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                           </div>
 
                           {activeInvoice.qrDataUrl && (
-                            <div className="rounded-xl border border-[#e6ebf2] bg-white p-3.5">
+                            <div className="rounded-xl border border-[#e7e9f2] bg-white p-3.5">
                               <img
                                 src={activeInvoice.qrDataUrl}
                                 alt={`Personalized UPI QR Code for ${activeInvoice.invoiceCode}`}
@@ -1454,7 +1454,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                           )}
                         </Col>
 
-                        <Col xs={24} lg={14} className="border-t border-[#edf1f7] pt-5 lg:border-t-0 lg:border-s lg:pt-0 lg:ps-7">
+                        <Col xs={24} lg={14} className="border-t border-[#eceef6] pt-5 lg:border-t-0 lg:border-s lg:pt-0 lg:ps-7">
                           <Title level={5} className="!mb-1">
                             Confirm Your UPI Payment
                           </Title>
@@ -1543,7 +1543,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                   )}
 
                   <Card
-                    className="border-[#e6ebf2]"
+                    className="border-[#e7e9f2]"
                     title="My Fee Ledger"
                     styles={{ body: { padding: 0 } }}
                   >
@@ -1564,7 +1564,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
               {/* ─── ANNOUNCEMENTS ────────────────────────────────────────── */}
               {tab === 'notices' && (
                 <div className="flex flex-col gap-5">
-                  <Card className="border-[#e6ebf2]">
+                  <Card className="border-[#e7e9f2]">
                     <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                       <div>
                         <Title level={4} className="!mb-1">
@@ -1591,13 +1591,13 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                     </div>
                   </Card>
 
-                  <Card className="border-[#e6ebf2]" styles={{ body: { padding: 0 } }}>
+                  <Card className="border-[#e7e9f2]" styles={{ body: { padding: 0 } }}>
                     {data.announcements.length === 0 ? (
                       <div className="p-8">
                         <Empty description="No announcements posted yet." />
                       </div>
                     ) : (
-                      <div className="divide-y divide-[#edf1f7]">
+                      <div className="divide-y divide-[#eceef6]">
                         {data.announcements.map((ann) => (
                           <div key={ann.id} className="flex flex-col gap-2 p-5">
                             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1628,7 +1628,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                                 {formatShortDate(ann.createdAt)}
                               </Text>
                             </div>
-                            <Text strong className="text-base text-[#141e2e]">
+                            <Text strong className="text-base text-[#171a2b]">
                               {ann.title}
                             </Text>
                             <Paragraph type="secondary" className="!mb-0 whitespace-pre-line text-sm">
@@ -1645,7 +1645,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
               {/* ─── LEARNER PROFILE ──────────────────────────────────────── */}
               {tab === 'profile' && (
                 <div className="flex flex-col gap-5">
-                  <Card className="border-[#e6ebf2]">
+                  <Card className="border-[#e7e9f2]">
                     <Title level={4} className="!mb-1">
                       Learner Profile &amp; Account Settings
                     </Title>
@@ -1656,13 +1656,13 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
 
                   <Row gutter={[16, 16]}>
                     <Col xs={24} lg={10}>
-                      <Card className="h-full border-[#e6ebf2]">
+                      <Card className="h-full border-[#e7e9f2]">
                         <div className="mb-5 flex items-center gap-3.5">
-                          <Avatar size={52} src={profile.avatarPath} alt={profile.fullName} className="!bg-[#1677ff] !text-lg font-semibold">
+                          <Avatar size={52} src={profile.avatarPath} alt={profile.fullName} className="!bg-[#4f46e5] !text-lg font-semibold">
                             {initials}
                           </Avatar>
                           <div className="min-w-0">
-                            <Text strong className="block truncate text-lg text-[#141e2e]">
+                            <Text strong className="block truncate text-lg text-[#171a2b]">
                               {profile.fullName}
                             </Text>
                             <Text type="secondary" className="block truncate text-xs">
@@ -1753,7 +1753,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                     </Col>
 
                     <Col xs={24} lg={14}>
-                      <Card className="h-full border-[#e6ebf2]" title="Update Contact & Security">
+                      <Card className="h-full border-[#e7e9f2]" title="Update Contact & Security">
                         <Form layout="vertical" onFinish={handleSaveProfile}>
                           <Row gutter={16}>
                             <Col xs={24} sm={12}>
@@ -1831,7 +1831,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
       {/* Mobile Bottom Navigation Dock */}
       <nav
         aria-label="Mobile Learner Navigation"
-        className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-[#e6ebf2] bg-white md:hidden"
+        className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-[#e7e9f2] bg-white md:hidden"
       >
         <div className="grid grid-cols-5">
           {mobileNavItems.map((item) => {
@@ -1842,19 +1842,19 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                 type="button"
                 onClick={() => setTab(item.id)}
                 className={`relative flex min-h-[56px] cursor-pointer flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium transition-colors ${
-                  active ? 'text-[#1677ff]' : 'text-[#526075]'
+                  active ? 'text-[#4f46e5]' : 'text-[#626b85]'
                 }`}
               >
                 {active && (
                   <span
                     aria-hidden="true"
-                    className="absolute inset-x-4 top-0 h-[2px] rounded-full bg-[#1677ff]"
+                    className="absolute inset-x-4 top-0 h-[2px] rounded-full bg-[#4f46e5]"
                   />
                 )}
                 <span className="text-base">{item.icon}</span>
                 <span>{item.label}</span>
                 {item.id === 'notices' && unreadNoticesCount > 0 && (
-                  <span className="absolute top-1.5 right-4 flex size-4 items-center justify-center rounded-full bg-[#1677ff] font-mono text-[9px] font-bold text-white">
+                  <span className="absolute top-1.5 right-4 flex size-4 items-center justify-center rounded-full bg-[#4f46e5] font-mono text-[9px] font-bold text-white">
                     {unreadNoticesCount}
                   </span>
                 )}

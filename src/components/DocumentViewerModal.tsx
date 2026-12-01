@@ -226,11 +226,11 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
           <div className="flex flex-col gap-1 pe-6">
             <Space size={8}>
               {material.fileType === 'pdf' ? (
-                <FilePdfOutlined className="text-[#1677ff]" />
+                <FilePdfOutlined className="text-[#4f46e5]" />
               ) : (
-                <PlaySquareOutlined className="text-[#1677ff]" />
+                <PlaySquareOutlined className="text-[#4f46e5]" />
               )}
-              <span className="font-semibold text-[#141e2e]">{material.title}</span>
+              <span className="font-semibold text-[#171a2b]">{material.title}</span>
             </Space>
             <Text type="secondary" className="text-xs font-normal">
               {material.subjectName || 'Study Resource'} · {material.className || 'Class'} ·{' '}

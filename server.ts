@@ -15,7 +15,8 @@ import {
   verifySessionToken,
   type SessionPayload,
 } from './server/auth.ts';
-import { getStore, getSupabaseStoreDiagnostics, hydrateStoreFromSupabase, isSupabaseStoreActive, newId, saveStore, UPLOADS_DIR } from './server/store.ts';
+import { getStore, getSupabaseStoreDiagnostics, hydrateStoreFromSupabase, isSupabaseStoreActive, newId, saveStore, UPLOADS_DIR, classifySupabaseError, supabaseConfigIssue } from './server/store.ts';
+import { saveStoreSnapshot } from './server/supabaseStore.ts';
 import {
   downloadTelegramFile,
   getTelegramBotInfo,
@@ -2173,6 +2174,25 @@ async function startServer() {
       return;
     }
     res.json({ ok: true });
+  });
+
+  // ─── SYNC TO SUPABASE (Admin) ──────────────────────────────────────────────
+  // Pushes local JSON state to Supabase. Use after cleaning demo data or when re-enabling Supabase.
+  app.post('/api/admin/sync-to-supabase', requireAdmin, async (_req, res) => {
+    const configIssue = supabaseConfigIssue();
+    if (configIssue) {
+      res.status(400).json({ error: `Supabase not configured: ${configIssue}` });
+      return;
+    }
+    try {
+      const store = getStore();
+      await saveStoreSnapshot(store);
+      res.json({ ok: true, message: 'Local data pushed to Supabase' });
+    } catch (err) {
+      const errMsg = classifySupabaseError(err);
+      console.error('[admin] Sync to Supabase failed:', err);
+      res.status(500).json({ error: `Sync failed: ${errMsg}` });
+    }
   });
 
   // ─── TELEGRAM BOT WEBHOOK ──────────────────────────────────────────────────

@@ -58,9 +58,9 @@ function scoreTagColor(percent: number): string {
 }
 
 function progressStroke(percent: number): string {
-  if (percent >= 75) return '#16a34a';
+  if (percent >= 75) return '#15803d';
   if (percent >= 50) return '#d97706';
-  return '#dc2626';
+  return '#e11d48';
 }
 
 export const TestAnalyticsDashboard: React.FC<TestAnalyticsDashboardProps> = ({
@@ -180,7 +180,7 @@ export const TestAnalyticsDashboard: React.FC<TestAnalyticsDashboardProps> = ({
       align: 'right',
       render: (_, row) => (
         <span className="font-mono text-xs tabular-nums">
-          <Text strong className="text-[#1677ff]">
+          <Text strong className="text-[#4f46e5]">
             {formatOrdinal(row.percentile)}
           </Text>{' '}
           <Text type="secondary">
@@ -211,7 +211,7 @@ export const TestAnalyticsDashboard: React.FC<TestAnalyticsDashboardProps> = ({
 
   if (overview.totalAssessments === 0) {
     return (
-      <Card className="border-[#e6ebf2]">
+      <Card className="border-[#e7e9f2]">
         <Empty
           description={
             <div className="flex flex-col gap-1">
@@ -236,7 +236,7 @@ export const TestAnalyticsDashboard: React.FC<TestAnalyticsDashboardProps> = ({
       {/* 4-Column Enterprise Statistic KPI Row */}
       <Row gutter={[16, 16]}>
         <Col xs={12} lg={6}>
-          <Card className="h-full border-[#e6ebf2]" styles={{ body: { padding: 18 } }}>
+          <Card className="h-full border-[#e7e9f2]" styles={{ body: { padding: 18 } }}>
             <Statistic
               title="Average Score"
               value={overview.averagePercent}
@@ -255,7 +255,7 @@ export const TestAnalyticsDashboard: React.FC<TestAnalyticsDashboardProps> = ({
         </Col>
 
         <Col xs={12} lg={6}>
-          <Card className="h-full border-[#e6ebf2]" styles={{ body: { padding: 18 } }}>
+          <Card className="h-full border-[#e7e9f2]" styles={{ body: { padding: 18 } }}>
             <Statistic
               title="Batch Percentile"
               value={formatOrdinal(overview.overallPercentile)}
@@ -263,7 +263,7 @@ export const TestAnalyticsDashboard: React.FC<TestAnalyticsDashboardProps> = ({
                 content: {
                   fontFamily: 'var(--font-mono)',
                   fontWeight: 700,
-                  color: '#1677ff',
+                  color: '#4f46e5',
                 },
               }}
             />
@@ -278,17 +278,17 @@ export const TestAnalyticsDashboard: React.FC<TestAnalyticsDashboardProps> = ({
         </Col>
 
         <Col xs={12} lg={6}>
-          <Card className="h-full border-[#e6ebf2]" styles={{ body: { padding: 18 } }}>
+          <Card className="h-full border-[#e7e9f2]" styles={{ body: { padding: 18 } }}>
             <Statistic
               title="Best Score"
               value={overview.bestPercent}
               suffix="%"
-              prefix={<TrophyOutlined className="text-[#16a34a]" />}
+              prefix={<TrophyOutlined className="text-[#15803d]" />}
               styles={{
                 content: {
                   fontFamily: 'var(--font-mono)',
                   fontWeight: 700,
-                  color: '#16a34a',
+                  color: '#15803d',
                 },
               }}
             />
@@ -299,7 +299,7 @@ export const TestAnalyticsDashboard: React.FC<TestAnalyticsDashboardProps> = ({
         </Col>
 
         <Col xs={12} lg={6}>
-          <Card className="h-full border-[#e6ebf2]" styles={{ body: { padding: 18 } }}>
+          <Card className="h-full border-[#e7e9f2]" styles={{ body: { padding: 18 } }}>
             <Statistic
               title="Graded Assessments"
               value={overview.totalAssessments}
@@ -331,7 +331,7 @@ export const TestAnalyticsDashboard: React.FC<TestAnalyticsDashboardProps> = ({
       <Row gutter={[16, 16]}>
         <Col xs={24} lg={16}>
           <Card
-            className="h-full border-[#e6ebf2]"
+            className="h-full border-[#e7e9f2]"
             title="Historical Score Progression"
             extra={
               subjects.length > 1 ? (
@@ -348,14 +348,14 @@ export const TestAnalyticsDashboard: React.FC<TestAnalyticsDashboardProps> = ({
             }
           >
             <div className="flex flex-col gap-4">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#526075]">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#626b85]">
                 <Space size="middle">
-                  <span className="inline-flex items-center gap-2 font-medium text-[#141e2e]">
-                    <span className="h-0.5 w-4 rounded bg-[#1677ff]" />
+                  <span className="inline-flex items-center gap-2 font-medium text-[#171a2b]">
+                    <span className="h-0.5 w-4 rounded bg-[#4f46e5]" />
                     Your Score (%)
                   </span>
                   <span className="inline-flex items-center gap-2">
-                    <span className="h-0.5 w-4 border-t-2 border-dashed border-[#94a3b8]" />
+                    <span className="h-0.5 w-4 border-t-2 border-dashed border-[#9aa3c0]" />
                     Batch Average (%)
                   </span>
                 </Space>
@@ -374,8 +374,8 @@ export const TestAnalyticsDashboard: React.FC<TestAnalyticsDashboardProps> = ({
                 >
                   <defs>
                     <linearGradient id="d3vAntScoreGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#1677ff" stopOpacity="0.16" />
-                      <stop offset="100%" stopColor="#1677ff" stopOpacity="0.01" />
+                      <stop offset="0%" stopColor="#4f46e5" stopOpacity="0.16" />
+                      <stop offset="100%" stopColor="#4f46e5" stopOpacity="0.01" />
                     </linearGradient>
                   </defs>
 
@@ -388,7 +388,7 @@ export const TestAnalyticsDashboard: React.FC<TestAnalyticsDashboardProps> = ({
                           y1={y}
                           x2={CHART_WIDTH - PAD_RIGHT}
                           y2={y}
-                          stroke="#cbd5e1"
+                          stroke="#c9cde0"
                           strokeOpacity={tick === 0 ? 0.7 : 0.4}
                           strokeWidth={1}
                         />
@@ -396,7 +396,7 @@ export const TestAnalyticsDashboard: React.FC<TestAnalyticsDashboardProps> = ({
                           x={PAD_LEFT - 10}
                           y={y + 4}
                           textAnchor="end"
-                          className="fill-[#64748b] font-mono text-[10px]"
+                          className="fill-[#6b7494] font-mono text-[10px]"
                         >
                           {tick}%
                         </text>
@@ -410,7 +410,7 @@ export const TestAnalyticsDashboard: React.FC<TestAnalyticsDashboardProps> = ({
                       y1={chartGeometry.points[0].batchY}
                       x2={CHART_WIDTH - PAD_RIGHT}
                       y2={chartGeometry.points[0].batchY}
-                      stroke="#94a3b8"
+                      stroke="#9aa3c0"
                       strokeDasharray="4 4"
                       strokeWidth={1.5}
                     />
@@ -423,7 +423,7 @@ export const TestAnalyticsDashboard: React.FC<TestAnalyticsDashboardProps> = ({
                   {chartGeometry.points.length > 1 && (
                     <polyline
                       fill="none"
-                      stroke="#94a3b8"
+                      stroke="#9aa3c0"
                       strokeWidth={1.75}
                       strokeDasharray="5 4"
                       strokeLinejoin="round"
@@ -435,7 +435,7 @@ export const TestAnalyticsDashboard: React.FC<TestAnalyticsDashboardProps> = ({
                   {chartGeometry.points.length > 1 && (
                     <polyline
                       fill="none"
-                      stroke="#1677ff"
+                      stroke="#4f46e5"
                       strokeWidth={2.5}
                       strokeLinejoin="round"
                       strokeLinecap="round"
@@ -474,18 +474,18 @@ export const TestAnalyticsDashboard: React.FC<TestAnalyticsDashboardProps> = ({
                             y1={PAD_TOP}
                             x2={x}
                             y2={CHART_HEIGHT - PAD_BOTTOM}
-                            stroke="#1677ff"
+                            stroke="#4f46e5"
                             strokeOpacity={0.3}
                             strokeDasharray="3 3"
                             strokeWidth={1}
                           />
                         )}
-                        <circle cx={x} cy={batchY} r={3} fill="#94a3b8" />
+                        <circle cx={x} cy={batchY} r={3} fill="#9aa3c0" />
                         <circle
                           cx={x}
                           cy={y}
                           r={isSelected ? 7 : 5}
-                          fill={isSelected ? '#1677ff' : '#001529'}
+                          fill={isSelected ? '#4f46e5' : '#14112e'}
                           stroke="#ffffff"
                           strokeWidth={2}
                         />
@@ -494,7 +494,7 @@ export const TestAnalyticsDashboard: React.FC<TestAnalyticsDashboardProps> = ({
                           y={labelY}
                           textAnchor="middle"
                           className={`font-mono text-[10px] font-semibold ${
-                            isSelected ? 'fill-[#1677ff]' : 'fill-[#475569]'
+                            isSelected ? 'fill-[#4f46e5]' : 'fill-[#4a5170]'
                           }`}
                         >
                           {item.percentage}%
@@ -503,7 +503,7 @@ export const TestAnalyticsDashboard: React.FC<TestAnalyticsDashboardProps> = ({
                           x={x}
                           y={CHART_HEIGHT - 12}
                           textAnchor="middle"
-                          className="fill-[#64748b] text-[10px]"
+                          className="fill-[#6b7494] text-[10px]"
                         >
                           {filteredHistory.length <= 4 ? shortLabel : `T${idx + 1}`}
                         </text>
@@ -524,7 +524,7 @@ export const TestAnalyticsDashboard: React.FC<TestAnalyticsDashboardProps> = ({
                           ? ` · ${formatDurationLabel(selectedPoint.timeSpentSeconds)} spent`
                           : ''}
                       </Text>
-                      <Text strong className="block truncate text-sm text-[#141e2e]">
+                      <Text strong className="block truncate text-sm text-[#171a2b]">
                         {selectedPoint.testName}
                       </Text>
                     </div>
@@ -542,7 +542,7 @@ export const TestAnalyticsDashboard: React.FC<TestAnalyticsDashboardProps> = ({
                         <Text type="secondary" className="block font-sans text-[11px]">
                           Percentile
                         </Text>
-                        <Text strong className="text-[#1677ff]">
+                        <Text strong className="text-[#4f46e5]">
                           {formatOrdinal(selectedPoint.percentile)} · #{selectedPoint.rank}/
                           {selectedPoint.cohortSize}
                         </Text>
@@ -564,13 +564,13 @@ export const TestAnalyticsDashboard: React.FC<TestAnalyticsDashboardProps> = ({
         <Col xs={24} lg={8}>
           <div className="flex h-full flex-col gap-4">
             <Card
-              className="border-[#e6ebf2]"
+              className="border-[#e7e9f2]"
               title="Percentile Standing"
               extra={<Tag color="blue">{analytics.className}</Tag>}
             >
               <div className="flex items-baseline justify-between">
                 <div>
-                  <div className="font-mono text-3xl font-bold text-[#141e2e] tabular-nums">
+                  <div className="font-mono text-3xl font-bold text-[#171a2b] tabular-nums">
                     {formatOrdinal(overview.overallPercentile)}
                   </div>
                   <Text type="secondary" className="text-xs">
@@ -584,17 +584,17 @@ export const TestAnalyticsDashboard: React.FC<TestAnalyticsDashboardProps> = ({
               <Progress
                 percent={Math.max(4, Math.min(100, overview.overallPercentile))}
                 showInfo={false}
-                strokeColor="#1677ff"
+                strokeColor="#4f46e5"
                 className="mt-4"
               />
-              <div className="mt-1 flex justify-between font-mono text-[11px] text-[#526075] tabular-nums">
+              <div className="mt-1 flex justify-between font-mono text-[11px] text-[#626b85] tabular-nums">
                 <span>0th</span>
                 <span>Batch Avg {overview.batchAveragePercent}%</span>
                 <span>Top {overview.topBatchPercent}%</span>
               </div>
             </Card>
 
-            <Card className="flex-1 border-[#e6ebf2]" title="Subject Mastery">
+            <Card className="flex-1 border-[#e7e9f2]" title="Subject Mastery">
               <div className="flex flex-col gap-4">
                 {analytics.subjectPerformance.map((sub) => {
                   const tagMeta =
@@ -618,7 +618,7 @@ export const TestAnalyticsDashboard: React.FC<TestAnalyticsDashboardProps> = ({
                         size="small"
                         strokeColor={progressStroke(sub.averagePercent)}
                       />
-                      <div className="flex justify-between font-mono text-xs text-[#526075] tabular-nums">
+                      <div className="flex justify-between font-mono text-xs text-[#626b85] tabular-nums">
                         <span>{sub.averagePercent}% avg</span>
                         <span>
                           Batch {sub.batchAveragePercent}% · Best {sub.bestPercent}%
@@ -637,18 +637,18 @@ export const TestAnalyticsDashboard: React.FC<TestAnalyticsDashboardProps> = ({
       <Row gutter={[16, 16]}>
         <Col xs={24} lg={hasLatestBreakdown ? 14 : 24}>
           <Card
-            className="border-[#e6ebf2]"
+            className="border-[#e7e9f2]"
             title={
               <Space size={8}>
-                <AimOutlined className="text-[#1677ff]" />
+                <AimOutlined className="text-[#4f46e5]" />
                 <span>Areas of Improvement</span>
               </Space>
             }
           >
-            <div className="flex flex-col divide-y divide-[#edf1f7]" data-testid="improvement-areas-list">
+            <div className="flex flex-col divide-y divide-[#eceef6]" data-testid="improvement-areas-list">
               {analytics.improvementAreas.length === 0 ? (
                 <div className="flex items-start gap-3 py-2">
-                  <CheckCircleOutlined className="mt-1 text-base text-[#16a34a]" />
+                  <CheckCircleOutlined className="mt-1 text-base text-[#15803d]" />
                   <div>
                     <Text strong className="block text-sm">
                       Strong performance across all evaluated topics
@@ -726,7 +726,7 @@ export const TestAnalyticsDashboard: React.FC<TestAnalyticsDashboardProps> = ({
         {hasLatestBreakdown && analytics.latestAttempt && (
           <Col xs={24} lg={10}>
             <Card
-              className="border-[#e6ebf2]"
+              className="border-[#e7e9f2]"
               title="Latest Exam Topic Review"
               extra={
                 <Tag color="blue" className="m-0 font-mono">
@@ -735,7 +735,7 @@ export const TestAnalyticsDashboard: React.FC<TestAnalyticsDashboardProps> = ({
                 </Tag>
               }
             >
-              <div className="flex flex-col divide-y divide-[#edf1f7]" data-testid="latest-exam-breakdown">
+              <div className="flex flex-col divide-y divide-[#eceef6]" data-testid="latest-exam-breakdown">
                 {analytics.latestAttempt.questionResults!.map((qr, idx) => (
                   <div
                     key={`${qr.questionId}-${idx}`}
@@ -743,9 +743,9 @@ export const TestAnalyticsDashboard: React.FC<TestAnalyticsDashboardProps> = ({
                   >
                     <div className="flex min-w-0 items-start gap-2.5">
                       {qr.correct ? (
-                        <CheckCircleOutlined className="mt-0.5 text-[#16a34a]" />
+                        <CheckCircleOutlined className="mt-0.5 text-[#15803d]" />
                       ) : (
-                        <CloseCircleOutlined className="mt-0.5 text-[#dc2626]" />
+                        <CloseCircleOutlined className="mt-0.5 text-[#e11d48]" />
                       )}
                       <div className="min-w-0">
                         <Text strong className="block text-xs">
@@ -777,7 +777,7 @@ export const TestAnalyticsDashboard: React.FC<TestAnalyticsDashboardProps> = ({
 
       {/* Historical Assessment & Percentile Table */}
       <Card
-        className="border-[#e6ebf2]"
+        className="border-[#e7e9f2]"
         title="Assessment Score History"
         extra={
           <Button size="small" icon={<BookOutlined />} onClick={onGoToTests}>
@@ -794,7 +794,7 @@ export const TestAnalyticsDashboard: React.FC<TestAnalyticsDashboardProps> = ({
           scroll={{ x: 'max-content' }}
           onRow={(record) => ({
             onClick: () => setSelectedId(record.id),
-            className: `cursor-pointer ${selectedPoint?.id === record.id ? 'bg-[#f0f7ff]' : ''}`,
+            className: `cursor-pointer ${selectedPoint?.id === record.id ? 'bg-[#eef0fe]' : ''}`,
           })}
         />
       </Card>

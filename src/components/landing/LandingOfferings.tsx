@@ -33,7 +33,7 @@ export const LandingHowWeTeach: React.FC = () => (
                   </div>
                 </div>
                 <div className="absolute top-3 left-3 flex items-center justify-center">
-                  <span className="flex size-10 items-center justify-center rounded-xl bg-white/90 dark:bg-[#071a36]/90 backdrop-blur-sm shadow-sm">
+                  <span className="flex size-10 items-center justify-center rounded-xl bg-white/90 dark:bg-[#17143a]/90 backdrop-blur-sm shadow-sm">
                     <FacilityIcon className="size-5 text-primary" aria-hidden="true" />
                   </span>
                 </div>
