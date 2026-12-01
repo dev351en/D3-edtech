@@ -32,43 +32,37 @@ export default defineConfig(() => {
               src: '/images/logo-light.png',
               sizes: '192x192',
               type: 'image/png',
-              purpose: 'any',
-              media: '(prefers-color-scheme: light)'
+              purpose: 'any'
             },
             {
               src: '/images/logo-dark.png',
               sizes: '192x192',
               type: 'image/png',
-              purpose: 'any',
-              media: '(prefers-color-scheme: dark)'
+              purpose: 'any'
             },
             {
               src: '/images/logo-light.png',
               sizes: '512x512',
               type: 'image/png',
-              purpose: 'any',
-              media: '(prefers-color-scheme: light)'
+              purpose: 'any'
             },
             {
               src: '/images/logo-dark.png',
               sizes: '512x512',
               type: 'image/png',
-              purpose: 'any',
-              media: '(prefers-color-scheme: dark)'
+              purpose: 'any'
             },
             {
               src: '/images/logo-light.png',
               sizes: '512x512',
               type: 'image/png',
-              purpose: 'maskable',
-              media: '(prefers-color-scheme: light)'
+              purpose: 'maskable'
             },
             {
               src: '/images/logo-dark.png',
               sizes: '512x512',
               type: 'image/png',
-              purpose: 'maskable',
-              media: '(prefers-color-scheme: dark)'
+              purpose: 'maskable'
             }
           ],
           categories: ['education', 'productivity'],
