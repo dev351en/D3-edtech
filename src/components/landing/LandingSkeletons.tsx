@@ -1,12 +1,39 @@
 import React from 'react';
 import { Skeleton } from '../ui/skeleton';
 
+/** Hero background image */
+const heroMain = '/images/hero-main.png';
+/** Hero secondary image (educator panel) */
+const heroEducator = '/images/hero-secondary.png';
+
+/** Class tile images mapped by catalogue grade */
+const CLASS_TILES: Record<number, string> = {
+  1: '/images/classes/d3v3ndra_class_1_2_512.png',
+  6: '/images/classes/d3v3ndra_class_6_8_512.png',
+  9: '/images/classes/d3v3ndra_class_9_10_512.png',
+  11: '/images/classes/d3v3ndra_class_11_12_512.png',
+  13: '/images/classes/d3v3ndra_olympiads_512.png',
+};
+
+const CLASS_GRADES = [1, 6, 9, 11, 13] as const;
+
 /**
- * Skeleton loader for LandingHero section
+ * Skeleton loader for LandingHero section — uses actual images for SEO pre-render
  */
 export function LandingHeroSkeleton() {
   return (
     <section id="overview" className="relative overflow-hidden bg-background" aria-hidden="true">
+      {/* Hero background image - subtle, behind content */}
+      <div className="absolute inset-0 -z-10 opacity-5" aria-hidden="true">
+        <img
+          src={heroMain}
+          alt=""
+          className="w-full h-full object-cover"
+          loading="eager"
+          fetchPriority="high"
+        />
+      </div>
+
       <div className="relative mx-auto w-full max-w-[1200px] px-5 pb-14 pt-10 sm:px-8 sm:pb-16 sm:pt-14 lg:px-12 lg:pb-20 lg:pt-16">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1.22fr)_minmax(0,0.78fr)] lg:items-start lg:gap-14">
           <div className="flex flex-col items-start gap-6">
@@ -24,7 +51,16 @@ export function LandingHeroSkeleton() {
             <div className="rounded-3xl border border-border bg-card/80 p-6 shadow-[0_30px_70px_-44px_rgba(79,70,229,0.35)] backdrop-blur-xl sm:p-7">
               <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6">
                 <div className="relative shrink-0">
-                  <Skeleton className="aspect-square w-28 sm:w-32 rounded-2xl" />
+                  <div className="aspect-square w-28 sm:w-32 rounded-2xl overflow-hidden border border-border bg-muted/50">
+                    <img
+                      src={heroEducator}
+                      alt="Devendra Dubey — M.Sc. Chemistry, IIT Gandhinagar"
+                      className="w-full h-full object-cover"
+                      loading="eager"
+                      width={128}
+                      height={128}
+                    />
+                  </div>
                 </div>
                 <div className="min-w-0 text-center sm:text-left">
                   <Skeleton className="h-6 w-48" />
@@ -52,7 +88,7 @@ export function LandingHeroSkeleton() {
 }
 
 /**
- * Skeleton loader for LandingClasses section
+ * Skeleton loader for LandingClasses section — uses actual class tile images for SEO pre-render
  */
 export function LandingClassesSkeleton() {
   return (
@@ -62,10 +98,17 @@ export function LandingClassesSkeleton() {
           <Skeleton className="h-8 w-3/4 mx-auto mb-2" />
           <Skeleton className="h-5 w-5/6 mx-auto" />
         </div>
-        <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {[1, 2, 3, 4].map((i) => (
-            <article key={i} className="flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-              <Skeleton className="aspect-[16/10] w-full" />
+        <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          {CLASS_GRADES.map((grade) => (
+            <article key={grade} className="flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+              <img
+                src={CLASS_TILES[grade]}
+                alt={`Class ${grade} — academic illustration`}
+                className="w-full h-[200px] object-cover"
+                loading="lazy"
+                width={512}
+                height={320}
+              />
               <div className="flex flex-1 flex-col gap-3 p-5">
                 <Skeleton className="h-6 w-3/4" />
                 <Skeleton className="h-4 w-5/6" />

@@ -72,7 +72,7 @@ export const MobileInstallPrompt: React.FC<MobileInstallPromptProps> = ({
       >
         <div className="mx-auto flex max-w-md items-center gap-3 rounded-xl border border-border bg-card px-3 py-2.5 shadow-lg">
           <img
-            src="/pwa-192x192.png"
+            src="/images/logo-light.png"
             alt=""
             width={40}
             height={40}

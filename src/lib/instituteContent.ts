@@ -23,7 +23,7 @@ export const BRAND = {
   name: 'D3V3NDRA Classes',
   legalName: 'D3V3NDRA Edtech Solutions',
   tagline: 'Learn from an IITian',
-  logoSrc: '/assets/aistudio/image_b4e16012.png',
+  logoSrc: '/images/logo-light.png',
   founderName: 'Devendra Dubey',
   location: 'Gandhinagar, Gujarat',
 } as const;

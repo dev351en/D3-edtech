@@ -13,10 +13,6 @@ export default defineConfig(() => {
       VitePWA({
         registerType: 'autoUpdate',
         includeAssets: [
-          'pwa-192x192.png',
-          'pwa-512x512.png',
-          'pwa-maskable-512x512.png',
-          'apple-touch-icon.png',
           'sw-install-handler.js',
         ],
         manifest: {
@@ -25,32 +21,74 @@ export default defineConfig(() => {
           short_name: 'D3V3NDRA',
           description:
             'Installable student and teacher portal for D3V3NDRA Classes with notes, videos, anti-copy tests, notifications, and personalized UPI fee payments.',
-          theme_color: '#0D1B2A',
-          background_color: '#F9F9F7',
+          theme_color: '#f6f7fb',
+          background_color: '#f6f7fb',
           display: 'standalone',
           orientation: 'portrait-primary',
           start_url: '/',
           scope: '/',
           icons: [
             {
-              src: '/pwa-192x192.png',
+              src: '/images/logo-light.png',
               sizes: '192x192',
               type: 'image/png',
               purpose: 'any',
+              media: '(prefers-color-scheme: light)'
             },
             {
-              src: '/pwa-512x512.png',
+              src: '/images/logo-dark.png',
+              sizes: '192x192',
+              type: 'image/png',
+              purpose: 'any',
+              media: '(prefers-color-scheme: dark)'
+            },
+            {
+              src: '/images/logo-light.png',
               sizes: '512x512',
               type: 'image/png',
               purpose: 'any',
+              media: '(prefers-color-scheme: light)'
             },
             {
-              src: '/pwa-maskable-512x512.png',
+              src: '/images/logo-dark.png',
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'any',
+              media: '(prefers-color-scheme: dark)'
+            },
+            {
+              src: '/images/logo-light.png',
               sizes: '512x512',
               type: 'image/png',
               purpose: 'maskable',
+              media: '(prefers-color-scheme: light)'
             },
+            {
+              src: '/images/logo-dark.png',
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'maskable',
+              media: '(prefers-color-scheme: dark)'
+            }
           ],
+          categories: ['education', 'productivity'],
+          shortcuts: [
+            {
+              name: 'Student Portal',
+              short_name: 'Portal',
+              description: 'Access your curriculum, assessments, and fee ledger',
+              url: '/#signin',
+              icons: [{ src: '/images/logo-light.png', sizes: '192x192' }]
+            },
+            {
+              name: 'Admissions',
+              short_name: 'Admissions',
+              description: 'Enquire about tuition programmes',
+              url: '/#admissions',
+              icons: [{ src: '/images/logo-light.png', sizes: '192x192' }]
+            }
+          ],
+          prefer_related_applications: false,
         },
         workbox: {
           maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,

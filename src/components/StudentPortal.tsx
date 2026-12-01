@@ -192,7 +192,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
 
         if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
           try {
-            new Notification(`D3V3NDRA: ${title}`, { body, icon: '/pwa-192x192.png' });
+            new Notification(`D3V3NDRA: ${title}`, { body, icon: '/images/logo-light.png' });
           } catch {
             // Browser tab background restriction
           }
