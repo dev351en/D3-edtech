@@ -65,9 +65,6 @@ export const LandingPortalAccess: React.FC = () => (
             <ArrowRight className="size-4" aria-hidden="true" />
           </a>
 
-          <p className="m-0 mt-4 text-[11.5px] leading-relaxed text-muted-foreground">
-            <span className="font-semibold text-foreground">Demo:</span> email <code>demo.student</code> · password <code>student123</code>
-          </p>
         </div>
       </div>
     </div>

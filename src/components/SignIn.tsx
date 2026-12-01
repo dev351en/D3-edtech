@@ -1,5 +1,5 @@
 import React, { useState, useEffect, FormEvent } from 'react';
-import { Alert, Typography } from 'antd';
+import { Alert } from 'antd';
 import { ArrowRightOutlined, LockOutlined, UserOutlined, LoadingOutlined } from '@ant-design/icons';
 import { apiRequest } from '../lib/api';
 import type { UserProfile } from '../types';
@@ -7,8 +7,6 @@ import { BRAND, CONTACT } from '../lib/instituteContent';
 import { installInPageNavigation } from '../lib/inPageNav';
 import { LandingHeader } from './landing/LandingHeader';
 import { LandingFooter } from './landing/LandingFooter';
-
-const { Text } = Typography;
 
 interface SignInProps {
   onAuthenticated: (token: string, user: UserProfile) => void;
@@ -46,12 +44,6 @@ export const SignIn: React.FC<SignInProps> = ({ onAuthenticated, onBackToHome })
     } finally {
       setSubmitting(false);
     }
-  };
-
-  const quickFillStudent = (studentEmail: string) => {
-    setEmail(studentEmail);
-    setPassword('student123');
-    setError(null);
   };
 
   return (
@@ -156,29 +148,6 @@ export const SignIn: React.FC<SignInProps> = ({ onAuthenticated, onBackToHome })
               </button>
             </form>
 
-            {/* Demo account */}
-            <div className="mt-6 flex flex-col gap-2 border-t border-border pt-4">
-              <p className="m-0 text-center text-[11.5px] text-muted-foreground">
-                Try the portal with the demo account · Password:{' '}
-                <Text code className="text-[11px]">
-                  student123
-                </Text>
-              </p>
-              <button
-                type="button"
-                onClick={() => quickFillStudent('demo.student')}
-                className="pressable flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-border bg-card px-3.5 py-2.5 hover:bg-muted"
-              >
-                <span className="min-w-0">
-                  <Text strong className="block truncate !text-[12px] text-foreground">
-                    Demo Student
-                  </Text>
-                  <Text type="secondary" className="block truncate text-[11.5px]">
-                    demo.student · Class 10
-                  </Text>
-                </span>
-              </button>
-            </div>
           </div>
 
           {/* Contact fallback */}
