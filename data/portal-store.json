@@ -173,37 +173,6 @@
       "monthlyFee": 2500,
       "approved": true,
       "createdAt": "2026-11-10T00:00:00.000Z"
-    },
-    "users": [
-    {
-      "id": "stu-arjun-mayank",
-      "email": "DSMG7@12",
-      "passwordHash": "bdde3ae91b7f574ac18a707f4c7b6deb:f7373de25030702d97f9b023a90354b88b5cc8d3292c15490173e975ba5535e7a227cc9d85dba24f4d1f0ba40f777d25dc7ba2dae23e4676ecd0024ec38ea85f",
-      "fullName": "Arjun Mayank",
-      "role": "student",
-      "classId": "cls-7",
-      "rollNumber": "DSMG7@12",
-      "phone": "",
-      "guardianName": "",
-      "guardianPhone": "",
-      "monthlyFee": 3500,
-      "approved": true,
-      "createdAt": "2026-09-30T00:00:00.000Z"
-    },
-    {
-      "id": "stu-aryansh-mayank",
-      "email": "DSMG2@01",
-      "passwordHash": "e34c4a73d0dbc9bd58cc47008d7414c7:901f3ed5d8ad965087f31f8b2cd9ffe4379043f9cc23ce7e02a54e23b8384329661d8e7f6553a405e303efe321aa5fee0fd620437799bd0051953dbd0bf34e06",
-      "fullName": "Aryansh Mayank",
-      "role": "student",
-      "classId": "cls-2",
-      "rollNumber": "DSMG2@01",
-      "phone": "",
-      "guardianName": "",
-      "guardianPhone": "",
-      "monthlyFee": 2500,
-      "approved": true,
-      "createdAt": "2026-11-10T00:00:00.000Z"
     }
   ],
   "materials": [],
