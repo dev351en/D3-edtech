@@ -7,6 +7,7 @@
  */
 
 import fs from 'node:fs';
+import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { getStore, newId, saveStore, UPLOADS_DIR } from './store.ts';
 import {
@@ -337,7 +338,7 @@ export async function downloadTelegramFile(
       };
     }
 
-    const storedName = `${Date.now()}-${sanitizeTelegramFileName(originalName)}`;
+    const storedName = `${randomUUID()}-${sanitizeTelegramFileName(originalName)}`;
     const destination = path.resolve(uploadsDir, storedName);
     if (!destination.startsWith(uploadsDir + path.sep)) {
       return { ok: false, description: 'Refused to write the file outside the uploads folder.' };
@@ -358,6 +359,27 @@ export async function downloadTelegramFile(
 }
 
 /** Inline keyboard builders for the upload flow */
+const pendingPdfReads = new Map<string, Promise<boolean>>();
+
+export function restoreTelegramPdf(fileId: string, destination: string): Promise<boolean> {
+  const pending = pendingPdfReads.get(destination);
+  if (pending) return pending;
+  const restore = (async () => {
+    const dir = path.dirname(destination);
+    const file = await downloadTelegramFile(fileId, 'cache.pdf', dir, 'application/pdf');
+    if (!file.ok) return false;
+    const temporary = path.join(dir, file.storedName);
+    try {
+      await fs.promises.rename(temporary, destination);
+      return true;
+    } finally {
+      await fs.promises.rm(temporary, { force: true });
+    }
+  })().catch(() => false).finally(() => pendingPdfReads.delete(destination));
+  pendingPdfReads.set(destination, restore);
+  return restore;
+}
+
 export const TelegramKeyboards = {
   classSelection(classes: Array<{ id: string; name: string }>) {
     const rows = classes.map((c) => [{

@@ -19,6 +19,7 @@ import { getStore, getSupabaseStoreDiagnostics, hydrateStoreFromSupabase, isSupa
 import { saveStoreSnapshot } from './server/supabaseStore.ts';
 import {
   downloadTelegramFile,
+  restoreTelegramPdf,
   getTelegramBotInfo,
   getTelegramWebhookInfo,
   isTelegramConfigured,
@@ -76,6 +77,21 @@ import type {
 
 interface AuthRequest extends Request {
   session?: SessionPayload;
+}
+
+async function materialFilePath(mat: MaterialItem, res: Response): Promise<string | null> {
+  const resolved = path.join(UPLOADS_DIR, path.basename(mat.filePath || ''));
+  if (resolved.startsWith(UPLOADS_DIR + path.sep)) {
+    if (fs.existsSync(resolved)) return resolved;
+    const fileId = mat.fileType === 'pdf' && getStore().telegramPdfFileIds?.[mat.id];
+    if (fileId) {
+      if (await restoreTelegramPdf(fileId, resolved)) return resolved;
+      res.status(502).json({ error: 'Could not retrieve the PDF from Telegram. Please try again.' });
+      return null;
+    }
+  }
+  res.status(404).json({ error: 'File missing on server.' });
+  return null;
 }
 
 // Connected SSE subscribers for live notifications
@@ -965,7 +981,7 @@ async function startServer() {
   });
 
   // Safe inline text preview for mobile/PWA browsers so view-only PDFs never trigger forced browser downloads
-  app.get('/api/materials/:id/preview', requireAuth, (req: AuthRequest, res) => {
+  app.get('/api/materials/:id/preview', requireAuth, async (req: AuthRequest, res) => {
     const store = getStore();
     const mat = store.materials.find((m) => m.id === req.params.id);
     if (!mat || mat.fileType !== 'pdf' || !mat.filePath) {
@@ -990,11 +1006,8 @@ async function startServer() {
     }
 
     const safeFileName = path.basename(mat.filePath);
-    const resolved = path.resolve(UPLOADS_DIR, safeFileName);
-    if (!resolved.startsWith(UPLOADS_DIR + path.sep) || !fs.existsSync(resolved)) {
-      res.status(404).json({ error: 'PDF file missing on server.' });
-      return;
-    }
+    const resolved = await materialFilePath(mat, res);
+    if (!resolved) return;
 
     const raw = fs.readFileSync(resolved, 'latin1');
     const extracted: string[] = [];
@@ -1017,7 +1030,7 @@ async function startServer() {
   });
 
   // Stream PDF or video file safely (checks ownership and download permission)
-  app.get('/api/materials/:id/file', requireAuth, (req: AuthRequest, res) => {
+  app.get('/api/materials/:id/file', requireAuth, async (req: AuthRequest, res) => {
     const store = getStore();
     const mat = store.materials.find((m) => m.id === req.params.id);
     if (!mat || !mat.filePath || (mat.fileType !== 'pdf' && mat.fileType !== 'video')) {
@@ -1048,11 +1061,8 @@ async function startServer() {
     }
 
     const safeFileName = path.basename(mat.filePath);
-    const resolved = path.resolve(UPLOADS_DIR, safeFileName);
-    if (!resolved.startsWith(UPLOADS_DIR + path.sep) || !fs.existsSync(resolved)) {
-      res.status(404).json({ error: 'File missing on server.' });
-      return;
-    }
+    const resolved = await materialFilePath(mat, res);
+    if (!resolved) return;
 
     const stat = fs.statSync(resolved);
     const fileSize = stat.size;
@@ -1758,6 +1768,7 @@ async function startServer() {
       return;
     }
     store.materials.splice(idx, 1);
+    if (store.telegramPdfFileIds) delete store.telegramPdfFileIds[req.params.id];
     saveStore();
     res.json({ ok: true });
   });
@@ -2354,7 +2365,7 @@ async function startServer() {
 
         const storedFile = session.tempFilePath;
         const storedPath = storedFile ? path.resolve(UPLOADS_DIR, path.basename(storedFile)) : '';
-        if (!storedPath || !storedPath.startsWith(UPLOADS_DIR + path.sep) || !fs.existsSync(storedPath)) {
+        if (!storedPath || !storedPath.startsWith(UPLOADS_DIR + path.sep) || (!fs.existsSync(storedPath) && !session.telegramPdfFileId)) {
           store.telegramSessions[chatId] = { chatId, state: 'idle', updatedAt: new Date().toISOString() };
           saveStore();
           await answerCallbackQuery(cqId, 'File missing. Please upload again.', true);
@@ -2377,7 +2388,22 @@ async function startServer() {
           createdAt: new Date().toISOString(),
         };
 
-        store.materials.unshift(mat);
+        const legacyMatches = session.telegramPdfFileId ? store.materials.filter(old =>
+          old.uploadedVia === 'telegram' && old.fileType === 'pdf' && !old.studentId &&
+          old.classId === mat.classId && old.subjectId === mat.subjectId && old.title === mat.title &&
+          old.fileName === mat.fileName && !store.telegramPdfFileIds?.[old.id] &&
+          old.filePath && !fs.existsSync(path.join(UPLOADS_DIR, path.basename(old.filePath)))
+        ) : [];
+        if (legacyMatches.length === 1) {
+          mat.id = legacyMatches[0].id;
+          legacyMatches[0].filePath = storedFile;
+          mat.downloadEnabled = legacyMatches[0].downloadEnabled;
+        } else {
+          store.materials.unshift(mat);
+        }
+        if (session.telegramPdfFileId) {
+          (store.telegramPdfFileIds ??= {})[mat.id] = session.telegramPdfFileId;
+        }
         store.telegramSessions[chatId] = { chatId, state: 'idle', updatedAt: new Date().toISOString() };
         logTelegramEvent({
           chatId,
@@ -2398,7 +2424,7 @@ async function startServer() {
 
       // Navigation: back buttons
       if (cqData === 'back:class') {
-        store.telegramSessions[chatId] = { chatId, state: 'awaiting_class', updatedAt: new Date().toISOString() };
+        store.telegramSessions[chatId] = { ...session, chatId, state: 'awaiting_class', updatedAt: new Date().toISOString() };
         saveStore();
         await edit(cqMessageId!, 'Select class:', TelegramKeyboards.classSelection(store.classes.map(c => ({ id: c.id, name: c.name }))));
         await answerCallbackQuery(cqId);
@@ -2546,6 +2572,7 @@ async function startServer() {
         state: 'awaiting_class',
         tempFileName: fileName,
         tempFilePath: download.storedName,
+        telegramPdfFileId: isPdf ? fileId : undefined,
         fileType,
         mimeType: download.mimeType,
         updatedAt: new Date().toISOString(),

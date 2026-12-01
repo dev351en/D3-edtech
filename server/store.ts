@@ -40,6 +40,7 @@ export interface StoredTelegramSession {
   state: 'idle' | 'waiting_metadata' | 'awaiting_class' | 'awaiting_subject' | 'awaiting_title' | 'awaiting_downloads' | 'awaiting_confirm';
   tempFileName?: string;
   tempFilePath?: string;
+  telegramPdfFileId?: string;
   fileType?: 'pdf' | 'video' | 'video_link';
   mimeType?: string;
   classId?: string;
@@ -88,6 +89,7 @@ export interface PortalDatabase {
   subjects: SubjectItem[];
   users: StoredUser[];
   materials: MaterialItem[];
+  telegramPdfFileIds?: Record<string, string>;
   documentViews: DocumentViewLog[];
   announcements: AnnouncementItem[];
   announcementReads: Record<string, string[]>; // userId -> announcementIds[]

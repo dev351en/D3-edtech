@@ -72,10 +72,13 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
     if (material.fileType === 'pdf') {
       setLoading(true);
       setError(null);
-      apiRequest<PdfPreviewPayload>(`/api/materials/${material.id}/preview`, { token })
-        .then((data) => {
+      Promise.all([
+        apiRequest<PdfPreviewPayload>(`/api/materials/${material.id}/preview`, { token }),
+        fetchAuthorizedBlob(`/api/materials/${material.id}/file`, token),
+      ]).then(([data, blob]) => {
           if (!active) return;
           setPreview(data);
+          setNativeBlobUrl(URL.createObjectURL(blob));
         })
         .catch((err) => {
           if (!active) return;
@@ -361,12 +364,12 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
               )}
 
               {/* Clean Reader mode - shows original PDF pages via iframe with branding overlay */}
-              {!loading && !error && viewMode === 'reader' && (
+              {!loading && !error && viewMode === 'reader' && nativeBlobUrl && (
                 <div className="h-[65vh] w-full overflow-hidden rounded-lg border border-border relative">
                   <iframe
                     ref={pdfIframeRef}
                     title={material.title}
-                    src={nativeBlobUrl || `${apiUrl(`/api/materials/${material.id}/file`)}`}
+                    src={nativeBlobUrl}
                     className="size-full border-0"
                     style={{ transform: `scale(${pdfScale})`, transformOrigin: 'top center', width: `${100 / pdfScale}%` }}
                   />
