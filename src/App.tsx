@@ -24,8 +24,19 @@ function PortalFallback() {
 
 function AppInner() {
   const [status, setStatus] = useState<PortalStatus | null>(null);
-  const [token, setToken] = useState<string | null>(null);
-  const [user, setUser] = useState<UserProfile | null>(null);
+  const [token, setToken] = useState<string | null>(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('auth_token');
+    }
+    return null;
+  });
+  const [user, setUser] = useState<UserProfile | null>(() => {
+    if (typeof window !== 'undefined') {
+      const stored = localStorage.getItem('auth_user');
+      return stored ? JSON.parse(stored) : null;
+    }
+    return null;
+  });
 
   const fetchStatus = useCallback(() => {
     apiRequest<PortalStatus>('/api/status')
@@ -45,11 +56,19 @@ function AppInner() {
   const handleAuthenticated = (nextToken: string, nextUser: UserProfile) => {
     setToken(nextToken);
     setUser(nextUser);
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('auth_token', nextToken);
+      localStorage.setItem('auth_user', JSON.stringify(nextUser));
+    }
   };
 
   const handleLogout = () => {
     setToken(null);
     setUser(null);
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('auth_token');
+      localStorage.removeItem('auth_user');
+    }
     fetchStatus();
   };
 
