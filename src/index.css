@@ -52,6 +52,7 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-exam-background: var(--exam-background);
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -67,7 +68,7 @@
   color-scheme: light;
   --radius: 0.875rem;
 
-  --background: #f6f7fb;
+  --background: #fafbfc;
   --foreground: #171a2b;
   --card: #ffffff;
   --card-foreground: #171a2b;
@@ -89,17 +90,17 @@
   --accent-foreground: #4338ca;
 
   --destructive: #e11d48;
-  --destructive-foreground: #fff1f2;
+  --destructive-foreground: #ffffff;
   --destructive-hover: #be123c;
 
   --success: #15803d;
   --success-foreground: #dcfce7;
 
   --warning: #d97706;
-  --warning-foreground: #fef3c7;
+  --warning-foreground: #3b2503;
 
-  --info: #4f46e5;
-  --info-foreground: #e0e7ff;
+  --info: #3b82f6;
+  --info-foreground: #ffffff;
 
   --border: #e7e9f2;
   --input: #dfe2ee;
@@ -113,6 +114,9 @@
   --sidebar-accent-foreground: #4338ca;
   --sidebar-border: #e7e9f2;
   --sidebar-ring: #6366f1;
+
+  /* Exam background: GitHub Light for clean SVG/diagram visibility */
+  --exam-background: #fafbfc;
 
   /* Deep indigo brand surfaces (hero, footer) shared across themes  */
   --brand-deep: #17143a;
@@ -155,30 +159,30 @@
   color-scheme: dark;
   --radius: 0.875rem;
 
-  --background: #0b0d17;
+  --background: #3d4a5e;
   --foreground: #eceef8;
-  --card: #141728;
+  --card: #4a5a6f;
   --card-foreground: #eceef8;
-  --popover: #171b2e;
+  --popover: #4a5a6f;
   --popover-foreground: #eceef8;
 
   --primary: #818cf8;
   --primary-foreground: #10131f;
   --primary-hover: #a5b4fc;
-  --primary-light: #23264a;
+  --primary-light: #4a5a6f;
 
-  --secondary: #1a1e30;
+  --secondary: #4a5a6f;
   --secondary-foreground: #eceef8;
 
-  --muted: #161a2b;
+  --muted: #445266;
   --muted-foreground: #9aa3c0;
 
-  --accent: #23264a;
+  --accent: #4a5a6f;
   --accent-foreground: #a5b4fc;
 
-  --destructive: #fb7185;
-  --destructive-foreground: #3f0d18;
-  --destructive-hover: #f43f5e;
+  --destructive: #ff4d6a;
+  --destructive-foreground: #ffffff;
+  --destructive-hover: #ff2d4f;
 
   --success: #34d399;
   --success-foreground: #04241a;
@@ -186,21 +190,24 @@
   --warning: #fbbf24;
   --warning-foreground: #3b2503;
 
-  --info: #818cf8;
-  --info-foreground: #1e1b4b;
+  --info: #38bdf8;
+  --info-foreground: #ffffff;
 
-  --border: #262b42;
-  --input: #2c3149;
+  --border: #556880;
+  --input: #556880;
   --ring: #818cf8;
 
-  --sidebar: #10131f;
+  --sidebar: #4a5a6f;
   --sidebar-foreground: #eceef8;
   --sidebar-primary: #818cf8;
   --sidebar-primary-foreground: #10131f;
-  --sidebar-accent: #1a1e30;
+  --sidebar-accent: #556880;
   --sidebar-accent-foreground: #a5b4fc;
-  --sidebar-border: #262b42;
+  --sidebar-border: #556880;
   --sidebar-ring: #818cf8;
+
+  /* Exam background: Custom slate-blue for better SVG/diagram visibility in dark mode */
+  --exam-background: #3d4a5e;
 
   /* Dark surfaces use the same deep indigo brand as light mode. */
   --brand-deep: #17143a;
@@ -334,6 +341,82 @@
 }
 
 /* ────────────────────────────────────────────────────────────── */
+/* SVG content contrast for exam diagrams                          */
+/* ────────────────────────────────────────────────────────────── */
+.svg-content {
+  /* Solid light background for maximum contrast */
+  background-color: #f8fafc;
+  padding: 16px;
+  border-radius: 12px;
+}
+.dark .svg-content {
+  background-color: #f1f5f9; /* Slate 100 - very light for dark mode */
+  padding: 16px;
+  border-radius: 12px;
+}
+
+/* Ensure SVG elements have visible strokes and fills */
+.svg-content svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Force all SVG strokes to be visible */
+.svg-content svg * {
+  vector-effect: non-scaling-stroke;
+}
+
+/* Force strokes on all path/line elements that don't have explicit stroke */
+.svg-content svg path:not([stroke]),
+.svg-content svg line:not([stroke]),
+.svg-content svg polyline:not([stroke]),
+.svg-content svg polygon:not([stroke]),
+.svg-content svg rect:not([stroke]),
+.svg-content svg circle:not([stroke]),
+.svg-content svg ellipse:not([stroke]) {
+  stroke: #1e293b;
+  stroke-width: 1.5px;
+  stroke-opacity: 1;
+  fill: #1e293b;
+  fill-opacity: 1;
+}
+.svg-content svg g[fill="none"] path,
+.svg-content svg g[fill="none"] line {
+  stroke: #1e293b;
+  stroke-width: 2px;
+  stroke-opacity: 1;
+}
+
+/* Override any explicit stroke colors to ensure visibility */
+.svg-content svg [stroke] {
+  stroke: #1e293b !important;
+  stroke-width: max(1.5px, var(--stroke-width, 1.5px)) !important;
+  stroke-opacity: 1 !important;
+}
+
+/* Ensure fills are visible */
+.svg-content svg [fill]:not([fill="none"]):not([fill="transparent"]) {
+  fill: #1e293b !important;
+  fill-opacity: 1 !important;
+}
+
+/* Ensure text in SVGs is readable */
+.svg-content svg text {
+  fill: #0f172a !important;
+  font-weight: 600;
+  paint-order: stroke fill;
+  stroke: white;
+  stroke-width: 0.8px;
+}
+
+/* Image contrast for dark mode */
+.dark .svg-content img,
+.dark .exam-protected img,
+.dark .exam-image {
+  filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.4)) brightness(1.1) contrast(1.15);
+}
+
 /* Utility: container                                              */
 /* ────────────────────────────────────────────────────────────── */
 .container {

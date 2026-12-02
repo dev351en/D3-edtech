@@ -144,9 +144,17 @@ export const AntiCopyTestRunner: React.FC<AntiCopyTestRunnerProps> = ({
   answersRef.current = answers;
   violationsRef.current = violations;
 
-  // Auto-enter fullscreen on exam start; exit on submit/exit.
+  // Auto-enter fullscreen on exam start; enable pinch-zoom for diagrams/images; restore on exit.
   useEffect(() => {
     const el = document.documentElement;
+    const viewportMeta = document.querySelector('meta[name="viewport"]');
+    const originalViewport = viewportMeta?.getAttribute('content') || '';
+
+    // Enable pinch-zoom for exam (diagrams, images, PDFs)
+    if (viewportMeta) {
+      viewportMeta.setAttribute('content', originalViewport.replace('user-scalable=no', 'user-scalable=yes'));
+    }
+
     el.requestFullscreen?.().catch(() => {
       // Fullscreen may be blocked by browser policy; continue anyway.
     });
@@ -173,6 +181,10 @@ export const AntiCopyTestRunner: React.FC<AntiCopyTestRunnerProps> = ({
     return () => {
       document.removeEventListener('fullscreenchange', handleFullscreenChange);
       window.removeEventListener('keydown', handleKeydown);
+      // Restore no-zoom viewport when exam ends
+      if (viewportMeta) {
+        viewportMeta.setAttribute('content', originalViewport.replace('user-scalable=yes', 'user-scalable=no'));
+      }
       if (document.fullscreenElement) {
         document.exitFullscreen?.().catch(() => {});
       }
@@ -572,9 +584,12 @@ export const AntiCopyTestRunner: React.FC<AntiCopyTestRunnerProps> = ({
         ? 'bg-warning'
         : 'bg-info';
 
+  // Exam-specific background: lighter in dark mode for SVG/diagram visibility
+  const examBgClass = 'bg-exam-background';
+
   return (
     <div
-      className="exam-protected fixed inset-0 z-50 flex flex-col overflow-hidden bg-background"
+      className={`exam-protected fixed inset-0 z-50 flex flex-col overflow-hidden ${examBgClass}`}
       onDragStart={(e) => e.preventDefault()}
       style={{ userSelect: 'none', WebkitUserSelect: 'none' }}
     >
@@ -736,7 +751,7 @@ export const AntiCopyTestRunner: React.FC<AntiCopyTestRunnerProps> = ({
                 </div>
 
                 <h2 className="text-lg leading-relaxed font-semibold text-foreground sm:text-xl">
-                  <MathText text={question.prompt} /><small className="block text-xs" role="status">{syncLabel}</small>{question.imageTicket && <><button type="button" className="text-sm text-primary" onClick={()=>setZoom(!zoom)}>{zoom?'Fit question':'Enlarge question'}</button><span className="block overflow-auto"><img style={{width:zoom?'180%':'100%',maxWidth:'none'}} alt={question.prompt} src={apiUrl(`/api/drive/media/${question.imageTicket}`)} /></span></>}{question.svg && <div className="mt-4 block overflow-auto"><button type="button" className="text-sm text-primary mb-2" onClick={()=>setZoom(!zoom)}>{zoom?'Fit diagram':'Enlarge diagram'}</button><span className="block overflow-auto" dangerouslySetInnerHTML={{ __html: question.svg }} /></div>}
+                  <MathText text={question.prompt} /><small className="block text-xs" role="status">{syncLabel}</small>{question.imageTicket && <><button type="button" className="text-sm text-primary" onClick={()=>setZoom(!zoom)}>{zoom?'Fit question':'Enlarge question'}</button><span className="block overflow-auto bg-white/10 dark:bg-white/20 rounded-lg p-3"><img className="exam-image" style={{width:zoom?'180%':'100%',maxWidth:'none'}} alt={question.prompt} src={apiUrl(`/api/drive/media/${question.imageTicket}`)} /></span></>}{question.svg && <div className="mt-4 block overflow-auto bg-white/10 dark:bg-white/20 rounded-lg p-3"><button type="button" className="text-sm text-primary mb-2" onClick={()=>setZoom(!zoom)}>{zoom?'Fit diagram':'Enlarge diagram'}</button><span className="block overflow-auto svg-content" dangerouslySetInnerHTML={{ __html: question.svg }} /></div>}
                 </h2>
 
                 <div

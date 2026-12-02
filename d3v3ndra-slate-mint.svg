@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="930" height="580" viewBox="0 0 930 580">
+  <rect width="930" height="580" fill="#0B0F15"/>
+  <g font-family="system-ui, sans-serif" fill="#EEF2F7">
+    <text x="35" y="41" font-size="23" font-weight="700">Slate &amp; Mint</text>
+    <text x="35" y="62" fill="#A8B3C4" font-size="13">D3V3NDRA Classes · Android concept · design approval preview</text>
+    <g fill="#10141B" stroke="#293443">
+      <rect x="35" y="85" width="270" height="455" rx="22"/>
+      <rect x="330" y="85" width="270" height="455" rx="22"/>
+      <rect x="625" y="85" width="270" height="455" rx="22"/>
+    </g>
+    <g font-size="13" fill="#A8B3C4">
+      <text x="55" y="117">D3V3NDRA CLASSES</text><text x="350" y="117">D3V3NDRA CLASSES</text><text x="645" y="117">PDF READER</text>
+    </g>
+    <g fill="none" stroke="#86E0CE" stroke-width="1.6" stroke-linejoin="round">
+      <path d="M270 115h14l-2-3v-4a5 5 0 0 0-10 0v4z m5 3h4"/>
+      <path d="M565 115h14l-2-3v-4a5 5 0 0 0-10 0v4z m5 3h4"/>
+      <path d="m867 106 10 10m0-10-10 10"/>
+    </g>
+    <g font-size="24" font-weight="700">
+      <text x="55" y="162">Overview</text><text x="350" y="162">Course library</text>
+    </g>
+    <g fill="#181F2B" stroke="#293443">
+      <rect x="55" y="184" width="230" height="105" rx="12"/><rect x="55" y="304" width="230" height="95" rx="12"/>
+      <rect x="350" y="184" width="230" height="45" rx="11"/><rect x="350" y="244" width="230" height="75" rx="12"/><rect x="350" y="333" width="230" height="75" rx="12"/>
+      <rect x="645" y="145" width="230" height="51" rx="11"/>
+    </g>
+    <g font-size="15" font-weight="650">
+      <text x="70" y="212">Continue learning</text><text x="70" y="332">Upcoming test</text>
+      <text x="366" y="272">Fractions &amp; decimals</text><text x="366" y="361">Cells and tissues</text>
+      <text x="654" y="136">Fractions &amp; decimals</text>
+    </g>
+    <g font-size="12" fill="#A8B3C4">
+      <text x="70" y="235">Maths · Fractions &amp; decimals</text><text x="70" y="355">Science · Practice assessment</text>
+      <text x="366" y="296">Maths · PDF notes</text><text x="366" y="385">Science · PDF notes</text>
+      <text x="424" y="211">Videos</text><text x="492" y="211">Past Tests</text>
+    </g>
+    <g font-size="12" fill="#86E0CE" font-weight="700">
+      <text x="70" y="263">OPEN NOTES →</text><text x="70" y="379">VIEW ASSESSMENTS →</text><text x="365" y="211">Notes</text>
+    </g>
+    <g stroke="#293443"><path d="M36 480H304M331 480H599"/></g>
+    <g font-size="11" fill="#A8B3C4">
+      <text x="49" y="513"><tspan fill="#86E0CE">Home</tspan><tspan dx="9">Homework</tspan><tspan dx="9">Library</tspan><tspan dx="9">Tests</tspan><tspan dx="9">Fees</tspan><tspan dx="9">Ranks</tspan></text>
+      <text x="344" y="513">Home<tspan dx="9">Homework</tspan><tspan dx="9" fill="#86E0CE">Library</tspan><tspan dx="9">Tests</tspan><tspan dx="9">Fees</tspan><tspan dx="9">Ranks</tspan></text>
+    </g>
+    <g fill="none" stroke="#86E0CE" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m669 165-6 6 6 6m59-12 6 6-6 6m33-6h8m31-5h-4v10h4m8-10h4v10h-4m31-5h9m-4.5-4.5v9"/>
+    </g>
+    <text x="681" y="176" font-size="12">2 / 8</text>
+    <rect x="654" y="209" width="212" height="299" rx="3" fill="#FAFAF8"/>
+    <text x="675" y="244" fill="#10141B" font-size="14" font-weight="700">Fractions &amp; decimals</text>
+    <g fill="#39485A" font-size="11"><text x="675" y="272">1. Shade three quarters.</text><text x="675" y="351">2. Write 0.75 as a fraction.</text><text x="675" y="393">3. Compare 0.4 and ½.</text></g>
+    <g stroke="#39485A"><path fill="#86E0CE" d="M675 286h96v27h-96z"/><path fill="#FAFAF8" d="M747 286h24v27h-24z"/><path d="M699 286v27m24-27v27m-48 55h165m-165 42h165"/></g>
+  </g>
+</svg>
