@@ -796,7 +796,8 @@ async function startServer() {
           opensAt:t.opensAt, closesAt:t.closesAt,
           isPublished: t.isPublished,
           questionCount: t.questions.length,
-          totalMarks: t.questions.reduce((acc, q) => acc + q.marks, 0),
+          totalMarks: t.totalMarks || t.questions.reduce((acc: number, q: {marks:number}) => acc + q.marks, 0),
+          allowRetest: t.allowRetest,
           createdAt: t.createdAt,
           activeAttempt:!!store.activeExamSessions[`${student.id}:${t.id}`],
           attempted: attempts.length > 0,
@@ -1213,7 +1214,7 @@ async function startServer() {
     const nowMs = Date.now();
     const end=testObj.closesAt ? Date.parse(testObj.closesAt) : Infinity;
     if ((testObj.opensAt && nowMs<Date.parse(testObj.opensAt)) || (nowMs>=end && !store.activeExamSessions[`${student.id}:${testObj.id}`])) {res.status(409).json({error:'Outside the scheduled test window.'});return;}
-    if (testObj.sourceAsset && store.attempts.some(a=>a.testId===testObj.id && a.studentId===student.id)) {res.status(409).json({error:'Paper already submitted.'});return;}
+    if (!testObj.allowRetest && store.attempts.some(a=>a.testId===testObj.id && a.studentId===student.id)) {res.status(409).json({error:'Paper already submitted.'});return;}
     const durationSeconds = Math.min(Math.max(60, Math.round(testObj.durationMinutes * 60)),Math.ceil((end-nowMs)/1000));
     const sessionKey = `${student.id}:${testObj.id}`;
     let activeSession = store.activeExamSessions[sessionKey];
@@ -1317,7 +1318,9 @@ async function startServer() {
     }
 
     const submitted=store.attempts.find(a=>req.body.sessionId && a.sessionId===req.body.sessionId && a.testId===testObj.id && a.studentId===student.id);
-    if (submitted) {res.json({attempt:submitted});return;}
+    if (submitted) {
+      if (!testObj.allowRetest) {res.json({attempt:submitted});return;}
+    }
     let answers =
       req.body?.answers && typeof req.body.answers === 'object'
         ? (req.body.answers as Record<string, number>)
@@ -1641,7 +1644,8 @@ async function startServer() {
         maxViolations: t.maxViolations,
         isPublished: t.isPublished,
         questionCount: t.questions.length,
-        totalMarks: t.questions.reduce((acc, q) => acc + q.marks, 0),
+        totalMarks: t.totalMarks || t.questions.reduce((acc: number, q: {marks:number}) => acc + q.marks, 0),
+        allowRetest: t.allowRetest,
         createdAt: t.createdAt,
       }));
 
@@ -2375,6 +2379,8 @@ async function startServer() {
     const passingPercent = Math.max(10, Math.min(100, Number(req.body?.passingPercent || 50)));
     const maxViolations = Math.max(1, Math.min(10, Number(req.body?.maxViolations || 3)));
     const rawQuestions = Array.isArray(req.body?.questions) ? req.body.questions : [];
+    const totalMarks = Number(req.body?.totalMarks) || null;
+    const allowRetest = req.body?.allowRetest === true;
 
     if (!title || !store.classes.some((c) => c.id === classId)) {
       res.status(400).json({ error: 'Test title and target class are required.' });
@@ -2420,6 +2426,8 @@ async function startServer() {
       durationMinutes,
       passingPercent,
       maxViolations,
+      totalMarks: totalMarks || questions.reduce((acc: number, q: {marks:number}) => acc + q.marks, 0),
+      allowRetest,
       isPublished: true,
       questions,
       createdAt: new Date().toISOString(),
@@ -2430,6 +2438,28 @@ async function startServer() {
     broadcastEvent('test_published',{id:testObj.id},c=>c.classId===classId);
     saveStore();
     res.status(201).json({ test: testObj });
+  });
+
+  // Update test properties (allowRetest, totalMarks, etc.)
+  app.post('/api/admin/tests-update', requireAdmin, (req, res) => {
+    const store = getStore();
+    const testId = req.body?.id;
+    console.log('PATCH test:', testId, 'tests count:', store.tests.length);
+    const test = store.tests.find((t) => t.id === testId);
+    if (!test) {
+      console.log('Test not found, available IDs:', store.tests.map(t => t.id));
+      res.status(404).json({ error: 'Test not found.' });
+      return;
+    }
+    if (req.body?.allowRetest !== undefined) {
+      test.allowRetest = req.body.allowRetest === true;
+    }
+    if (req.body?.totalMarks !== undefined) {
+      const tm = Number(req.body.totalMarks);
+      if (Number.isFinite(tm) && tm > 0) test.totalMarks = tm;
+    }
+    saveStore();
+    res.json({ ok: true, test });
   });
 
   // ─── LEADERBOARD MANIPULATOR ─────────────────────────────────────────────────

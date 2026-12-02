@@ -307,6 +307,8 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
   const [testDuration, setTestDuration] = useState('15');
   const [testPassPercent, setTestPassPercent] = useState('50');
   const [testMaxViolations, setTestMaxViolations] = useState('3');
+  const [testTotalMarks, setTestTotalMarks] = useState('');
+  const [testAllowRetest, setTestAllowRetest] = useState(false);
   const [testQuestions, setTestQuestions] = useState<
     Array<{
       prompt: string;
@@ -799,6 +801,8 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
         durationMinutes: Number(testDuration),
         passingPercent: Number(testPassPercent),
         maxViolations: Number(testMaxViolations),
+        totalMarks: testTotalMarks ? Number(testTotalMarks) : undefined,
+        allowRetest: testAllowRetest,
         questions: testQuestions,
       };
       if (!testStartNow) {
@@ -1745,6 +1749,26 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                               onChange={(e) => setTestMaxViolations(e.target.value)}
                               className="font-mono"
                             />
+                          </Field>
+                          <Field>
+                            <FieldLabel htmlFor="tst-total-marks">Total Marks</FieldLabel>
+                            <Input
+                              id="tst-total-marks"
+                              type="number"
+                              min={1}
+                              value={testTotalMarks}
+                              onChange={(e) => setTestTotalMarks(e.target.value)}
+                              className="font-mono"
+                              placeholder="Auto from questions"
+                            />
+                          </Field>
+                          <Field>
+                            <Label className="flex items-center gap-2 cursor-pointer">
+                              <Switch checked={testAllowRetest} onCheckedChange={setTestAllowRetest} />
+                              <span className="text-sm font-medium text-foreground">
+                                Allow Retest
+                              </span>
+                            </Label>
                           </Field>
                         </div>
 

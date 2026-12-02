@@ -37,6 +37,8 @@ export interface StoredTest {
   sourceAsset?: string;
   archived?: boolean;
   questions: TestQuestionFull[];
+  totalMarks?: number;
+  allowRetest?: boolean;
   createdAt: string;
 }
 

@@ -152,6 +152,7 @@ export interface OnlineTestSummary {
   isPublished: boolean;
   questionCount: number;
   totalMarks: number;
+  allowRetest?: boolean;
   createdAt: string;
   activeAttempt?:boolean;
   attempted?: boolean;
