@@ -21,6 +21,7 @@ export interface ImportedTestQuestion {
   options: [string, string, string, string];
   correctIndex: number;
   marks: number;
+  svg?: string;
 }
 
 function objectOptionsToArray(raw: unknown): string[] | null {
@@ -185,6 +186,7 @@ export function parseQuestionsJson(raw: string): ImportedTestQuestion[] {
     questions.push({
       prompt,
       options,
+      svg: typeof question.svg === 'string' ? question.svg : undefined,
       correctIndex: resolveCorrectIndex(question, options),
       marks,
     });

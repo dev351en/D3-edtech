@@ -1248,7 +1248,8 @@ async function startServer() {
       maxViolations: testObj.maxViolations,
       questions: testObj.questions.map((q) => ({
         id: q.id,
-        imageTicket:q.imageAsset ? mediaTicket(q.imageAsset) : undefined,
+        imageTicket: q.imageAsset ? mediaTicket(q.imageAsset) : undefined,
+        svg: q.svg,
         prompt: q.prompt,
         options: q.options,
         marks: q.marks,
@@ -2394,7 +2395,8 @@ async function startServer() {
         : [];
       const correctIndex = Number(q.correctIndex || 0);
       return {
-        imageAsset:sourceAsset ? String(q.imageAsset) : undefined,
+        imageAsset: sourceAsset ? String(q.imageAsset) : undefined,
+        svg: typeof q.svg === 'string' ? q.svg : undefined,
         id: newId(`q${idx + 1}`),
         prompt: String(q.prompt || '').trim(),
         options,

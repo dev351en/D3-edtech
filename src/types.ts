@@ -124,6 +124,7 @@ export interface FeeInvoice {
 export interface TestQuestionPublic {
   imageAsset?: string;
   imageTicket?: string;
+  svg?: string;
   id: string;
   prompt: string;
   options: string[];

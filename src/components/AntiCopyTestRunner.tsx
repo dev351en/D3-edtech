@@ -144,6 +144,19 @@ export const AntiCopyTestRunner: React.FC<AntiCopyTestRunnerProps> = ({
   answersRef.current = answers;
   violationsRef.current = violations;
 
+  // Auto-enter fullscreen on exam start; exit on submit/exit.
+  useEffect(() => {
+    const el = document.documentElement;
+    el.requestFullscreen?.().catch(() => {
+      // Fullscreen may be blocked by browser policy; continue anyway.
+    });
+    return () => {
+      if (document.fullscreenElement) {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    };
+  }, []);
+
   const [syncLabel,setSyncLabel]=useState('Saved on this device');
   const revision=useRef(exam.revision || 0);
   useEffect(()=>{
@@ -350,7 +363,24 @@ export const AntiCopyTestRunner: React.FC<AntiCopyTestRunnerProps> = ({
       registerViolation('Focus left the exam window');
     };
 
+    const handleSelectStart = (e: Event) => {
+      e.preventDefault();
+    };
+
+    const handleDragStart = (e: DragEvent) => {
+      e.preventDefault();
+    };
+
+    const handleImageContextMenu = (e: MouseEvent) => {
+      if ((e.target as HTMLElement).tagName === 'IMG' || (e.target as HTMLElement).closest('img, svg')) {
+        e.preventDefault();
+      }
+    };
+
     document.addEventListener('contextmenu', handleContextMenu);
+    document.addEventListener('selectstart', handleSelectStart);
+    document.addEventListener('dragstart', handleDragStart);
+    document.addEventListener('contextmenu', handleImageContextMenu, true);
     document.addEventListener('copy', handleCopyOrCut);
     document.addEventListener('cut', handleCopyOrCut);
     document.addEventListener('paste', handleCopyOrCut);
@@ -360,6 +390,9 @@ export const AntiCopyTestRunner: React.FC<AntiCopyTestRunnerProps> = ({
 
     return () => {
       document.removeEventListener('contextmenu', handleContextMenu);
+      document.removeEventListener('selectstart', handleSelectStart);
+      document.removeEventListener('dragstart', handleDragStart);
+      document.removeEventListener('contextmenu', handleImageContextMenu, true);
       document.removeEventListener('copy', handleCopyOrCut);
       document.removeEventListener('cut', handleCopyOrCut);
       document.removeEventListener('paste', handleCopyOrCut);
@@ -521,6 +554,7 @@ export const AntiCopyTestRunner: React.FC<AntiCopyTestRunnerProps> = ({
     <div
       className="exam-protected fixed inset-0 z-50 flex flex-col overflow-hidden bg-background"
       onDragStart={(e) => e.preventDefault()}
+      style={{ userSelect: 'none', WebkitUserSelect: 'none' }}
     >
       {/* Screen-reader milestone announcer */}
       <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
@@ -666,7 +700,7 @@ export const AntiCopyTestRunner: React.FC<AntiCopyTestRunnerProps> = ({
                 </div>
 
                 <h2 className="text-lg leading-relaxed font-semibold text-foreground sm:text-xl">
-                  <MathText text={question.prompt} /><small className="block text-xs" role="status">{syncLabel}</small>{question.imageTicket && <><button type="button" className="text-sm text-primary" onClick={()=>setZoom(!zoom)}>{zoom?'Fit question':'Enlarge question'}</button><span className="block overflow-auto"><img style={{width:zoom?'180%':'100%',maxWidth:'none'}} alt={question.prompt} src={apiUrl(`/api/drive/media/${question.imageTicket}`)} /></span></>}
+                  <MathText text={question.prompt} /><small className="block text-xs" role="status">{syncLabel}</small>{question.imageTicket && <><button type="button" className="text-sm text-primary" onClick={()=>setZoom(!zoom)}>{zoom?'Fit question':'Enlarge question'}</button><span className="block overflow-auto"><img style={{width:zoom?'180%':'100%',maxWidth:'none'}} alt={question.prompt} src={apiUrl(`/api/drive/media/${question.imageTicket}`)} /></span></>}{question.svg && <div className="mt-4 block overflow-auto"><button type="button" className="text-sm text-primary mb-2" onClick={()=>setZoom(!zoom)}>{zoom?'Fit diagram':'Enlarge diagram'}</button><span className="block overflow-auto" dangerouslySetInnerHTML={{ __html: question.svg }} /></div>}
                 </h2>
 
                 <div
