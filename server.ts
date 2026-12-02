@@ -2472,10 +2472,9 @@ async function startServer() {
   // Delete a test (remove it entirely along with its attempts and scores)
   app.delete('/api/admin/tests/:id', requireAdmin, (req, res) => {
     const store = getStore();
-    const testId = req.params.testId;
+    const testId = req.params.id;
     const testIdx = store.tests.findIndex((t) => t.id === testId);
     if (testIdx === -1) {
-      console.log('Test not found for delete:', testId, 'available IDs:', store.tests.map(t => t.id));
       res.status(404).json({ error: 'Test not found.' });
       return;
     }

@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import { apiRequest, apiUrl, fetchAuthorizedBlob } from '../lib/api';
 import type { MaterialItem } from '../types';
+import { ChevronLeft, ChevronRight, Download, Maximize, Minimize, Scan, X, ZoomIn, ZoomOut } from 'lucide-react';
+
+const viewerControl = 'inline-flex size-11 shrink-0 items-center justify-center rounded-md hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40';
 
 interface Props {
   material: MaterialItem | null;
@@ -84,36 +87,46 @@ function PdfReader({ url }: { url: string }) {
     <>
       <nav
         aria-label="PDF controls"
-        className="flex flex-wrap items-center justify-center gap-3 border-b py-2"
+        className="flex flex-wrap items-center justify-center gap-1 border-b py-1"
       >
-        <button disabled={page <= 1} onClick={() => setPage(page - 1)}>
-          Previous
+        <button type="button" className={viewerControl} aria-label="Previous page" title="Previous page" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+          <ChevronLeft size={20} aria-hidden="true" />
         </button>
-        <span>
-          Page {page} of {doc?.numPages ?? '...'}
+        <span className="text-sm tabular-nums" aria-live="polite" aria-label={`Page ${page} of ${doc?.numPages ?? 'unknown'}`}>
+          {page} / {doc?.numPages ?? '…'}
         </span>
         <button
+          type="button"
+          className={viewerControl}
+          aria-label="Next page"
+          title="Next page"
           disabled={!doc || page >= doc.numPages}
           onClick={() => setPage(page + 1)}
         >
-          Next
+          <ChevronRight size={20} aria-hidden="true" />
         </button>
         <button
+          type="button"
+          className={viewerControl}
           aria-label="Zoom out"
+          title="Zoom out"
           disabled={zoom <= 0.5}
           onClick={() => setZoom(zoom - 0.25)}
         >
-          −
+          <ZoomOut size={19} aria-hidden="true" />
         </button>
-        <button title="Fit to width" onClick={() => setZoom(1)}>
-          {Math.round(zoom * 100)}% · Fit
+        <button type="button" className={viewerControl} aria-label="Fit to width" title="Fit to width" onClick={() => setZoom(1)}>
+          <Scan size={19} aria-hidden="true" />
         </button>
         <button
+          type="button"
+          className={viewerControl}
           aria-label="Zoom in"
+          title="Zoom in"
           disabled={zoom >= 3}
           onClick={() => setZoom(zoom + 0.25)}
         >
-          +
+          <ZoomIn size={19} aria-hidden="true" />
         </button>
       </nav>
       <div
@@ -222,13 +235,19 @@ function Viewer({
       }}
     >
       <div className="flex h-full flex-col bg-background text-foreground">
-        <header className="flex items-center gap-3 border-b px-3 py-2">
+        <header className="flex items-center gap-1 border-b px-3 py-1">
           <strong className="min-w-0 flex-1 truncate">{material.title}</strong>
           {(role === 'admin' || material.downloadEnabled) &&
             material.fileType !== 'video_link' && (
-              <button onClick={download}>Download</button>
+              <button type="button" className={viewerControl} aria-label="Download" title="Download" onClick={download}>
+                <Download size={19} aria-hidden="true" />
+              </button>
             )}
           <button
+            type="button"
+            className={viewerControl}
+            aria-label={full ? 'Exit full screen' : 'Full screen'}
+            title={full ? 'Exit full screen' : 'Full screen'}
             onClick={async () => {
               if (document.fullscreenElement) await document.exitFullscreen();
               else if (full) setFull(false);
@@ -240,9 +259,11 @@ function Viewer({
                 }
             }}
           >
-            {full ? 'Exit full screen' : 'Full screen'}
+            {full ? <Minimize size={19} aria-hidden="true" /> : <Maximize size={19} aria-hidden="true" />}
           </button>
-          <button onClick={onClose}>Close</button>
+          <button type="button" className={viewerControl} aria-label="Close viewer" title="Close viewer" onClick={onClose}>
+            <X size={20} aria-hidden="true" />
+          </button>
         </header>
         {error ? (
           <p role="alert" className="p-4">

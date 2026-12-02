@@ -374,6 +374,25 @@ export const LandingAdmissions: React.FC = () => {
                   </div>
 
                   <div className="flex flex-col gap-1.5">
+                    <label htmlFor="enquiry-guardianName" className={labelClassName}>
+                      Parent&apos;s or Guardian&apos;s Name
+                    </label>
+                    <Input
+                      id="enquiry-guardianName"
+                      size="lg"
+                      autoComplete="off"
+                      required
+                      value={values.guardianName}
+                      onChange={(e) => setField('guardianName', e.target.value)}
+                      ref={(node: HTMLInputElement | null) => {
+                        fieldRefs.current.guardianName = node;
+                      }}
+                      {...errorProps('guardianName')}
+                    />
+                    {renderError('guardianName')}
+                  </div>
+
+                  <div className="flex flex-col gap-1.5">
                     <label htmlFor="enquiry-contactNumber" className={labelClassName}>
                       Contact Number
                     </label>
@@ -500,7 +519,7 @@ export const LandingAdmissions: React.FC = () => {
                   />
                   {showDetails
                     ? 'Hide optional details'
-                    : 'Add guardian name, format and a note (optional)'}
+                     : 'Add tuition preference and a note (optional)'}
                 </button>
 
                 {showDetails && (
@@ -508,25 +527,6 @@ export const LandingAdmissions: React.FC = () => {
                     id="enquiry-details"
                     className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2"
                   >
-                    <div className="flex flex-col gap-1.5">
-                      <label htmlFor="enquiry-guardianName" className={labelClassName}>
-                        Parent&apos;s or Guardian&apos;s Name
-                      </label>
-                      <Input
-                        id="enquiry-guardianName"
-                        size="lg"
-                        autoComplete="off"
-                        required
-                        value={values.guardianName}
-                        onChange={(e) => setField('guardianName', e.target.value)}
-                        ref={(node: HTMLInputElement | null) => {
-                          fieldRefs.current.guardianName = node;
-                        }}
-                        {...errorProps('guardianName')}
-                      />
-                      {renderError('guardianName')}
-                    </div>
-
                     <div className="flex flex-col gap-1.5">
                       <label htmlFor="enquiry-tuitionType" className={labelClassName}>
                         Preferred Tuition Type

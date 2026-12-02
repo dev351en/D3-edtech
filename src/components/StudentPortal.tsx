@@ -501,7 +501,6 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
     { id: 'tests', label: 'Tests', icon: <SafetyCertificateOutlined /> },
     { id: 'fees', label: 'Fees', icon: <CreditCardOutlined /> },
     { id: 'leaderboard', label: 'Leaderboard', icon: <StarOutlined /> },
-    { id: 'notices', label: 'Notices', icon: <BellOutlined /> },
   ];
 
   const scoreColumns: ColumnsType<ScoreRecord> = [
@@ -729,6 +728,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
               type={tab === 'profile' ? 'primary' : 'default'}
               ghost={tab === 'profile'}
               onClick={() => setTab('profile')}
+              aria-label="Open learner profile"
               className="inline-flex items-center gap-2"
             >
               <Avatar size={20} className="!bg-[var(--primary)] !text-[10px]">
@@ -1340,7 +1340,19 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                       {examError && <Alert type="error" showIcon title={examError} />}
 
                       <Row gutter={[16, 16]}>
-                        {data.tests.map((tst) => (
+                        {data.tests.map((tst) => {
+                          const now = Date.now();
+                          const closed = !!tst.closesAt && Date.parse(tst.closesAt) <= now;
+                          const scheduled = !!tst.opensAt && Date.parse(tst.opensAt) > now;
+                          const submitted = !!tst.attempted && !tst.allowRetest;
+                          const viewPast = closed && !tst.activeAttempt;
+                          const startLabel = viewPast ? 'View past tests'
+                            : closed ? 'Finish expired attempt'
+                            : scheduled ? 'Scheduled'
+                            : submitted ? 'Submitted'
+                            : tst.activeAttempt ? 'Resume Test'
+                            : tst.attempted ? 'Retake Test' : 'Start Proctored Test';
+                          return (
                           <Col xs={24} md={12} key={tst.id} id={tst.id}>
                             <Card className="h-full border-border">
                               <div className="flex h-full flex-col justify-between gap-4">
@@ -1365,7 +1377,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                                   </Text>
                                 </div>
 
-                                <div className="flex items-center justify-between gap-3 border-t border-border pt-3">
+                                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
                                   {tst.latestAttempt ? (
                                     <Tag color="success" className="m-0 font-mono">
                                       Last: {tst.latestAttempt.marksScored}/
@@ -1381,16 +1393,25 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                                   <Button
                                     type="primary"
                                     icon={<LockOutlined />}
-                                    disabled={!!tst.opensAt && (Date.parse(tst.opensAt)>Date.now() || (!!tst.attempted && Date.parse(tst.closesAt!)>Date.now()))}
-                                    onClick={() => {if(tst.closesAt && Date.parse(tst.closesAt)<=Date.now() && !tst.activeAttempt){setTypeFilter('past');setSubjectFilter('all');setTab('library');}else void handleStartTest(tst.id);}}
+                                    disabled={!viewPast && (scheduled || submitted)}
+                                    onClick={() => {
+                                      if (viewPast) {
+                                        setTypeFilter('past');
+                                        setSubjectFilter('all');
+                                        setTab('library');
+                                      } else {
+                                        void handleStartTest(tst.id);
+                                      }
+                                    }}
                                   >
-                                    {tst.closesAt && Date.parse(tst.closesAt)<=Date.now()?(tst.activeAttempt?'Finish expired attempt':'View past tests'):tst.opensAt && Date.parse(tst.opensAt)>Date.now()?'Scheduled':tst.attempted ? (tst.closesAt?'Submitted':'Retake Test') : 'Start Proctored Test'}
+                                    {startLabel}
                                   </Button>
                                 </div>
                               </div>
                             </Card>
                           </Col>
-                        ))}
+                          );
+                        })}
                       </Row>
 
                       <Card
@@ -1811,8 +1832,11 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                         <Form layout="vertical" onFinish={handleSaveProfile}>
                           <Row gutter={16}>
                             <Col xs={24} sm={12}>
-                              <Form.Item label="Learner Phone">
+                              <Form.Item label="Learner Phone" htmlFor="profile-learner-phone">
                                 <Input
+                                  id="profile-learner-phone"
+                                  type="tel"
+                                  autoComplete="tel"
                                   value={phoneInput}
                                   onChange={(e) => setPhoneInput(e.target.value)}
                                   placeholder="+91 98765 43210"
@@ -1820,8 +1844,9 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                               </Form.Item>
                             </Col>
                             <Col xs={24} sm={12}>
-                              <Form.Item label="Guardian Name">
+                              <Form.Item label="Guardian Name" htmlFor="profile-guardian-name">
                                 <Input
+                                  id="profile-guardian-name"
                                   value={guardianNameInput}
                                   onChange={(e) => setGuardianNameInput(e.target.value)}
                                   placeholder="Parent / Guardian Name"
@@ -1830,8 +1855,10 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                             </Col>
                           </Row>
 
-                          <Form.Item label="Guardian Phone">
+                          <Form.Item label="Guardian Phone" htmlFor="profile-guardian-phone">
                             <Input
+                              id="profile-guardian-phone"
+                              type="tel"
                               value={guardianPhoneInput}
                               onChange={(e) => setGuardianPhoneInput(e.target.value)}
                               placeholder="+91 98765 43210"
@@ -1840,8 +1867,10 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
 
                           <Row gutter={16}>
                             <Col xs={24} sm={12}>
-                              <Form.Item label="Current Password (Optional)">
+                              <Form.Item label="Current Password (Optional)" htmlFor="profile-current-password">
                                 <Input.Password
+                                  id="profile-current-password"
+                                  autoComplete="current-password"
                                   value={currentPassword}
                                   onChange={(e) => setCurrentPassword(e.target.value)}
                                   placeholder="Only if changing password"
@@ -1849,8 +1878,10 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                               </Form.Item>
                             </Col>
                             <Col xs={24} sm={12}>
-                              <Form.Item label="New Password (Optional)">
+                              <Form.Item label="New Password (Optional)" htmlFor="profile-new-password">
                                 <Input.Password
+                                  id="profile-new-password"
+                                  autoComplete="new-password"
                                   value={newPassword}
                                   onChange={(e) => setNewPassword(e.target.value)}
                                   placeholder="Min 6 characters"
@@ -1906,7 +1937,9 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                 key={item.id}
                 type="button"
                 onClick={() => setTab(item.id)}
-                className={`relative flex min-h-[56px] cursor-pointer flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium transition-colors ${
+                aria-current={active ? 'page' : undefined}
+                aria-label={item.label}
+                className={`relative flex min-h-[56px] min-w-0 cursor-pointer flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-medium transition-colors ${
                   active ? 'text-[var(--primary)]' : 'text-muted-foreground'
                 }`}
               >
@@ -1917,12 +1950,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                   />
                 )}
                 <span className="text-base">{item.icon}</span>
-                <span>{item.label}</span>
-                {item.id === 'notices' && unreadNoticesCount > 0 && (
-                  <span className="absolute top-1.5 right-4 flex size-4 items-center justify-center rounded-full bg-[var(--primary)] font-mono text-[9px] font-bold text-white">
-                    {unreadNoticesCount}
-                  </span>
-                )}
+                <span className="max-w-full truncate">{item.id === 'leaderboard' ? 'Ranks' : item.label}</span>
               </button>
             );
           })}

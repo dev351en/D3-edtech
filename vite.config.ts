@@ -37,40 +37,16 @@ export default defineConfig(() => {
           scope: '/',
           icons: [
             {
-              src: '/images/logo-light.png',
+              src: '/images/app-icon-192.png',
               sizes: '192x192',
               type: 'image/png',
               purpose: 'any'
             },
             {
-              src: '/images/logo-dark.png',
-              sizes: '192x192',
-              type: 'image/png',
-              purpose: 'any'
-            },
-            {
-              src: '/images/logo-light.png',
+              src: '/images/app-icon-512.png',
               sizes: '512x512',
               type: 'image/png',
               purpose: 'any'
-            },
-            {
-              src: '/images/logo-dark.png',
-              sizes: '512x512',
-              type: 'image/png',
-              purpose: 'any'
-            },
-            {
-              src: '/images/logo-light.png',
-              sizes: '512x512',
-              type: 'image/png',
-              purpose: 'maskable'
-            },
-            {
-              src: '/images/logo-dark.png',
-              sizes: '512x512',
-              type: 'image/png',
-              purpose: 'maskable'
             }
           ],
           categories: ['education', 'productivity'],
@@ -80,14 +56,14 @@ export default defineConfig(() => {
               short_name: 'Portal',
               description: 'Access your curriculum, assessments, and fee ledger',
               url: '/#signin',
-              icons: [{ src: '/images/logo-light.png', sizes: '192x192' }]
+               icons: [{ src: '/images/app-icon-192.png', sizes: '192x192' }]
             },
             {
               name: 'Admissions',
               short_name: 'Admissions',
               description: 'Enquire about tuition programmes',
               url: '/#admissions',
-              icons: [{ src: '/images/logo-light.png', sizes: '192x192' }]
+               icons: [{ src: '/images/app-icon-192.png', sizes: '192x192' }]
             }
           ],
           prefer_related_applications: false,

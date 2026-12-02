@@ -1138,32 +1138,40 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
       {/* Main Workspace */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Sticky Ant Design Top Bar */}
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-4 border-b border-border bg-card px-4 sm:px-8">
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-2 border-b border-border bg-card px-3 sm:gap-4 sm:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <AntButton
               type="text"
               icon={<MenuOutlined />}
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open admin menu"
-              className="lg:!hidden"
+              className="shrink-0 lg:!hidden"
             />
-            <AntBreadcrumb
-              items={[
-                { title: 'Admin Console' },
-                { title: sidebarItems.find((i) => i.id === section)?.label },
-              ]}
-            />
+            <span className="truncate text-sm font-medium sm:hidden">
+              {sidebarItems.find((i) => i.id === section)?.label}
+            </span>
+            <div className="hidden sm:block">
+              <AntBreadcrumb
+                items={[
+                  { title: 'Admin Console' },
+                  { title: sidebarItems.find((i) => i.id === section)?.label },
+                ]}
+              />
+            </div>
           </div>
 
           <div className="flex shrink-0 items-center gap-2.5">
-            <PWAInstallButton variant="light" />
+            <div className="hidden sm:block">
+              <PWAInstallButton variant="light" />
+            </div>
             <ThemeToggle />
             <AntButton
               type="primary"
               icon={<BellOutlined />}
               onClick={() => setSection('notifications')}
+              aria-label="Open push notices"
             >
-              Push Notice
+              <span className="hidden sm:inline">Push Notice</span>
             </AntButton>
           </div>
         </header>
@@ -1541,6 +1549,7 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                                       size="xs"
                                       onClick={() => {
                                         setInvoiceFilterStudent(stu.id);
+                                        setInvStudent(stu.id);
                                         setSection('fees');
                                       }}
                                     >

@@ -602,10 +602,11 @@ export const AntiCopyTestRunner: React.FC<AntiCopyTestRunnerProps> = ({
             variant="outline"
             size="sm"
             onClick={enterFullscreen}
-            className="hidden sm:inline-flex"
+            aria-label="Enter fullscreen"
+            className="min-h-11 min-w-11"
           >
             <Maximize2 aria-hidden="true" />
-            <span>Fullscreen</span>
+            <span className="hidden sm:inline">Fullscreen</span>
           </Button>
 
           <div
@@ -665,7 +666,7 @@ export const AntiCopyTestRunner: React.FC<AntiCopyTestRunnerProps> = ({
           <Alert variant="error" className="mx-auto max-w-[1160px]">
             <AlertTriangle aria-hidden="true" />
             <AlertDescription>
-              <strong>Fullscreen is required.</strong> Fullscreen mode was exited. Please return to fullscreen to continue the exam. Further exits will result in automatic submission.
+              <strong>Fullscreen is required.</strong> Tap the fullscreen button above to enter or return to fullscreen. Leaving fullscreen can count toward automatic submission.
             </AlertDescription>
           </Alert>
         </div>
