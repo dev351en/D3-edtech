@@ -229,6 +229,10 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
           placement: 'topRight',
         });
         fetchBootstrap();
+      } else if (eventType === 'material_deleted') {
+        const { id } = (payload || {}) as { id?: string };
+        setActiveMaterial((material) => material?.id === id ? null : material);
+        fetchBootstrap();
       } else if (eventType === 'homework' || eventType === 'material' || eventType === 'test_published') {
         fetchBootstrap();
       }

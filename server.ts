@@ -2053,6 +2053,10 @@ async function startServer() {
     if (store.telegramVideoFileIds) delete store.telegramVideoFileIds[req.params.id];
     if (store.telegramPdfFileIds) delete store.telegramPdfFileIds[req.params.id];
     saveStore();
+    broadcastEvent('material_deleted', { id: material.id }, (client) =>
+      client.role === 'admin' ||
+      (material.studentId ? client.userId === material.studentId : client.classId === material.classId)
+    );
     res.json({ ok: true });
   });
 

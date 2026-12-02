@@ -595,7 +595,8 @@ export const AntiCopyTestRunner: React.FC<AntiCopyTestRunnerProps> = ({
           <h1 className="truncate text-sm font-bold text-foreground sm:text-base">{exam.title}</h1>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <ThemeToggle lightDarkOnly />
           <Button
             type="button"
             variant="outline"
@@ -897,3 +898,4 @@ export const AntiCopyTestRunner: React.FC<AntiCopyTestRunnerProps> = ({
     </div>
   );
 };
+import { ThemeToggle } from './ui/theme-toggle';

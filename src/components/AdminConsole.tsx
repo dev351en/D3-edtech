@@ -1571,8 +1571,11 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                 <>
                   <DrivePublisher token={token} classes={data.classes} subjects={data.subjects} students={data.students} refresh={fetchBootstrap} />
                   <Frame>
-                    <FrameHeader className="py-3.5">
+                    <FrameHeader className="flex-col items-start gap-1 py-3.5">
                       <FrameTitle>Published Materials &amp; Reader Analytics</FrameTitle>
+                      <FrameDescription>
+                        Use Delete below a material’s title to remove it from the student library.
+                      </FrameDescription>
                     </FrameHeader>
                     <FramePanel className="overflow-hidden p-0">
                       <Table>
@@ -1583,7 +1586,6 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                             <TableHead className="px-5">Source</TableHead>
                             <TableHead className="px-5">Download</TableHead>
                             <TableHead className="px-5 text-right">Views</TableHead>
-                            <TableHead className="px-5 text-right">Actions</TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -1612,12 +1614,16 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                                     className="border-destructive/45 bg-destructive/10 font-semibold text-destructive-foreground hover:bg-destructive/20"
                                     onClick={async () => {
                                       if (!window.confirm(`Delete ${mat.title} from the library?${mat.driveId ? ' Its Drive file will be moved to Trash unless another material or test still needs it.' : ''}`)) return;
-                                      try {await apiRequest(`/api/admin/materials/${mat.id}`, {
-                                        method: 'DELETE',
-                                        token,
-                                      });
-                                      notify('ok', `Removed ${mat.title}.`);
-                                      await fetchBootstrap();} catch(error){notify('err',error instanceof Error?error.message:'Deletion failed.');}
+                                      try {
+                                        await apiRequest(`/api/admin/materials/${encodeURIComponent(mat.id)}`, {
+                                          method: 'DELETE',
+                                          token,
+                                        });
+                                        notify('ok', `Removed ${mat.title}.`);
+                                        await fetchBootstrap();
+                                      } catch (error) {
+                                        notify('err', error instanceof Error ? error.message : 'Deletion failed.');
+                                      }
                                     }}
                                     aria-label={`Delete ${mat.title}`}
                                   >

@@ -3,8 +3,10 @@ import { useTheme } from '../../contexts/ThemeContext';
 import { Button } from './button';
 import { SimpleTooltip } from './tooltip';
 
-export function ThemeToggle() {
-  const { theme, toggleTheme } = useTheme();
+export function ThemeToggle({ lightDarkOnly = false }: { lightDarkOnly?: boolean }) {
+  const { theme, resolvedTheme, setTheme, toggleTheme } = useTheme();
+  const currentTheme = lightDarkOnly ? resolvedTheme : theme;
+  const nextTheme = resolvedTheme === 'dark' ? 'light' : 'dark';
 
   const icons = {
     light: SunIcon,
@@ -18,15 +20,17 @@ export function ThemeToggle() {
     system: 'System preference',
   };
 
-  const Icon = icons[theme];
+  const Icon = icons[currentTheme];
+  const label = lightDarkOnly ? `Switch to ${labels[nextTheme].toLowerCase()}` : labels[currentTheme];
 
   return (
-    <SimpleTooltip label={labels[theme]}>
+    <SimpleTooltip label={label}>
       <Button
+        type="button"
         variant="ghost"
         size="lg"
-        onClick={toggleTheme}
-        aria-label={`Switch theme (current: ${labels[theme]})`}
+        onClick={lightDarkOnly ? () => setTheme(nextTheme) : toggleTheme}
+        aria-label={lightDarkOnly ? label : `Switch theme (current: ${label})`}
         className="rounded-lg"
       >
         <Icon className="h-6 w-6" aria-hidden="true" />
