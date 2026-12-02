@@ -150,7 +150,29 @@ export const AntiCopyTestRunner: React.FC<AntiCopyTestRunnerProps> = ({
     el.requestFullscreen?.().catch(() => {
       // Fullscreen may be blocked by browser policy; continue anyway.
     });
+
+    const handleFullscreenChange = () => {
+      if (!document.fullscreenElement && !result && !submittedRef.current) {
+        // User exited fullscreen — re-enter immediately and register a strike
+        el.requestFullscreen?.().catch(() => {});
+        registerViolation('Fullscreen exited during proctored exam');
+      }
+    };
+
+    const handleKeydown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        registerViolation('Escape key pressed during proctored exam');
+      }
+    };
+
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    window.addEventListener('keydown', handleKeydown);
+
     return () => {
+      document.removeEventListener('fullscreenchange', handleFullscreenChange);
+      window.removeEventListener('keydown', handleKeydown);
       if (document.fullscreenElement) {
         document.exitFullscreen?.().catch(() => {});
       }
@@ -635,6 +657,18 @@ export const AntiCopyTestRunner: React.FC<AntiCopyTestRunnerProps> = ({
           />
         </div>
       </header>
+
+      {/* Fullscreen Lock Warning */}
+      {!document.fullscreenElement && !result && !submittedRef.current && (
+        <div className="border-b px-4 py-3 sm:px-8">
+          <Alert variant="error" className="mx-auto max-w-[1160px]">
+            <AlertTriangle aria-hidden="true" />
+            <AlertDescription>
+              <strong>Fullscreen is required.</strong> Fullscreen mode was exited. Please return to fullscreen to continue the exam. Further exits will result in automatic submission.
+            </AlertDescription>
+          </Alert>
+        </div>
+      )}
 
       {/* Time Expiration / Low-Time Warning Strip */}
       {timerNotice && (
