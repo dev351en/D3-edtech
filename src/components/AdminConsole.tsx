@@ -840,6 +840,21 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
     }
   };
 
+  const handleToggleTest = async (testId: string, testTitle: string, currentlyPublished: boolean) => {
+    const newStatus = !currentlyPublished;
+    try {
+      await apiRequest('/api/admin/tests-update', {
+        method: 'POST',
+        token,
+        body: { id: testId, isPublished: newStatus },
+      });
+      notify('ok', `Test ${newStatus ? 'published' : 'unpublished'}.`);
+      await fetchBootstrap();
+    } catch (err) {
+      notify('err', err instanceof Error ? err.message : 'Failed to update test status.');
+    }
+  };
+
   // Student Editor Handlers
   const handleOpenStudentEditor = useCallback((student: UserProfile, mode: 'edit' | 'avatar' | 'password' = 'edit') => {
     setStudentEditor({ student, mode });
@@ -2023,6 +2038,15 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                                   {t.totalMarks || 0}
                                 </TableCell>
                                 <TableCell className="px-5 text-right">
+                                  <Button
+                                    type="button"
+                                    variant={t.isPublished ? 'outline' : 'outline'}
+                                    size="sm"
+                                    className={`border-${t.isPublished ? 'success' : 'muted'}/45 bg-${t.isPublished ? 'success' : 'muted'}/10 font-semibold text-${t.isPublished ? 'success' : 'muted'}-foreground hover:bg-${t.isPublished ? 'success' : 'muted'}/20`}
+                                    onClick={() => handleToggleTest(t.id, t.title, t.isPublished)}
+                                  >
+                                    {t.isPublished ? 'Disable' : 'Enable'}
+                                  </Button>
                                   <Button
                                     type="button"
                                     variant="outline"

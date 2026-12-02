@@ -2458,6 +2458,9 @@ async function startServer() {
       const tm = Number(req.body.totalMarks);
       if (Number.isFinite(tm) && tm > 0) test.totalMarks = tm;
     }
+    if (req.body?.isPublished !== undefined) {
+      test.isPublished = req.body.isPublished === true;
+    }
     saveStore();
     res.json({ ok: true, test });
   });
