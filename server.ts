@@ -2462,6 +2462,28 @@ async function startServer() {
     res.json({ ok: true, test });
   });
 
+  // Delete a test (remove it entirely along with its attempts and scores)
+  app.delete('/api/admin/tests/:id', requireAdmin, (req, res) => {
+    const store = getStore();
+    const testId = req.params.testId;
+    const testIdx = store.tests.findIndex((t) => t.id === testId);
+    if (testIdx === -1) {
+      console.log('Test not found for delete:', testId, 'available IDs:', store.tests.map(t => t.id));
+      res.status(404).json({ error: 'Test not found.' });
+      return;
+    }
+    const deletedTest = store.tests.splice(testIdx, 1)[0];
+    // Remove related attempts and scores
+    store.attempts = store.attempts.filter((a) => a.testId !== testId);
+    store.scores = store.scores.filter((s) => s.testId !== testId);
+    // Remove any active exam sessions for this test
+    for (const [key, session] of Object.entries(store.activeExamSessions)) {
+      if (session.testId === testId) delete store.activeExamSessions[key];
+    }
+    saveStore();
+    res.json({ ok: true, test: deletedTest });
+  });
+
   // ─── LEADERBOARD MANIPULATOR ─────────────────────────────────────────────────
   // Get leaderboard rows for a test, with custom average, highest marks, and per-student overrides.
   app.get('/api/admin/leaderboard/:testId', requireAdmin, (req, res) => {

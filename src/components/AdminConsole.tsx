@@ -829,6 +829,17 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
     }
   };
 
+  const handleDeleteTest = async (testId: string, testTitle: string) => {
+    if (!window.confirm(`Delete test "${testTitle}"? This will permanently remove the test and all its scores.`)) return;
+    try {
+      await apiRequest(`/api/admin/tests/${testId}`, { method: 'DELETE', token });
+      notify('ok', 'Test deleted.');
+      await fetchBootstrap();
+    } catch (err) {
+      notify('err', err instanceof Error ? err.message : 'Failed to delete test.');
+    }
+  };
+
   // Student Editor Handlers
   const handleOpenStudentEditor = useCallback((student: UserProfile, mode: 'edit' | 'avatar' | 'password' = 'edit') => {
     setStudentEditor({ student, mode });
@@ -1972,6 +1983,63 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                       </form>
                     </FramePanel>
                   </Frame>
+
+                  {/* Existing Tests List */}
+                  {data.tests.length > 0 && (
+                    <Frame>
+                      <FrameHeader className="flex-col justify-between gap-3 py-3.5 sm:flex-row sm:items-center">
+                        <div>
+                          <FrameTitle>Published Tests</FrameTitle>
+                          <FrameDescription>
+                            Manage your published tests. You can delete tests created by mistake.
+                          </FrameDescription>
+                        </div>
+                      </FrameHeader>
+                      <FramePanel className="overflow-hidden p-0">
+                        <Table>
+                          <TableHeader>
+                            <TableRow className="bg-muted/40 hover:bg-muted/40">
+                              <TableHead className="px-5">Title</TableHead>
+                              <TableHead className="px-5">Class</TableHead>
+                              <TableHead className="px-5 text-right">Questions</TableHead>
+                              <TableHead className="px-5 text-right">Marks</TableHead>
+                              <TableHead className="px-5 text-right">Actions</TableHead>
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                            {data.tests.map((t) => (
+                              <TableRow key={t.id}>
+                                <TableCell className="px-5">
+                                  <p className="font-semibold text-foreground">{t.title}</p>
+                                  <p className="text-xs text-muted-foreground">{t.description}</p>
+                                </TableCell>
+                                <TableCell className="px-5 text-xs text-muted-foreground">
+                                  {data.classes.find((c) => c.id === t.classId)?.name || t.classId}
+                                </TableCell>
+                                <TableCell className="px-5 text-right font-mono text-muted-foreground">
+                                  {t.questionCount || 0}
+                                </TableCell>
+                                <TableCell className="px-5 text-right font-mono text-muted-foreground">
+                                  {t.totalMarks || 0}
+                                </TableCell>
+                                <TableCell className="px-5 text-right">
+                                  <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    className="border-destructive/45 bg-destructive/10 font-semibold text-destructive-foreground hover:bg-destructive/20"
+                                    onClick={() => handleDeleteTest(t.id, t.title)}
+                                  >
+                                    <Trash2 aria-hidden="true" /> Delete
+                                  </Button>
+                                </TableCell>
+                              </TableRow>
+                            ))}
+                          </TableBody>
+                        </Table>
+                      </FramePanel>
+                    </Frame>
+                  )}
 
                   {/* Graded Scores Table */}
                   <Frame>
