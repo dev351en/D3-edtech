@@ -30,11 +30,14 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         resolved = theme;
       }
       setResolvedTheme(resolved);
+      
+      // Apply theme via data-theme attribute on html element
+      document.documentElement.setAttribute('data-theme', resolved);
       document.documentElement.classList.toggle('dark', resolved === 'dark');
 
       // Keep the PWA / browser chrome colour in step with the active theme.
       const themeColorMeta = document.querySelector('meta[name="theme-color"]');
-      themeColorMeta?.setAttribute('content', resolved === 'dark' ? '#0b0d17' : '#f6f7fb');
+      themeColorMeta?.setAttribute('content', resolved === 'dark' ? '#000000' : '#ffffff');
     };
 
     updateResolvedTheme();

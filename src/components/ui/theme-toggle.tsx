@@ -1,7 +1,7 @@
-import { SunIcon, MoonIcon, MonitorIcon } from 'lucide-react';
-import { useTheme } from '../../contexts/ThemeContext';
+import { useTheme } from '@/src/contexts/ThemeContext';
 import { Button } from './button';
 import { SimpleTooltip } from './tooltip';
+import { AppIcon } from '@/src/design-system/icons';
 
 export function ThemeToggle({ lightDarkOnly = false }: { lightDarkOnly?: boolean }) {
   const { theme, resolvedTheme, setTheme, toggleTheme } = useTheme();
@@ -9,9 +9,9 @@ export function ThemeToggle({ lightDarkOnly = false }: { lightDarkOnly?: boolean
   const nextTheme = resolvedTheme === 'dark' ? 'light' : 'dark';
 
   const icons = {
-    light: SunIcon,
-    dark: MoonIcon,
-    system: MonitorIcon,
+    light: 'sun',
+    dark: 'moon',
+    system: 'monitor',
   };
 
   const labels = {
@@ -20,7 +20,7 @@ export function ThemeToggle({ lightDarkOnly = false }: { lightDarkOnly?: boolean
     system: 'System preference',
   };
 
-  const Icon = icons[currentTheme];
+  const IconName = icons[currentTheme];
   const label = lightDarkOnly ? `Switch to ${labels[nextTheme].toLowerCase()}` : labels[currentTheme];
 
   return (
@@ -33,7 +33,7 @@ export function ThemeToggle({ lightDarkOnly = false }: { lightDarkOnly?: boolean
         aria-label={lightDarkOnly ? label : `Switch theme (current: ${label})`}
         className="rounded-lg"
       >
-        <Icon className="h-6 w-6" aria-hidden="true" />
+        <AppIcon name={IconName} size={20} aria-hidden={true} />
       </Button>
     </SimpleTooltip>
   );
@@ -43,14 +43,14 @@ export function ThemeSelector() {
   const { theme, setTheme } = useTheme();
 
   const options = [
-    { value: 'light' as const, label: 'Light', icon: SunIcon },
-    { value: 'dark' as const, label: 'Dark', icon: MoonIcon },
-    { value: 'system' as const, label: 'System', icon: MonitorIcon },
+    { value: 'light' as const, label: 'Light', icon: 'sun' },
+    { value: 'dark' as const, label: 'Dark', icon: 'moon' },
+    { value: 'system' as const, label: 'System', icon: 'monitor' },
   ];
 
   return (
     <div className="flex items-center gap-1 p-1 bg-muted/50 rounded-lg">
-      {options.map(({ value, label, icon: Icon }) => (
+      {options.map(({ value, label, icon }) => (
         <SimpleTooltip key={value} label={label}>
           <button
             type="button"
@@ -63,7 +63,7 @@ export function ThemeSelector() {
             aria-pressed={theme === value}
             aria-label={`Switch to ${label.toLowerCase()} mode`}
           >
-            <Icon className="h-5 w-5" aria-hidden="true" />
+            <AppIcon name={icon} size={20} aria-hidden={true} />
           </button>
         </SimpleTooltip>
       ))}

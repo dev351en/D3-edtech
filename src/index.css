@@ -1,24 +1,26 @@
 /* ────────────────────────────────────────────────────────────── */
-/* Cascade layer order                                            */
-/* Ant Design injects its runtime CSS unlayered, which outranks   */
-/* every named layer — including Tailwind's utilities. Wrapping   */
-/* Ant's styles in `@layer antd` and declaring the order below     */
-/* keeps the library below Tailwind so utility classes win.        */
-/* The statement must stay above the imports to fix the order.     */
-/* ────────────────────────────────────────────────────────────── */
+/* D3V3NDRA EduPartner — Global Styles
+   Instagram-inspired design system with true white/black themes
+   ────────────────────────────────────────────────────────────── */
+
 @layer theme, base, antd, components, utilities;
 
 @import "tailwindcss";
 @import "tw-animate-css";
 
-@custom-variant dark (&:where(.dark, .dark *));
+/* Import design tokens */
+@import "./styles/tokens.css";
 
+/* ────────────────────────────────────────────────────────────── */
+/* Tailwind theme configuration                                    */
+/* ────────────────────────────────────────────────────────────── */
 @theme inline {
   --font-display: "Sora", "DM Sans", sans-serif;
   --font-heading: "Sora", "DM Sans", sans-serif;
-  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
+  /* Map CSS variables to Tailwind colors */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -54,199 +56,39 @@
   --color-sidebar-ring: var(--sidebar-ring);
   --color-exam-background: var(--exam-background);
 
+  /* Category colors for KPI tiles and subject cards */
+  --color-cat-students-bg: var(--cat-students-bg);
+  --color-cat-students-fg: var(--cat-students-fg);
+  --color-cat-content-bg: var(--cat-content-bg);
+  --color-cat-content-fg: var(--cat-content-fg);
+  --color-cat-tests-bg: var(--cat-tests-bg);
+  --color-cat-tests-fg: var(--cat-tests-fg);
+  --color-cat-payments-bg: var(--cat-payments-bg);
+  --color-cat-payments-fg: var(--cat-payments-fg);
+  --color-cat-enquiries-bg: var(--cat-enquiries-bg);
+  --color-cat-enquiries-fg: var(--cat-enquiries-fg);
+  --color-cat-security-bg: var(--cat-security-bg);
+  --color-cat-security-fg: var(--cat-security-fg);
+  --color-cat-achievements-bg: var(--cat-achievements-bg);
+  --color-cat-achievements-fg: var(--cat-achievements-fg);
+
+  /* Radius scale */
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
   --radius-2xl: calc(var(--radius) + 8px);
+  --radius-pill: 999px;
 }
 
 /* ────────────────────────────────────────────────────────────── */
-/* Light mode — cool paper, ink text, indigo primary                */
+/* Dark mode uses [data-theme="dark"] instead of .dark class       */
 /* ────────────────────────────────────────────────────────────── */
-:root {
-  color-scheme: light;
-  --radius: 0.875rem;
-
-  --background: #fafbfc;
-  --foreground: #171a2b;
-  --card: #ffffff;
-  --card-foreground: #171a2b;
-  --popover: #ffffff;
-  --popover-foreground: #171a2b;
-
-  --primary: #4f46e5;
-  --primary-foreground: #ffffff;
-  --primary-hover: #4338ca;
-  --primary-light: #e0e7ff;
-
-  --secondary: #eef0f6;
-  --secondary-foreground: #171a2b;
-
-  --muted: #f1f2f8;
-  --muted-foreground: #626b85;
-
-  --accent: #eef0fe;
-  --accent-foreground: #4338ca;
-
-  --destructive: #e11d48;
-  --destructive-foreground: #ffffff;
-  --destructive-hover: #be123c;
-
-  --success: #15803d;
-  --success-foreground: #dcfce7;
-
-  --warning: #d97706;
-  --warning-foreground: #3b2503;
-
-  --info: #3b82f6;
-  --info-foreground: #ffffff;
-
-  --border: #e7e9f2;
-  --input: #dfe2ee;
-  --ring: #6366f1;
-
-  --sidebar: #ffffff;
-  --sidebar-foreground: #171a2b;
-  --sidebar-primary: #4f46e5;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #eef0f6;
-  --sidebar-accent-foreground: #4338ca;
-  --sidebar-border: #e7e9f2;
-  --sidebar-ring: #6366f1;
-
-  /* Exam background: GitHub Light for clean SVG/diagram visibility */
-  --exam-background: #fafbfc;
-
-  /* Deep indigo brand surfaces (hero, footer) shared across themes  */
-  --brand-deep: #17143a;
-  --brand-deep-2: #221e5e;
-  /* WhatsApp brand green, readable on the deep indigo footer */
-  --brand-whatsapp: #25d366;
-
-  /* ── Motion tokens ─────────────────────────────────────────────── */
-  /* Astryx personality: expo-out for enter/exit, snappy for presses. */
-  --ease-smooth: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-snappy: cubic-bezier(0.2, 0.6, 0.3, 1);
-  --dur-fast: 150ms;
-  --dur-enter: 450ms;
-  --dur-enter-slow: 650ms;
-
-  /* ── Z-index tokens ────────────────────────────────────────────── */
-  --z-dropdown: 100;
-  --z-sticky: 200;
-  --z-fixed: 300;
-  --z-modal-backdrop: 400;
-  --z-modal: 500;
-  --z-popover: 600;
-  --z-tooltip: 700;
-  --z-toast: 800;
-
-  /* ── Shadow tokens — soft, indigo-tinted ───────────────────────── */
-  --shadow-xs: 0 1px 2px 0 rgb(23 26 43 / 0.06);
-  --shadow-sm: 0 1px 3px 0 rgb(23 26 43 / 0.08), 0 1px 2px -1px rgb(23 26 43 / 0.06);
-  --shadow-md: 0 4px 8px -2px rgb(23 26 43 / 0.08), 0 2px 4px -2px rgb(23 26 43 / 0.06);
-  --shadow-lg: 0 12px 24px -8px rgb(23 26 43 / 0.12), 0 4px 8px -4px rgb(23 26 43 / 0.08);
-  --shadow-xl: 0 20px 40px -12px rgb(79 70 229 / 0.16);
-  --shadow-2xl: 0 24px 64px -16px rgb(23 26 43 / 0.28);
-  --shadow-primary: 0 2px 8px -2px rgb(79 70 229 / 0.45), 0 1px 2px rgb(79 70 229 / 0.3);
-}
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 /* ────────────────────────────────────────────────────────────── */
-/* Dark mode — sophisticated slate palette with vibrant accents    */
+/* Base styles                                                     */
 /* ────────────────────────────────────────────────────────────── */
-.dark {
-  color-scheme: dark;
-  --radius: 0.875rem;
-
-  /* Core surfaces */
-  --background: #0a0f1a;
-  --foreground: #f1f5f9;
-  --card: #111827;
-  --card-foreground: #f1f5f9;
-  --popover: #111827;
-  --popover-foreground: #f1f5f9;
-
-  /* Brand primary — vibrant blue */
-  --primary: #3b82f6;
-  --primary-foreground: #ffffff;
-  --primary-hover: #2563eb;
-  --primary-light: #1e3a5f;
-
-  /* Secondary surfaces */
-  --secondary: #1e293b;
-  --secondary-foreground: #f1f5f9;
-
-  /* Muted / subtle */
-  --muted: #1e293b;
-  --muted-foreground: #94a3b8;
-
-  /* Accent (for highlights, focus rings) */
-  --accent: #3b82f6;
-  --accent-foreground: #ffffff;
-
-  /* Semantic colors — vibrant, accessible */
-  --destructive: #ef4444;
-  --destructive-foreground: #ffffff;
-  --destructive-hover: #dc2626;
-
-  --success: #22c55e;
-  --success-foreground: #052e16;
-
-  --warning: #f59e0b;
-  --warning-foreground: #3f2a02;
-
-  --info: #06b6d4;
-  --info-foreground: #ffffff;
-
-  /* Borders & inputs */
-  --border: #334155;
-  --input: #1e293b;
-  --ring: #3b82f6;
-
-  /* Sidebar */
-  --sidebar: #0f172a;
-  --sidebar-foreground: #f1f5f9;
-  --sidebar-primary: #3b82f6;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #1e293b;
-  --sidebar-accent-foreground: #f1f5f9;
-  --sidebar-border: #334155;
-  --sidebar-ring: #3b82f6;
-
-  /* Exam background — slightly elevated for diagram contrast */
-  --exam-background: #0f172a;
-
-  /* Brand accents (unchanged) */
-  --brand-deep: #0a0f1a;
-  --brand-deep-2: #111827;
-  --brand-whatsapp: #25d366;
-
-  /* Shadow tokens — deep, layered */
-  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.4);
-  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.5), 0 1px 2px -1px rgb(0 0 0 / 0.4);
-  --shadow-md: 0 4px 8px -2px rgb(0 0 0 / 0.5), 0 2px 4px -2px rgb(0 0 0 / 0.4);
-  --shadow-lg: 0 12px 24px -8px rgb(0 0 0 / 0.6), 0 4px 8px -4px rgb(0 0 0 / 0.4);
-  --shadow-xl: 0 20px 40px -12px rgb(0 0 0 / 0.65);
-  --shadow-2xl: 0 24px 64px -16px rgb(0 0 0 / 0.7);
-  --shadow-primary: 0 2px 10px -2px rgb(59 130 246 / 0.4);
-
-  /* Motion tokens are shared across themes. */
-  --ease-smooth: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-snappy: cubic-bezier(0.2, 0.6, 0.3, 1);
-  --dur-fast: 150ms;
-  --dur-enter: 450ms;
-  --dur-enter-slow: 650ms;
-
-  /* Transition tokens */
-  --dur-instant: 50ms;
-  --dur-normal: 200ms;
-  --dur-slow: 300ms;
-  --ease-in: cubic-bezier(0.4, 0, 1, 1);
-  --ease-out: cubic-bezier(0, 0, 0.2, 1);
-  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
-}
-
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -260,20 +102,11 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /*
-   * Smooth scrolling is a motion preference, not a default. Turning it off
-   * here means the scroll itself respects `prefers-reduced-motion`; the
-   * navigation helper in `src/lib/inPageNav.ts` reads the same query.
-   */
   @media (prefers-reduced-motion: no-preference) {
     html { scroll-behavior: smooth; }
   }
 
-  /*
-   * Scroll lock for the mobile sheet. Applied to the root element by the
-   * header, and removed synchronously before an in-page scroll begins — the
-   * default fragment jump cannot move a document whose overflow is hidden.
-   */
+  /* Scroll lock for mobile sheet */
   html.d3v-nav-open,
   html.d3v-nav-open body {
     overflow: hidden;
@@ -352,30 +185,26 @@
 /* SVG content contrast for exam diagrams                          */
 /* ────────────────────────────────────────────────────────────── */
 .svg-content {
-  /* Solid light background for maximum contrast */
   background-color: #f8fafc;
   padding: 16px;
   border-radius: 12px;
 }
-.dark .svg-content {
-  background-color: #f1f5f9; /* Slate 100 - very light for dark mode */
+[data-theme="dark"] .svg-content {
+  background-color: #f1f5f9;
   padding: 16px;
   border-radius: 12px;
 }
 
-/* Ensure SVG elements have visible strokes and fills */
 .svg-content svg {
   width: 100%;
   height: auto;
   display: block;
 }
 
-/* Force all SVG strokes to be visible */
 .svg-content svg * {
   vector-effect: non-scaling-stroke;
 }
 
-/* Force strokes on all path/line elements that don't have explicit stroke */
 .svg-content svg path:not([stroke]),
 .svg-content svg line:not([stroke]),
 .svg-content svg polyline:not([stroke]),
@@ -396,20 +225,17 @@
   stroke-opacity: 1;
 }
 
-/* Override any explicit stroke colors to ensure visibility */
 .svg-content svg [stroke] {
   stroke: #1e293b !important;
   stroke-width: max(1.5px, var(--stroke-width, 1.5px)) !important;
   stroke-opacity: 1 !important;
 }
 
-/* Ensure fills are visible */
 .svg-content svg [fill]:not([fill="none"]):not([fill="transparent"]) {
   fill: #1e293b !important;
   fill-opacity: 1 !important;
 }
 
-/* Ensure text in SVGs is readable */
 .svg-content svg text {
   fill: #0f172a !important;
   font-weight: 600;
@@ -418,13 +244,13 @@
   stroke-width: 0.8px;
 }
 
-/* Image contrast for dark mode */
-.dark .svg-content img,
-.dark .exam-protected img,
-.dark .exam-image {
+[data-theme="dark"] .svg-content img,
+[data-theme="dark"] .exam-protected img,
+[data-theme="dark"] .exam-image {
   filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.4)) brightness(1.1) contrast(1.15);
 }
 
+/* ────────────────────────────────────────────────────────────── */
 /* Utility: container                                              */
 /* ────────────────────────────────────────────────────────────── */
 .container {
@@ -517,10 +343,6 @@ main {
 /* Interaction components                                          */
 /* ────────────────────────────────────────────────────────────── */
 @layer components {
-  /*
-   * Press feedback. The transform lands on pointer-down rather than on
-   * release, so the control answers the finger instead of the click.
-   */
   .pressable {
     transition:
       transform 120ms var(--ease-snappy),
@@ -533,7 +355,6 @@ main {
     transform: scale(0.97);
   }
 
-  /* A card lifts on hover and settles back on press. */
   .lift {
     transition:
       transform 320ms var(--ease-smooth),
@@ -548,10 +369,6 @@ main {
     transform: translateY(-1px) scale(0.995);
   }
 
-  /*
-   * Floating chrome. Content scrolls underneath a translucent layer; the
-   * saturate keeps the blue reading as blue rather than as grey blur.
-   */
   .material {
     background-color: color-mix(in oklab, var(--background) 78%, transparent);
     -webkit-backdrop-filter: blur(20px) saturate(180%);
@@ -559,16 +376,18 @@ main {
   }
 }
 
-/*
- * Sections receive focus after in-page navigation. The scroll position is the
- * indicator, so the ring would only add noise on a full-width landmark.
- */
+/* ────────────────────────────────────────────────────────────── */
+/* Focus management for landmarks                                  */
+/* ────────────────────────────────────────────────────────────── */
 main[tabindex='-1']:focus,
 section[tabindex='-1']:focus,
 footer[tabindex='-1']:focus {
   outline: none;
 }
 
+/* ────────────────────────────────────────────────────────────── */
+/* Reduced transparency & high contrast preferences                */
+/* ────────────────────────────────────────────────────────────── */
 @media (prefers-reduced-transparency: reduce) {
   .material {
     background-color: var(--background);
@@ -597,16 +416,11 @@ footer[tabindex='-1']:focus {
 /* ────────────────────────────────────────────────────────────── */
 /* Ant Design solid brand surfaces                                */
 /* ────────────────────────────────────────────────────────────── */
-/* Ant derives its dark-mode primary to a light blue, so the label  */
-/* on a solid brand button has to be the dark brand foreground      */
-/* instead of Ant's default white — otherwise it fails AA at 3.3:1.  */
-.dark .d3v-antd {
+[data-theme="dark"] .d3v-antd {
   --ant-color-text-light-solid: var(--primary-foreground);
 }
 
-/* Button component tokens are resolved to literal colours at build  */
-/* time, so they need the same treatment as the global alias token.  */
-.dark .d3v-antd.ant-btn {
+[data-theme="dark"] .d3v-antd.ant-btn {
   --ant-button-primary-color: var(--primary-foreground);
   --ant-button-danger-color: var(--primary-foreground);
 }
@@ -618,3 +432,88 @@ footer[tabindex='-1']:focus {
 ::-webkit-scrollbar-track { background: var(--muted); }
 ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--muted-foreground); }
+
+/* ────────────────────────────────────────────────────────────── */
+/* Category color utilities                                        */
+/* ────────────────────────────────────────────────────────────── */
+@utility cat-students {
+  background-color: var(--cat-students-bg);
+  color: var(--cat-students-fg);
+}
+@utility cat-content {
+  background-color: var(--cat-content-bg);
+  color: var(--cat-content-fg);
+}
+@utility cat-tests {
+  background-color: var(--cat-tests-bg);
+  color: var(--cat-tests-fg);
+}
+@utility cat-payments {
+  background-color: var(--cat-payments-bg);
+  color: var(--cat-payments-fg);
+}
+@utility cat-enquiries {
+  background-color: var(--cat-enquiries-bg);
+  color: var(--cat-enquiries-fg);
+}
+@utility cat-security {
+  background-color: var(--cat-security-bg);
+  color: var(--cat-security-fg);
+}
+@utility cat-achievements {
+  background-color: var(--cat-achievements-bg);
+  color: var(--cat-achievements-fg);
+}
+
+/* KPI card icon tile */
+.kpi-icon-tile {
+  @apply flex items-center justify-center rounded-xl;
+  width: 48px;
+  height: 48px;
+}
+
+.kpi-icon-tile-students { @apply cat-students; }
+.kpi-icon-tile-content { @apply cat-content; }
+.kpi-icon-tile-tests { @apply cat-tests; }
+.kpi-icon-tile-payments { @apply cat-payments; }
+.kpi-icon-tile-enquiries { @apply cat-enquiries; }
+.kpi-icon-tile-security { @apply cat-security; }
+.kpi-icon-tile-achievements { @apply cat-achievements; }
+
+/* Category icon tiles for cards */
+.cat-icon-tile {
+  @apply flex items-center justify-center rounded-xl;
+  width: 56px;
+  height: 56px;
+}
+
+.cat-icon-tile-students { @apply cat-students; }
+.cat-icon-tile-content { @apply cat-content; }
+.cat-icon-tile-tests { @apply cat-tests; }
+.kpi-icon-tile-payments { @apply cat-payments; }
+.kpi-icon-tile-enquiries { @apply cat-enquiries; }
+.kpi-icon-tile-security { @apply cat-security; }
+.kpi-icon-tile-achievements { @apply cat-achievements; }
+
+/* ────────────────────────────────────────────────────────────── */
+/* Brand gradient utility                                          */
+/* ────────────────────────────────────────────────────────────── */
+.brand-gradient {
+  background: var(--brand-gradient);
+}
+
+.brand-gradient-border {
+  position: relative;
+}
+.brand-gradient-border::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  background: var(--brand-gradient);
+  z-index: -1;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  -webkit-mask-composite: xor;
+}

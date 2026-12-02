@@ -1,0 +1,359 @@
+/* D3V3NDRA EduPartner — Design Tokens
+   Instagram-inspired, true white/black themes, semantic color system
+   Generated from specification v1.0 */
+
+@layer theme {
+  /* ────────────────────────────────────────────────────────────── */
+  /* Light mode — clean white, indigo primary, warm accents          */
+  /* ────────────────────────────────────────────────────────────── */
+  :root {
+    color-scheme: light;
+    --radius: 0.875rem;
+
+    /* Core surfaces */
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --surface-2: #f7f7f8;
+    --surface-3: #efeff1;
+
+    /* Text hierarchy */
+    --text-primary: #171717;
+    --text-secondary: #606067;
+    --text-tertiary: #767680;
+
+    /* Borders */
+    --border: #e8e8eb;
+    --border-strong: #d3d3d9;
+
+    /* Brand & semantic colors */
+    --accent: #e1306c;           /* Instagram pink */
+    --accent-pink: #e1306c;
+    --accent-purple: #833ab4;
+    --accent-orange: #f77737;
+    --accent-blue: #2374e1;
+    --link: #2374e1;
+
+    --success: #18794e;
+    --warning: #9a5600;
+    --danger: #c72c41;
+
+    --focus: #365cf5;
+
+    /* Legacy mappings for existing components */
+    --background: var(--bg);
+    --foreground: var(--text-primary);
+    --card: var(--surface);
+    --card-foreground: var(--text-primary);
+    --popover: var(--surface);
+    --popover-foreground: var(--text-primary);
+
+    --primary: #4f46e5;
+    --primary-foreground: #ffffff;
+    --primary-hover: #4338ca;
+    --primary-light: #e0e7ff;
+
+    --secondary: #eef0f6;
+    --secondary-foreground: #171a2b;
+
+    --muted: #f1f2f8;
+    --muted-foreground: #626b85;
+
+    --accent-legacy: #eef0fe;
+    --accent-foreground: #4338ca;
+
+    --destructive: var(--danger);
+    --destructive-foreground: #ffffff;
+    --destructive-hover: #b01e3a;
+
+    --success-legacy: var(--success);
+    --success-foreground: #dcfce7;
+
+    --warning-legacy: var(--warning);
+    --warning-foreground: #fef3c7;
+
+    --info: var(--accent-blue);
+    --info-foreground: #ffffff;
+
+    --border-legacy: var(--border);
+    --input: #dfe2ee;
+    --ring: #6366f1;
+
+    --sidebar: #ffffff;
+    --sidebar-foreground: #171a2b;
+    --sidebar-primary: #4f46e5;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #eef0f6;
+    --sidebar-accent-foreground: #4338ca;
+    --sidebar-border: #e7e9f2;
+    --sidebar-ring: #6366f1;
+
+    --exam-background: #fafbfc;
+
+    /* Brand */
+    --brand-deep: #17143a;
+    --brand-deep-2: #221e5e;
+    --brand-whatsapp: #25d366;
+
+    /* Motion */
+    --ease-smooth: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-snappy: cubic-bezier(0.2, 0.6, 0.3, 1);
+    --dur-fast: 150ms;
+    --dur-enter: 450ms;
+    --dur-enter-slow: 650ms;
+    --dur-instant: 50ms;
+    --dur-normal: 200ms;
+    --dur-slow: 300ms;
+    --ease-in: cubic-bezier(0.4, 0, 1, 1);
+    --ease-out: cubic-bezier(0, 0, 0.2, 1);
+    --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+
+    /* Z-index */
+    --z-dropdown: 100;
+    --z-sticky: 200;
+    --z-fixed: 300;
+    --z-modal-backdrop: 400;
+    --z-modal: 500;
+    --z-popover: 600;
+    --z-tooltip: 700;
+    --z-toast: 800;
+
+    /* Shadows — light */
+    --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.03);
+    --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.05), 0 1px 2px -1px rgb(0 0 0 / 0.03);
+    --shadow-md: 0 4px 8px -2px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.03);
+    --shadow-lg: 0 12px 24px -8px rgb(0 0 0 / 0.08), 0 4px 8px -4px rgb(0 0 0 / 0.05);
+    --shadow-xl: 0 20px 40px -12px rgb(0 0 0 / 0.1);
+    --shadow-2xl: 0 24px 64px -16px rgb(0 0 0 / 0.15);
+    --shadow-primary: 0 2px 8px -2px rgb(79 70 229 / 0.3), 0 1px 2px rgb(79 70 229 / 0.15);
+  }
+
+  /* ────────────────────────────────────────────────────────────── */
+  /* Dark mode — true black, vibrant accents                         */
+  /* ────────────────────────────────────────────────────────────── */
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --radius: 0.875rem;
+
+    /* Core surfaces — true black */
+    --bg: #000000;
+    --surface: #101010;
+    --surface-2: #181818;
+    --surface-3: #242424;
+
+    /* Text hierarchy */
+    --text-primary: #fafafa;
+    --text-secondary: #b6b6be;
+    --text-tertiary: #94949f;
+
+    /* Borders */
+    --border: #29292d;
+    --border-strong: #44444a;
+
+    /* Brand & semantic colors — vibrant */
+    --accent: #f0528b;
+    --accent-pink: #f0528b;
+    --accent-purple: #b276e4;
+    --accent-orange: #ff985b;
+    --accent-blue: #5a9dff;
+    --link: #5a9dff;
+
+    --success: #4ade80;
+    --warning: #fbbf24;
+    --danger: #fb7185;
+
+    --focus: #9baaff;
+
+    /* Legacy mappings */
+    --background: var(--bg);
+    --foreground: var(--text-primary);
+    --card: var(--surface);
+    --card-foreground: var(--text-primary);
+    --popover: var(--surface);
+    --popover-foreground: var(--text-primary);
+
+    --primary: #3b82f6;
+    --primary-foreground: #ffffff;
+    --primary-hover: #2563eb;
+    --primary-light: #1e3a5f;
+
+    --secondary: #1e293b;
+    --secondary-foreground: #f1f5f9;
+
+    --muted: #1e293b;
+    --muted-foreground: #94a3b8;
+
+    --accent-legacy: var(--accent-purple);
+    --accent-foreground: #ffffff;
+
+    --destructive: var(--danger);
+    --destructive-foreground: #ffffff;
+    --destructive-hover: #dc2626;
+
+    --success-legacy: var(--success);
+    --success-foreground: #052e16;
+
+    --warning-legacy: var(--warning);
+    --warning-foreground: #3f2a02;
+
+    --info: var(--accent-blue);
+    --info-foreground: #ffffff;
+
+    --border-legacy: var(--border);
+    --input: #1e293b;
+    --ring: #3b82f6;
+
+    --sidebar: #0f172a;
+    --sidebar-foreground: #f1f5f9;
+    --sidebar-primary: #3b82f6;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #1e293b;
+    --sidebar-accent-foreground: #f1f5f9;
+    --sidebar-border: #334155;
+    --sidebar-ring: #3b82f6;
+
+    --exam-background: #0f172a;
+
+    /* Brand */
+    --brand-deep: #0a0f1a;
+    --brand-deep-2: #111827;
+    --brand-whatsapp: #25d366;
+
+    /* Motion (shared) */
+    --ease-smooth: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-snappy: cubic-bezier(0.2, 0.6, 0.3, 1);
+    --dur-fast: 150ms;
+    --dur-enter: 450ms;
+    --dur-enter-slow: 650ms;
+    --dur-instant: 50ms;
+    --dur-normal: 200ms;
+    --dur-slow: 300ms;
+    --ease-in: cubic-bezier(0.4, 0, 1, 1);
+    --ease-out: cubic-bezier(0, 0, 0.2, 1);
+    --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+
+    /* Z-index */
+    --z-dropdown: 100;
+    --z-sticky: 200;
+    --z-fixed: 300;
+    --z-modal-backdrop: 400;
+    --z-modal: 500;
+    --z-popover: 600;
+    --z-tooltip: 700;
+    --z-toast: 800;
+
+    /* Shadows — dark */
+    --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.4);
+    --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.5), 0 1px 2px -1px rgb(0 0 0 / 0.4);
+    --shadow-md: 0 4px 8px -2px rgb(0 0 0 / 0.5), 0 2px 4px -2px rgb(0 0 0 / 0.4);
+    --shadow-lg: 0 12px 24px -8px rgb(0 0 0 / 0.6), 0 4px 8px -4px rgb(0 0 0 / 0.4);
+    --shadow-xl: 0 20px 40px -12px rgb(0 0 0 / 0.65);
+    --shadow-2xl: 0 24px 64px -16px rgb(0 0 0 / 0.7);
+    --shadow-primary: 0 2px 10px -2px rgb(59 130 246 / 0.4);
+  }
+
+  /* ────────────────────────────────────────────────────────────── */
+  /* Brand gradient — use sparingly                                  */
+  /* ────────────────────────────────────────────────────────────── */
+  :root {
+    --brand-gradient: linear-gradient(115deg,
+      #feda75 0%,
+      #fa7e1e 22%,
+      #e1306c 51%,
+      #c13584 73%,
+      #833ab4 100%
+    );
+  }
+
+  /* ────────────────────────────────────────────────────────────── */
+  /* Radius scale                                                    */
+  /* ────────────────────────────────────────────────────────────── */
+  :root {
+    --radius-xs: 6px;
+    --radius-sm: 9px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 20px;
+    --radius-2xl: 24px;
+    --radius-pill: 999px;
+  }
+
+  /* ────────────────────────────────────────────────────────────── */
+  /* Typography                                                      */
+  /* ────────────────────────────────────────────────────────────── */
+  :root {
+    --font-display: "Sora", "DM Sans", sans-serif;
+    --font-heading: "Sora", "DM Sans", sans-serif;
+    --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  }
+
+  /* ────────────────────────────────────────────────────────────── */
+  /* Spacing scale (8px base)                                        */
+  /* ────────────────────────────────────────────────────────────── */
+  :root {
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 20px;
+    --space-6: 24px;
+    --space-8: 32px;
+    --space-10: 40px;
+    --space-12: 48px;
+    --space-16: 64px;
+  }
+
+  /* ────────────────────────────────────────────────────────────── */
+  /* Category colors for KPI tiles, subject cards                    */
+  /* ────────────────────────────────────────────────────────────── */
+  :root {
+    /* Light mode category tints */
+    --cat-students-bg: #fce7f3;
+    --cat-students-fg: #e1306c;
+    --cat-content-bg: #f3e8ff;
+    --cat-content-fg: #833ab4;
+    --cat-tests-bg: #dbeafe;
+    --cat-tests-fg: #3b82f6;
+    --cat-payments-bg: #dcfce7;
+    --cat-payments-fg: #16a34a;
+    --cat-enquiries-bg: #fef3c7;
+    --cat-enquiries-fg: #f59e0b;
+    --cat-security-bg: #cffafe;
+    --cat-security-fg: #06b6d4;
+    --cat-achievements-bg: #fef3c7;
+    --cat-achievements-fg: #f59e0b;
+
+    /* Dark mode category tints — deep, low saturation */
+    --cat-students-bg-dark: #301628;
+    --cat-students-fg-dark: #f0528b;
+    --cat-content-bg-dark: #261b39;
+    --cat-content-fg-dark: #b276e4;
+    --cat-tests-bg-dark: #142b47;
+    --cat-tests-fg-dark: #5a9dff;
+    --cat-payments-bg-dark: #123226;
+    --cat-payments-fg-dark: #4ade80;
+    --cat-enquiries-bg-dark: #382714;
+    --cat-enquiries-fg-dark: #ff985b;
+    --cat-security-bg-dark: #102d34;
+    --cat-security-fg-dark: #5a9dff;
+    --cat-achievements-bg-dark: #382714;
+    --cat-achievements-fg-dark: #ff985b;
+  }
+
+  [data-theme="dark"] {
+    --cat-students-bg: var(--cat-students-bg-dark);
+    --cat-students-fg: var(--cat-students-fg-dark);
+    --cat-content-bg: var(--cat-content-bg-dark);
+    --cat-content-fg: var(--cat-content-fg-dark);
+    --cat-tests-bg: var(--cat-tests-bg-dark);
+    --cat-tests-fg: var(--cat-tests-fg-dark);
+    --cat-payments-bg: var(--cat-payments-bg-dark);
+    --cat-payments-fg: var(--cat-payments-fg-dark);
+    --cat-enquiries-bg: var(--cat-enquiries-bg-dark);
+    --cat-enquiries-fg: var(--cat-enquiries-fg-dark);
+    --cat-security-bg: var(--cat-security-bg-dark);
+    --cat-security-fg: var(--cat-security-fg-dark);
+    --cat-achievements-bg: var(--cat-achievements-bg-dark);
+    --cat-achievements-fg: var(--cat-achievements-fg-dark);
+  }
+}
